@@ -5,9 +5,13 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"os"
+	"sync"
 	"time"
 )
+
+var ErrStorageClosed = errors.New("storage is closed")
 
 type Document struct {
 	ID          uint64    `json:"id"`
@@ -23,16 +27,23 @@ type Document struct {
 }
 
 type Storage struct {
+	mu sync.RWMutex
+
 	file    *os.File
 	writer  *bufio.Writer
 	encoder *json.Encoder
 
 	nextID uint64
 	hashes map[string]struct{}
+
+	closed   bool
+	closeErr error
+	writeErr error
 }
 
 func NewStorage(path string) (*Storage, error) {
 	file, err := os.Create(path)
+
 	if err != nil {
 		return nil, err
 	}
@@ -61,6 +72,9 @@ func ContentHash(content string) string {
 }
 
 func (s *Storage) HasContent(hash string) bool {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
 	_, exists := s.hashes[hash]
 
 	return exists
@@ -71,13 +85,25 @@ func (s *Storage) Save(doc Document) (bool, error) {
 		doc.ContentHash = ContentHash(doc.Text)
 	}
 
-	if s.HasContent(doc.ContentHash) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if s.closed {
+		return false, ErrStorageClosed
+	}
+
+	if s.writeErr != nil {
+		return false, s.writeErr
+	}
+
+	if _, exists := s.hashes[doc.ContentHash]; exists {
 		return false, nil
 	}
 
 	doc.ID = s.nextID
 
 	if err := s.encoder.Encode(doc); err != nil {
+		s.writeErr = err
 		return false, err
 	}
 
@@ -88,20 +114,70 @@ func (s *Storage) Save(doc Document) (bool, error) {
 }
 
 func (s *Storage) Count() uint64 {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
 	return s.nextID - 1
 }
 
 func (s *Storage) Flush() error {
-	return s.writer.Flush()
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	return s.flushLocked()
+}
+
+func (s *Storage) flushLocked() error {
+	if s.closed {
+		return ErrStorageClosed
+	}
+
+	if s.writeErr != nil {
+		return s.writeErr
+	}
+
+	if err := s.writer.Flush(); err != nil {
+		s.writeErr = err
+		return err
+	}
+
+	return nil
+}
+
+func (s *Storage) Sync() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if err := s.flushLocked(); err != nil {
+		return err
+	}
+
+	if err := s.file.Sync(); err != nil {
+		s.writeErr = err
+		return err
+	}
+
+	return nil
 }
 
 func (s *Storage) Close() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if s.closed {
+		return s.closeErr
+	}
+
+	s.closed = true
+
 	flushErr := s.writer.Flush()
 	closeErr := s.file.Close()
 
-	if flushErr != nil {
-		return flushErr
-	}
+	s.closeErr = errors.Join(
+		s.writeErr,
+		flushErr,
+		closeErr,
+	)
 
-	return closeErr
+	return s.closeErr
 }

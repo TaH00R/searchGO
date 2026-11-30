@@ -1,6 +1,11 @@
 package crawler
 
-import "testing"
+import (
+	"fmt"
+	"sync"
+	"sync/atomic"
+	"testing"
+)
 
 func TestFrontier(t *testing.T) {
 	f := NewFrontier()
@@ -54,5 +59,258 @@ func TestFrontier(t *testing.T) {
 
 	if _, ok := f.Pop(); ok {
 		t.Fatal("empty frontier returned a task")
+	}
+}
+
+func TestFrontierConcurrentPush(t *testing.T) {
+	f := NewFrontier()
+
+	var wg sync.WaitGroup
+
+	const workers = 32
+	const urls = 100
+
+	for i := 0; i < workers; i++ {
+		wg.Add(1)
+
+		go func() {
+			defer wg.Done()
+
+			for j := 0; j < urls; j++ {
+				f.Push(CrawlTask{
+					URL: fmt.Sprintf(
+						"https://example.com/%d", j,
+					),
+					Depth: 0,
+				})
+			}
+		}()
+	}
+
+	wg.Wait()
+
+	if f.Len() != urls {
+		t.Fatalf(
+			"expected %d tasks, got %d",
+			urls, f.Len(),
+		)
+	}
+
+	if f.Discovered() != urls {
+		t.Fatalf(
+			"expected %d discovered URLs, got %d",
+			urls, f.Discovered(),
+		)
+	}
+}
+
+func TestFrontierConcurrentPop(t *testing.T) {
+	f := NewFrontier()
+
+	const total = 1000
+	const workers = 32
+
+	for i := 0; i < total; i++ {
+		f.Push(CrawlTask{
+			URL: fmt.Sprintf(
+				"https://example.com/%d", i,
+			),
+		})
+	}
+
+	var wg sync.WaitGroup
+	var count atomic.Int64
+	var popped sync.Map
+
+	for i := 0; i < workers; i++ {
+		wg.Add(1)
+
+		go func() {
+			defer wg.Done()
+
+			for {
+				task, ok := f.Pop()
+
+				if !ok {
+					return
+				}
+
+				if _, exists := popped.LoadOrStore(
+					task.URL, struct{}{},
+				); exists {
+					t.Errorf(
+						"duplicate pop: %s",
+						task.URL,
+					)
+				}
+
+				count.Add(1)
+			}
+		}()
+	}
+
+	wg.Wait()
+
+	if count.Load() != total {
+		t.Fatalf(
+			"expected %d pops, got %d",
+			total, count.Load(),
+		)
+	}
+
+	if !f.Empty() {
+		t.Fatal("frontier should be empty")
+	}
+
+	if f.Discovered() != total {
+		t.Fatal("seen URLs should be preserved")
+	}
+}
+
+func TestFrontierCapacity(t *testing.T) {
+	f := NewBoundedFrontier(2)
+
+	if f.Capacity() != 2 {
+		t.Fatal("incorrect frontier capacity")
+	}
+
+	if !f.Push(CrawlTask{
+		URL: "https://example.com/a",
+	}) {
+		t.Fatal("failed to insert first URL")
+	}
+
+	if !f.Push(CrawlTask{
+		URL: "https://example.com/b",
+	}) {
+		t.Fatal("failed to insert second URL")
+	}
+
+	task := CrawlTask{
+		URL: "https://example.com/c",
+	}
+
+	if f.Push(task) {
+		t.Fatal("accepted URL despite full frontier")
+	}
+
+	if f.Seen(task.URL) {
+		t.Fatal("rejected URL should not be marked seen")
+	}
+
+	if f.Len() != 2 {
+		t.Fatal("frontier exceeded capacity")
+	}
+
+	if f.Discovered() != 2 {
+		t.Fatal("rejected URL increased discovered count")
+	}
+
+	if _, ok := f.Pop(); !ok {
+		t.Fatal("failed to remove task")
+	}
+
+	if !f.Push(task) {
+		t.Fatal("URL should be accepted after freeing space")
+	}
+
+	if f.Len() != 2 {
+		t.Fatal("expected 2 pending tasks")
+	}
+
+	if f.Discovered() != 3 {
+		t.Fatal("expected 3 discovered URLs")
+	}
+}
+
+func TestFrontierConcurrentAccess(t *testing.T) {
+	f := NewFrontier()
+
+	var wg sync.WaitGroup
+
+	const workers = 16
+	const iterations = 1000
+
+	for i := 0; i < workers; i++ {
+		wg.Add(1)
+
+		go func(id int) {
+			defer wg.Done()
+
+			for j := 0; j < iterations; j++ {
+				url := fmt.Sprintf(
+					"https://example.com/%d/%d",
+					id, j,
+				)
+
+				if !f.Push(CrawlTask{URL: url}) {
+					t.Errorf("failed to push URL: %s", url)
+					continue
+				}
+
+				if !f.Seen(url) {
+					t.Errorf("URL not found: %s", url)
+				}
+
+				f.Len()
+				f.Discovered()
+				f.Empty()
+
+				if _, ok := f.Pop(); !ok {
+					t.Error("unexpected empty frontier")
+				}
+			}
+		}(i)
+	}
+
+	wg.Wait()
+
+	expected := workers * iterations
+
+	if f.Discovered() != expected {
+		t.Fatalf(
+			"expected %d discovered URLs, got %d",
+			expected, f.Discovered(),
+		)
+	}
+
+	if !f.Empty() {
+		t.Fatal("frontier should be empty")
+	}
+}
+
+func TestFrontierPopEligible(t *testing.T) {
+	f := NewFrontier()
+
+	f.Push(CrawlTask{URL: "https://a.com/1"})
+	f.Push(CrawlTask{URL: "https://a.com/2"})
+	f.Push(CrawlTask{URL: "https://b.com/1"})
+
+	task, ok := f.PopEligible(func(task CrawlTask) bool {
+		return task.URL == "https://b.com/1"
+	})
+
+	if !ok || task.URL != "https://b.com/1" {
+		t.Fatal("eligible task was not selected")
+	}
+
+	if f.Len() != 2 {
+		t.Fatal("incorrect remaining task count")
+	}
+
+	task, ok = f.Pop()
+
+	if !ok || task.URL != "https://a.com/1" {
+		t.Fatal("remaining FIFO order was violated")
+	}
+
+	task, ok = f.Pop()
+
+	if !ok || task.URL != "https://a.com/2" {
+		t.Fatal("remaining task was lost")
+	}
+
+	if f.Discovered() != 3 {
+		t.Fatal("discovered count changed")
 	}
 }

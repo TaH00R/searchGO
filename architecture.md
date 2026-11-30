@@ -1,205 +1,52 @@
-# Search Engine — Architecture
+# SearchGO architecture
 
-> Design version: 0.1 / Day 1 baseline. **Current** means present in the Day 1 source bundle; **planned** means a proposed design, not implemented or benchmarked. The developer reports Day 1 complete; final build and live crawl metrics have not been provided.
+SearchGO currently runs as a crawler on one machine. Its output is a JSONL file with one record per unique document. That file is the handoff to the planned index builder, so ranking experiments can reuse the same corpus.
 
-## 1. Goals and constraints
+## How a crawl runs
 
-A Go-first search engine built around independently testable components. Target: 50,000+ distinct indexed documents, concurrent permitted crawling, BM25 ranking, browser search interface and reproducible benchmarks. Run locally on a single machine initially; avoid distributed services or external search engines for the core implementation. Standard library first, specialized libraries where justified.
+`cmd/crawler` accepts repeated `-seed` flags or a `-seed-file`. The normalized seeds define the allowed origins. An origin includes the scheme, host and port, so a link to another subdomain needs its own seed to come into scope.
 
-## 2. System overview
+1. **Schedule.** The coordinator in `internal/crawler/crawler.go` takes the first eligible URL from the frontier. It can skip past a busy origin to give another worker a job. Only one task per origin can be in flight. Each dispatched task reserves one slot against the document limit.
+2. **Fetch.** A worker checks scope and robots.txt, waits for the origin's next request slot, then fetches the page. The shared HTTP client accepts successful HTML responses within the body limit. Redirects are disabled. A page response of 429 or 503, or a failure to load robots rules, blocks that origin for the rest of the run.
+3. **Parse.** The worker extracts the title, description, text and links from the HTML. It resolves relative links against the page URL and sends the normalized links and any document back through the results channel.
+4. **Store and discover.** The coordinator schedules eligible links, including links from empty or duplicate pages. Storage assigns an ID and writes a record only when the text hash is new. A task that produces no new document frees its reserved slot.
 
-```mermaid
-flowchart TD
-    S[Permitted seed URLs] --> F[URL frontier]
-    F --> R[Scope / robots / pacing]
-    R --> H[HTTP fetcher]
-    H --> P[HTML parser]
-    P --> U[URL normalization]
-    U --> F
-    P --> D[Document deduplication and JSONL]
-    U --> D
-    D --> I[Planned: tokenizer and index builder]
-    I --> X[Planned: persistent inverted index]
-    X --> Q[Planned: BM25 query engine]
-    W[Planned: HTTP API and browser UI] <--> Q
-    D --> M[Planned: metadata lookup]
-    M --> Q
-```
+The frontier remembers each normalized URL for the whole run. The discovery limit caps that set, including URLs already processed. The worker count and bounded channels limit concurrent work. The CLI defaults to eight workers, 100 stored documents, 1,000 attempts, a maximum depth of three and 50,000 discovered URLs.
 
-The crawl and index paths are decoupled. Ranking can be changed without recrawling. Queries should use an immutable index snapshot, never access live websites.
+## Request pacing and shutdown
 
-## 3. Current repository (Day 1)
+`robots.go` keeps rules and request timing per origin. Requests for robots.txt share the origin's pacing budget with page requests. The CLI defaults to a two-second interval, and a longer applicable crawl delay takes precedence. A missing robots.txt (404 or 410) allows crawling with the configured delay.
 
-```text
-search-engine/
-  cmd/crawler/main.go
-  internal/crawler/
-    crawler.go          # orchestration, scope, stats
-    fetcher.go          # HTTP, timeout, bounded HTML body
-    parser.go           # DFS HTML extraction
-    url.go              # resolution and normalization
-    frontier.go         # FIFO queue and seen set
-    robots.go           # robots cache and pacing
-    storage.go          # buffered JSONL and content hashes
-    crawler_test.go     # integration test
-    frontier_test.go
-    robots_test.go
-    storage_test.go
-  go.mod
-  README.md
-  data/                 # generated at runtime
-```
+Ctrl+C cancels HTTP requests and pacing waits. The coordinator closes the jobs channel, waits for workers to exit and processes buffered results during graceful shutdown. It counts outstanding tasks that returned no result as cancelled, flushes storage and returns the final statistics.
 
-Module: `search-engine`; Go version in supplied module: 1.23.2. Dependencies in Day 1 bundle: `golang.org/x/net v0.33.0` and `github.com/temoto/robotstxt v1.1.2`. Use `go mod tidy` to resolve dependencies and generate `go.sum` if missing.
+## Corpus format
 
-## 4. Crawler (current)
+The default output is `data/documents.jsonl`. Starting a crawl truncates the selected output file. The frontier, seen URLs and known content hashes live in memory for the duration of the run.
 
-| Component | Main contract | Responsibility |
-|---|---|---|
-| Fetcher | `Fetch`, `FetchContext` | Reuse HTTP client, validate 200/HTML, limit body, expose status errors |
-| Parser | `Parse([]byte)` | Extract title, description, text and raw links using DFS |
-| URL processor | `ResolveURL`, `NormalizeURL`, `ProcessLinks` | Resolve relative links; reject unsupported schemes/credentials; conservative normalization |
-| Frontier | `Push`, `Pop`, `Seen`, `Discovered` | Slice-based FIFO with head index, global seen set, depth |
-| Robots manager | `Allowed`, `Wait` | Origin-based robots rules, expiration and request spacing |
-| Storage | `Save`, `Count`, `Flush`, `Close` | Sequential IDs, SHA-256 extracted-text deduplication, buffered JSONL |
-| Crawler | `NewCrawler`, `Run(ctx)` | Coordinate pipeline, enforce limits/scope, collect statistics |
+| Fields | Contents |
+| --- | --- |
+| `id`, `url`, `depth` | Sequential ID starting at 1, page URL and crawl depth |
+| `title`, `description`, `text` | Content extracted from the HTML |
+| `links` | Unique normalized links found on the page, including links outside the crawl scope |
+| `content_hash` | SHA-256 of the extracted text, used to detect duplicate documents |
+| `fetched_at`, `size` | Fetch timestamp and response body size in bytes |
 
-### Sequential processing
+## Planned index and search service
 
-Normalize seeds → enqueue → pop → check scope → check robots → wait → fetch → parse → normalize links → enqueue new links → skip empty/duplicate text → store → repeat. Stop at document limit, attempt limit, cancellation or frontier exhaustion. Link discovery occurs even for duplicate content.
+The offline indexer will read JSONL one record at a time and use the same Unicode tokenization and case normalization as the query engine. Each term will map to a postings list sorted by document ID, with a term frequency for each document. A document table will hold lengths and metadata offsets. Bounded segments will let the indexer merge postings and publish a versioned snapshot atomically.
 
-### Safety and defaults
+The query engine will use those postings to score matching documents with BM25. The initial parameters are `k1 = 1.2` and `b = 0.75`. A min-heap will keep the best K matches, with document ID breaking score ties. Titles, URLs and snippet text will come from stored metadata.
 
-- Scope is the exact allowed origin (scheme, host, port); default CLI scope is seed origin only.
-- Default timeout 10 seconds, HTML body cap 5 MiB, CLI delay 2 seconds (minimum 1 second).
-- Default limits: 100 stored pages, depth 3, 1,000 attempts, 50,000 discovered URLs.
-- No automatic redirects; page 429/503 blocks an origin for the remainder of the run.
-- Robots errors handled conservatively; robots rules cached. Robots is not access authorization. Crawl only permitted sources and respect applicable terms and licenses.
-- Current cancellation reaches page requests; robots waits/requests can finish first.
+A local search server will serve the browser interface at `/`, ranked JSON results at `/api/search` and index readiness at `/healthz`. Queries will run against a saved snapshot. The service will bound query length and pagination and escape crawled text before displaying it.
 
-## 5. Concurrent crawler (planned)
+## Testing and benchmarks
 
-```mermaid
-flowchart LR
-    C[Coordinator / URL states] --> S[Host-aware scheduler]
-    S --> J[Bounded jobs]
-    J --> W1[Worker 1]
-    J --> W2[Worker 2]
-    J --> WN[Worker N]
-    W1 --> R[Bounded results]
-    W2 --> R
-    WN --> R
-    R --> C
-    C --> D[Single document writer]
-```
+Run `go test ./...` for the crawler and CLI tests. The integration suite uses local servers to exercise cycles, duplicate content, scope boundaries, HTTP failures, cancellation and repeated crawls. Use `go test -race ./...` to check concurrent access.
 
-**Ownership:** one coordinator owns URL state, frontier, per-origin in-flight counts and stopping conditions. Workers fetch and parse independent jobs; one writer owns IDs, content hashes and persistent writes. Use bounded channels, context cancellation and `sync.WaitGroup` for lifetime management. Do not share Day 1 maps across workers without synchronization.
-
-**Scheduler:** per-origin queues plus min-heap ordered by next eligible time; one request per origin initially, global worker cap, independent hosts progress while others wait. Robots fetches share the same pacing budget and use a single in-flight cache load. Apply Retry-After and capped exponential backoff with jitter; no indefinite retry. Each redirect hop, if enabled, must satisfy scope, permission and pacing checks before request.
-
-**URL states:** discovered → queued → in-flight → fetched/failed/blocked; retryable failures return to queued with an eligibility time and bounded retry count. Final states are recorded for resumption. Keep separate counts for attempts, successful fetches and unique accepted documents.
-
-**Termination:** coordinator stops dispatching when capacity is exhausted; reserve document slots or enforce the cap centrally at commit time. Detect completion only when queues and in-flight jobs are empty. Drain or cancel outstanding work, close channels from their owning producer, flush writer and join goroutines. Persist checkpoints and recover incomplete writes explicitly. Avoid unbounded queue growth and cyclic blocking between result handling and dispatch.
-
-## 6. Document storage
-
-Current JSONL records contain `id`, `url`, `title`, `description`, `text`, `links`, `content_hash`, `depth`, `fetched_at`, and a byte-size field (confirm the JSON tag in local `Document` before introducing a new reader). IDs are uint64, assigned from 1. Hash is SHA-256 of extracted text. The current output overwrites an existing file; it is not resumable and does not preserve raw HTML.
-
-Planned: versioned schema, explicit byte-size units, provenance and corpus/source metadata; separate crawl-state checkpoint; recover IDs and hashes on restart. Write complete lines and validate JSONL before indexing. Define whether duplicate text with different titles is intentionally merged. Retain graph aliases separately if link analysis requires them. Never render stored text as trusted HTML.
-
-## 7. Index builder (planned)
-
-Pipeline: JSONL stream → tokenizer → term frequencies and document lengths → sorted postings → segment files → index manifest. Use the same analyzer for queries and documents. Normalize Unicode consistently, case-fold, define punctuation boundaries and document any stopword/stemming policy. Keep title and body metadata; start with body BM25 and evaluate field weighting later.
-
-Suggested structures (illustrative, not implemented):
-
-```go
-type Posting struct {
-    DocID uint64
-    TF uint32
-}
-type TermInfo struct {
-    Offset uint64
-    Length uint64
-    DF uint32
-}
-```
-
-Dictionary maps terms to postings metadata; postings are sorted by DocID. Document table stores length and offsets to metadata/snippet text. Corpus statistics include N and average document length. Boolean intersection uses sorted-list merge. For scale, flush bounded-memory segments and merge them; delta/varint compression is optional and must be measured. Publish versioned snapshots atomically, with checksums and schema/analyzer versions; preserve old snapshot until successful load of new one.
-
-## 8. Ranking and query execution (planned)
-
-BM25 baseline for query terms t:
-
-```text
-IDF(t) = ln(1 + (N - df(t) + 0.5) / (df(t) + 0.5))
-score(d,q) = sum over unique query terms t:
-  IDF(t) * tf(t,d) * (k1 + 1) /
-  (tf(t,d) + k1 * (1 - b + b * dl(d)/avgdl))
-```
-
-Start with k1=1.2 and b=0.75; tune on development queries. Guard empty corpus/zero average length. Retrieve candidate documents from union of postings; accumulate scores, select top K via min-heap, sort final results by descending score then ascending DocID. For C scored candidates, selection costs O(C log K), excluding postings traversal. Generate snippets from stored text and escape all HTML. Optional phrase search requires positions or verified text matching; link authority and title boosts are separate experiments.
-
-## 9. Search API and UI (planned)
-
-| Endpoint | Behavior |
-|---|---|
-| `GET /` | Search interface |
-| `GET /api/search?q=go&limit=10&offset=0` | Ranked JSON results with query, elapsed time, pagination and results |
-| `GET /healthz` | Reports readiness and loaded snapshot |
-
-Result fields: `id`, `url`, `title`, `snippet`, `score`. Validate query length and pagination; cap candidate work/result window; use context deadlines. Return 400 for invalid requests, 503 if index unavailable and 500 for unexpected failures. Bind localhost by default. Escape content using `html/template` or DOM text APIs; allow only HTTP(S) result URLs. Never let query input trigger arbitrary fetches. Search UI should support keyboard navigation, clear empty states and accessible markup.
-
-## 10. Proposed repository evolution
-
-```text
-cmd/
-  crawler/          # existing
-  indexer/          # planned offline build CLI
-  search/           # planned HTTP service
-internal/
-  crawler/          # existing, concurrency changes planned
-  analyzer/         # planned shared tokenizer
-  index/            # planned writer, reader, postings, manifest
-  ranking/          # planned BM25
-  search/           # planned query orchestration
-  server/           # planned HTTP handlers
-  benchmark/        # planned harness helpers
-web/                # planned UI assets/templates
-data/               # generated corpus, crawl state and snapshots
-benchmarks/         # planned reproducible results and query judgments
-```
-
-Package dependencies should flow from CLI/server toward interfaces and core packages; ranking must not depend on HTTP handlers or crawler internals. Keep shared document schema stable or introduce an explicitly versioned adapter.
-
-## 11. Engineering budgets and tradeoffs
-
-| Concern | Design decision | Limitation |
-|---|---|---|
-| Scale | Single machine, bounded queues, streamed index | Not internet-scale distributed crawling |
-| Deduplication | Exact normalized URLs and text hashes | Near duplicates remain |
-| Storage | JSONL corpus, immutable index snapshots | No transactional DB initially |
-| Ranking | BM25 baseline | No semantic retrieval by default |
-| Politeness | Per-origin scheduler and fail-closed policy | Throughput constrained by permissions and latency |
-| Rendering | Static HTML parsing | No JavaScript execution initially |
-
-50,000 documents at an assumed mean of 20 KiB extracted record size require about 0.95 GiB of corpus storage (illustrative, not measured); index, checkpoints and temporary segments add overhead. Measure actual record sizes, disk usage and peak heap before choosing memory budgets. At two seconds per request on one origin, 50,000 fetches alone require roughly 28 hours; obtain enough permitted origins or licensed offline data rather than reducing politeness to meet deadlines.
-
-## 12. Verification and observability
-
-- Unit tests: normalization, frontier, robots rules, hashing, analyzer, postings, BM25 arithmetic.
-- Integration tests: local HTTP fixture for robots, duplicate pages, rate limits, redirects, cancellation, resume, and end-to-end search.
-- Concurrency: `go test -race ./...`; assert bounded workers, no duplicate IDs and no over-limit writes.
-- Benchmarks: docs/sec, successful/blocked/failed counts, index build time, disk size, peak heap, query p50/p95/p99, QPS, MRR@10 and nDCG@10. Record Go version, CPU, RAM, corpus, worker count, cache state and query workload.
-- Compare sequential vs concurrent on the same permitted fixture; BM25 top-K vs full-sort correctness; measure relevance on held-out judgments. External comparisons are optional and must use comparable configurations.
-
-## 13. Current run and known gaps
+The crawler benchmarks use 64 local origins with 32 pages each. They compare 1, 8, 16, 32 and 64 workers on the same 2,048 pages. One fixture responds immediately and the other adds 10 ms of latency. To run both with allocation reporting:
 
 ```sh
-go mod tidy
-go test ./... -v
-go vet ./...
-go run ./cmd/crawler -seed https://books.toscrape.com/ -limit 100 -depth 3 -delay 2s -output data/documents.jsonl
+go test ./internal/crawler -run '^$' -bench BenchmarkCrawler -benchmem
 ```
 
-Use a permitted test site and check its rules. Verify unique URLs and hashes and retain crawl statistics. The supplied final Day 1 package was formatted but not fully compiled in its packaging environment due to dependency network restrictions; the user's earlier module tests passed. Current code remains sequential, non-resumable, and has basic text extraction. All concurrent/index/ranking/API features above are proposals. See [roadmap.md](roadmap.md) for milestones and acceptance criteria.
+The [roadmap](roadmap.md) tracks resumable crawling, indexing, ranking and release measurements.

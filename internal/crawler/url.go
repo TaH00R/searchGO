@@ -1,12 +1,3 @@
-/*
-this file contains functions for
-resolving and normalizing URLs, as well as processing a list of links to extract unique, valid URLs.
-The ResolveURL function takes a base URL and a raw URL, resolves the raw URL against the base, and returns the resolved URL.
-The NormalizeURL function normalizes a given URL by ensuring it has a valid scheme, hostname, and path,
-while removing any user info or fragment. The ProcessLinks function takes a base URL and a list of links,
-resolves and normalizes them, and returns a list of unique, valid URLs.
-*/
-
 package crawler
 
 import (
@@ -16,7 +7,6 @@ import (
 	"strings"
 )
 
-// url resolution
 func ResolveURL(baseURL, rawURL string) (string, error) {
 	rawURL = strings.TrimSpace(rawURL)
 
@@ -43,7 +33,6 @@ func ResolveURL(baseURL, rawURL string) (string, error) {
 	return resolved.String(), nil
 }
 
-// url normalization
 func NormalizeURL(rawURL string) (string, error) {
 	u, err := url.Parse(strings.TrimSpace(rawURL))
 	if err != nil {
@@ -89,7 +78,6 @@ func NormalizeURL(rawURL string) (string, error) {
 	return u.String(), nil
 }
 
-// takes a base URL and a list of links, resolves and normalizes them, and returns a list of unique, valid URLs
 func ProcessLinks(baseURL string, links []string) []string {
 	seen := make(map[string]struct{})
 	result := make([]string, 0, len(links))

@@ -1,11 +1,3 @@
-/*
-A fetcher is responsible for fetching web pages and
-returning the content along with metadata
-such as status code, content type, and fetch duration.
-It uses an HTTP client with a specified timeout, user agent, and maximum byte limit for the response body.
-The Fetcher ensures that only HTML content is processed and handles errors appropriately.
-*/
-
 package crawler
 
 import (
@@ -17,14 +9,22 @@ import (
 	"time"
 )
 
-// responsible for fetching web pages
+type FetcherConfig struct {
+	Timeout             time.Duration
+	UserAgent           string
+	MaxBytes            int64
+	MaxIdleConns        int
+	MaxIdleConnsPerHost int
+	MaxConnsPerHost     int
+	IdleConnTimeout     time.Duration
+}
+
 type Fetcher struct {
 	client    *http.Client
 	userAgent string
 	maxBytes  int64
 }
 
-// result of a fetch operation
 type FetchResult struct {
 	URL         string
 	FinalURL    string
@@ -35,23 +35,96 @@ type FetchResult struct {
 	Duration    time.Duration
 }
 
-// constructor for Fetcher
+func DefaultFetcherConfig() FetcherConfig {
+	return FetcherConfig{
+		Timeout:             15 * time.Second,
+		UserAgent:           "SearchEngineBot/1.0",
+		MaxBytes:            5 * 1024 * 1024,
+		MaxIdleConns:        128,
+		MaxIdleConnsPerHost: 4,
+		MaxConnsPerHost:     4,
+		IdleConnTimeout:     90 * time.Second,
+	}
+}
+
 func NewFetcher(
 	timeout time.Duration,
 	userAgent string,
 	maxBytes int64,
 ) *Fetcher {
-	return &Fetcher{
-		client: &http.Client{
-			Timeout:       timeout,
-			CheckRedirect: func(req *http.Request, via []*http.Request) error { return http.ErrUseLastResponse },
-		},
-		userAgent: userAgent,
-		maxBytes:  maxBytes,
-	}
+	config := DefaultFetcherConfig()
+
+	config.Timeout = timeout
+	config.UserAgent = userAgent
+	config.MaxBytes = maxBytes
+
+	return NewFetcherWithConfig(config)
 }
 
-// fetches the content of the given URL and returns a FetchResult
+func NewFetcherWithConfig(config FetcherConfig) *Fetcher {
+	defaults := DefaultFetcherConfig()
+
+	if config.Timeout <= 0 {
+		config.Timeout = defaults.Timeout
+	}
+
+	if config.UserAgent == "" {
+		config.UserAgent = defaults.UserAgent
+	}
+
+	if config.MaxBytes <= 0 {
+		config.MaxBytes = defaults.MaxBytes
+	}
+
+	if config.MaxIdleConns <= 0 {
+		config.MaxIdleConns = defaults.MaxIdleConns
+	}
+
+	if config.MaxIdleConnsPerHost <= 0 {
+		config.MaxIdleConnsPerHost =
+			defaults.MaxIdleConnsPerHost
+	}
+
+	if config.MaxConnsPerHost <= 0 {
+		config.MaxConnsPerHost =
+			defaults.MaxConnsPerHost
+	}
+
+	if config.IdleConnTimeout <= 0 {
+		config.IdleConnTimeout =
+			defaults.IdleConnTimeout
+	}
+
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	transport.MaxIdleConns = config.MaxIdleConns
+	transport.MaxIdleConnsPerHost = config.MaxIdleConnsPerHost
+	transport.MaxConnsPerHost = config.MaxConnsPerHost
+	transport.IdleConnTimeout = config.IdleConnTimeout
+
+	transport.TLSHandshakeTimeout = 10 * time.Second
+	transport.ForceAttemptHTTP2 = true
+	transport.DisableKeepAlives = false
+
+	client := &http.Client{
+		Transport: transport,
+		Timeout:   config.Timeout,
+
+		CheckRedirect: func(
+			req *http.Request,
+			via []*http.Request,
+		) error {
+			return http.ErrUseLastResponse
+		},
+	}
+
+	return &Fetcher{
+		client:    client,
+		userAgent: config.UserAgent,
+		maxBytes:  config.MaxBytes,
+	}
+
+}
+
 func (f *Fetcher) Fetch(targetURL string) (*FetchResult, error) {
 	return f.FetchContext(context.Background(), targetURL)
 }
@@ -59,29 +132,25 @@ func (f *Fetcher) Fetch(targetURL string) (*FetchResult, error) {
 func (f *Fetcher) FetchContext(ctx context.Context, targetURL string) (*FetchResult, error) {
 	start := time.Now()
 
-	// create a new HTTP GET request
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, targetURL, nil)
 	if err != nil {
 		return nil, fmt.Errorf("creating request: %w", err)
 	}
 
-	// set the User-Agent header to identify the crawler
 	req.Header.Set("User-Agent", f.userAgent)
+	req.Header.Set("Accept", "text/html")
 
-	// perform the HTTP request
 	resp, err := f.client.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("fetching URL: %w", err)
 	}
 
-	// ensure the response body is closed after reading
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
 		return nil, &HTTPStatusError{StatusCode: resp.StatusCode}
 	}
 
-	// content type validation
 	contentType := resp.Header.Get("Content-Type")
 
 	mediaType, _, err := mime.ParseMediaType(contentType)
@@ -92,7 +161,14 @@ func (f *Fetcher) FetchContext(ctx context.Context, targetURL string) (*FetchRes
 		return nil, fmt.Errorf("unsupported content type: %s", mediaType)
 	}
 
-	// limit the size of the response body to prevent excessive memory usage
+	if resp.ContentLength > f.maxBytes {
+		return nil, fmt.Errorf(
+			"response body exceeds max bytes: %d > %d",
+			resp.ContentLength,
+			f.maxBytes,
+		)
+	}
+
 	reader := io.LimitReader(resp.Body, f.maxBytes+1)
 
 	body, err := io.ReadAll(reader)
@@ -114,6 +190,10 @@ func (f *Fetcher) FetchContext(ctx context.Context, targetURL string) (*FetchRes
 		Duration:    time.Since(start),
 	}, nil
 
+}
+
+func (f *Fetcher) CloseIdleConnections() {
+	f.client.CloseIdleConnections()
 }
 
 type HTTPStatusError struct{ StatusCode int }
