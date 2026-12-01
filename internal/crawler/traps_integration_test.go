@@ -7,7 +7,6 @@ import (
 	"testing"
 )
 
-// Verify that trap URLs never reach the fetcher.
 func TestCrawlerTrapFiltering(t *testing.T) {
 	var pageRequests atomic.Int64
 
@@ -89,8 +88,6 @@ func TestCrawlerTrapFiltering(t *testing.T) {
 	assertIntegrationOutput(t, storage, path, 2)
 }
 
-// Ensure an origin cannot exceed its configured
-// discovery budget.
 func TestCrawlerOriginDiscoveryBudget(t *testing.T) {
 	var requests atomic.Int64
 
@@ -138,8 +135,6 @@ func TestCrawlerOriginDiscoveryBudget(t *testing.T) {
 	assertIntegrationOutput(t, storage, path, 10)
 }
 
-// Verify that each origin maintains its own
-// independent discovery budget.
 func TestCrawlerIndependentOriginBudgets(t *testing.T) {
 	var requestsA atomic.Int64
 	var requestsB atomic.Int64

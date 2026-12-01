@@ -14,6 +14,11 @@ import (
 	"time"
 
 	"search-engine/internal/crawler"
+	fetch "search-engine/internal/fetcher"
+	frontierdb "search-engine/internal/frontier"
+	robotrules "search-engine/internal/robots"
+	corpus "search-engine/internal/storage"
+	"search-engine/internal/urlutil"
 )
 
 type seedList []string
@@ -74,7 +79,7 @@ func normalizeSeeds(
 	normalized := make([]string, 0, len(seeds))
 
 	for _, seed := range seeds {
-		url, err := crawler.NormalizeURL(seed)
+		url, err := urlutil.NormalizeURL(seed)
 
 		if err != nil {
 			return nil, fmt.Errorf(
@@ -100,7 +105,7 @@ func printProgress(
 	stats crawler.CrawlStats,
 	limit int,
 ) {
-	percentage := float64(stats.Stored) /
+	percentage := float64(stats.TotalStored()) /
 		float64(limit) * 100
 
 	log.Printf(
@@ -112,7 +117,7 @@ func printProgress(
 			"%.2f pages/sec | "+
 			"elapsed=%s",
 		percentage,
-		stats.Stored,
+		stats.TotalStored(),
 		limit,
 		stats.Discovered,
 		stats.Attempted,
@@ -135,6 +140,8 @@ func printReport(
 	fmt.Printf("Attempted:        %d\n", stats.Attempted)
 	fmt.Printf("Downloaded:       %d\n", stats.Downloaded)
 	fmt.Printf("Stored:           %d\n", stats.Stored)
+	fmt.Printf("Recovered:        %d\n", stats.Recovered)
+	fmt.Printf("Total corpus:     %d\n", stats.TotalStored())
 	fmt.Printf("Duplicates:       %d\n", stats.Duplicates)
 	fmt.Printf("Blocked:          %d\n", stats.Blocked)
 	fmt.Printf("Failed:           %d\n", stats.Failed)
@@ -193,7 +200,7 @@ func run() (err error) {
 	limit := flag.Int(
 		"limit",
 		100,
-		"Maximum unique documents",
+		"Maximum unique documents in total corpus",
 	)
 
 	depth := flag.Int(
@@ -211,7 +218,7 @@ func run() (err error) {
 	attempts := flag.Int(
 		"attempts",
 		1000,
-		"Maximum crawl attempts",
+		"Maximum crawl attempts per session",
 	)
 
 	discovered := flag.Int(
@@ -253,7 +260,7 @@ func run() (err error) {
 	output := flag.String(
 		"output",
 		"data/documents.jsonl",
-		"Output file (overwritten)",
+		"Output file (memory overwrites; SQLite creates or resumes)",
 	)
 
 	agent := flag.String(
@@ -273,10 +280,17 @@ func run() (err error) {
 	enableSitemaps := flag.Bool("sitemaps", false, "Enable sitemap discovery")
 	sitemapTimeout := flag.Duration("sitemap-timeout", 30*time.Second, "Sitemap timeout per origin")
 	originLimit := flag.Int("origin-limit", 0, "Maximum discovered URLs per origin (0 = unlimited)")
+	resume := flag.Bool("resume", false, "Resume an existing persistent crawl")
 	flag.Parse()
 	mode := strings.ToLower(strings.TrimSpace(*frontierMode))
 	if mode != "memory" && mode != "sqlite" {
 		return fmt.Errorf("unsupported frontier backend: %q", mode)
+	}
+	if *resume && mode != "sqlite" {
+		return fmt.Errorf("-resume requires -frontier sqlite")
+	}
+	if strings.TrimSpace(*output) == "" {
+		return fmt.Errorf("empty output path")
 	}
 	if *sitemapTimeout <= 0 || *originLimit < 0 {
 		return fmt.Errorf("invalid sitemap timeout or origin limit")
@@ -341,20 +355,20 @@ func run() (err error) {
 		)
 	}
 
-	fetchConfig := crawler.DefaultFetcherConfig()
+	fetchConfig := fetch.DefaultFetcherConfig()
 
 	fetchConfig.Timeout = *timeout
 	fetchConfig.UserAgent = *agent
 	fetchConfig.MaxConnsPerHost = *maxConnections
 	fetchConfig.MaxIdleConnsPerHost = *maxConnections
 
-	fetcher := crawler.NewFetcherWithConfig(
+	fetcher := fetch.NewFetcherWithConfig(
 		fetchConfig,
 	)
 
 	defer fetcher.CloseIdleConnections()
 
-	robots := crawler.NewRobotsManager(
+	robots := robotrules.NewRobotsManager(
 		*agent,
 		*token,
 		*delay,
@@ -383,9 +397,6 @@ func run() (err error) {
 	}()
 
 	if mode == "sqlite" {
-		if err := requireAbsent(*output); err != nil {
-			return err
-		}
 		dbAbs, err := filepath.Abs(*frontierDB)
 		if err != nil {
 			return err
@@ -394,37 +405,32 @@ func run() (err error) {
 		if err != nil {
 			return err
 		}
-		for _, suffix := range []string{"", "-wal", "-shm", "-journal"} {
-			if strings.EqualFold(dbAbs+suffix, outAbs) {
-				return fmt.Errorf("output conflicts with SQLite database or sidecar")
+		for _, suffix := range []string{"", "-wal", "-shm", "-journal", ".lock"} {
+			if strings.EqualFold(dbAbs+suffix, outAbs) || strings.EqualFold(dbAbs+suffix, outAbs+".lock") {
+				return fmt.Errorf("output or output lock conflicts with SQLite database, sidecar or lock")
 			}
 		}
+		dbLock, lockErr := acquireCrawlLock(*frontierDB)
+		if lockErr != nil {
+			return lockErr
+		}
+		defer func() { err = errors.Join(err, dbLock.Unlock()) }()
 	}
-	frontier, err := openFrontier(ctx, mode, *frontierDB, *discovered)
+	outputLock, err := acquireCrawlLock(*output)
 	if err != nil {
 		return err
 	}
-	defer func() { err = errors.Join(err, frontier.Close()) }()
-	var storage *crawler.Storage
-	if mode == "sqlite" {
-		storage, err = crawler.NewExclusiveStorage(*output)
-	} else {
-		storage, err = crawler.NewStorage(*output)
-	}
+	defer func() { err = errors.Join(err, outputLock.Unlock()) }()
 
-	if err != nil {
-		return err
+	if mode == "sqlite" && !*resume {
+		if err := requireAbsent(*output); err != nil {
+			return err
+		}
 	}
-
-	defer func() {
-		err = errors.Join(
-			err,
-			storage.Close(),
-		)
-	}()
 
 	config := crawler.Config{
-		Frontier:               frontier,
+		Resume:                 *resume,
+		ManagedCorpus:          mode == "sqlite",
 		EnableSitemaps:         *enableSitemaps,
 		SitemapTimeout:         *sitemapTimeout,
 		MaxDiscoveredPerOrigin: *originLimit,
@@ -436,10 +442,55 @@ func run() (err error) {
 		Workers:                *workers,
 		QueueSize:              *queueSize,
 		ProgressInterval:       *progressInterval,
+		OnProgress:             func(stats crawler.CrawlStats) { printProgress(stats, *limit) },
+	}
+	fingerprint, err := crawler.CrawlConfigFingerprint(config)
+	if err != nil {
+		return err
+	}
 
-		OnProgress: func(stats crawler.CrawlStats) {
-			printProgress(stats, *limit)
-		},
+	var frontier frontierdb.TaskFrontier
+	if *resume {
+		frontier, err = openResumeFrontier(ctx, *frontierDB, config.MaxDiscovered)
+	} else {
+		frontier, err = openFrontier(ctx, mode, *frontierDB, config.MaxDiscovered)
+	}
+	if err != nil {
+		return err
+	}
+	defer func() { err = errors.Join(err, frontier.Close()) }()
+	config.Frontier = frontier
+
+	var storage *corpus.Storage
+	switch {
+	case *resume:
+		sqliteFrontier := frontier.(*frontierdb.SQLiteFrontier)
+
+		if err := sqliteFrontier.ValidateCorpus(ctx, *output, fingerprint); err != nil {
+			return err
+		}
+		recovery, inspectErr := corpus.InspectDocumentStorage(*output)
+		if inspectErr != nil {
+			return inspectErr
+		}
+		if recovery.Documents > uint64(config.MaxPages) {
+			return fmt.Errorf("document limit is below recovered document count")
+		}
+		storage, err = recoverCorpus(ctx, sqliteFrontier, *output, fingerprint)
+	case mode == "sqlite":
+		storage, err = corpus.NewExclusiveStorage(*output)
+	default:
+		storage, err = corpus.NewStorage(*output)
+	}
+	if err != nil {
+		return err
+	}
+	defer func() { err = errors.Join(err, storage.Close()) }()
+
+	if mode == "sqlite" && !*resume {
+		if err := frontier.(*frontierdb.SQLiteFrontier).BindCorpus(ctx, *output, fingerprint); err != nil {
+			return err
+		}
 	}
 
 	engine, err := crawler.NewCrawler(
@@ -455,6 +506,7 @@ func run() (err error) {
 
 	fmt.Println("Starting concurrent crawler")
 	fmt.Printf("Frontier: %s\n", mode)
+	fmt.Printf("Resume:   %t\n", *resume)
 	fmt.Printf("Sitemaps: %t\n", *enableSitemaps)
 	if mode == "sqlite" {
 		fmt.Printf("Database: %s\n", *frontierDB)
@@ -475,10 +527,10 @@ func run() (err error) {
 		return crawlErr
 	}
 
-	if stats.Stored < *limit {
+	if stats.TotalStored() < *limit {
 		log.Printf(
 			"Crawl exhausted before target: %d/%d",
-			stats.Stored,
+			stats.TotalStored(),
 			*limit,
 		)
 	}

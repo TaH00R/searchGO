@@ -21,6 +21,7 @@ type CrawlStats struct {
 	RetryExhausted       int
 	TrapRejected         int
 	OriginBudgetRejected int
+	Recovered            int
 
 	SitemapsFetched  int
 	SitemapsFailed   int
@@ -197,6 +198,10 @@ func (s *AtomicCrawlStats) Finish() {
 	if s.finishedAt.IsZero() {
 		s.finishedAt = time.Now()
 	}
+}
+
+func (s CrawlStats) TotalStored() int {
+	return s.Recovered + s.Stored
 }
 
 func (s *AtomicCrawlStats) Snapshot() CrawlStats {

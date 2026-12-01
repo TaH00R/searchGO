@@ -1,22 +1,25 @@
-// Integration tests for crawler correctness, reliability and concurrency.
-
 package crawler
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"search-engine/internal/frontier"
+	corpus "search-engine/internal/storage"
 )
 
-// Common configuration for integration tests.
 func integrationConfig(
 	seeds []string,
 	limit int,
@@ -32,7 +35,6 @@ func integrationConfig(
 	}
 }
 
-// Write an HTML response.
 func integrationHTML(
 	w http.ResponseWriter,
 	body string,
@@ -46,7 +48,6 @@ func integrationHTML(
 	)
 }
 
-// Write permissive robots.txt rules.
 func integrationRobots(w http.ResponseWriter) {
 	w.Header().Set("Content-Type", "text/plain")
 
@@ -56,8 +57,6 @@ func integrationRobots(w http.ResponseWriter) {
 	)
 }
 
-// Every attempted task should have an outcome, including
-// attempts that were requeued for retry.
 func assertIntegrationAccounting(
 	t *testing.T,
 	stats CrawlStats,
@@ -94,7 +93,6 @@ func assertIntegrationAccounting(
 		t.Fatal("attempts exceed discovery and retries")
 	}
 
-	// Exhausted retries are already included in Failed.
 	if stats.RetryExhausted > stats.Failed {
 		t.Fatal("exhausted retries exceed failures")
 	}
@@ -110,10 +108,9 @@ func assertIntegrationAccounting(
 	}
 }
 
-// Close the storage and validate the complete output.
 func assertIntegrationOutput(
 	t *testing.T,
-	storage *Storage,
+	storage *corpus.Storage,
 	path string,
 	expected int,
 ) {
@@ -133,10 +130,6 @@ func assertIntegrationOutput(
 
 	validateStoredDocuments(t, path, expected)
 }
-
-// --------------------------------------------------
-// 7A: Cycles and duplicate URL discovery.
-// --------------------------------------------------
 
 func TestIntegrationCyclicGraph(t *testing.T) {
 	pages := map[string]string{
@@ -225,10 +218,6 @@ func TestIntegrationCyclicGraph(t *testing.T) {
 	assertIntegrationOutput(t, storage, path, 4)
 }
 
-// --------------------------------------------------
-// 7B: Duplicate-heavy document workload.
-// --------------------------------------------------
-
 func TestIntegrationDuplicateHeavy(t *testing.T) {
 	const total = 100
 	const unique = 10
@@ -274,8 +263,6 @@ func TestIntegrationDuplicateHeavy(t *testing.T) {
 		)
 	}
 
-	// Set the target above the number of unique
-	// documents so every duplicate is processed.
 	config := integrationConfig(seeds, total)
 
 	engine, storage, path := newTestCoordinator(
@@ -323,10 +310,6 @@ func TestIntegrationDuplicateHeavy(t *testing.T) {
 		stats.Duplicates,
 	)
 }
-
-// --------------------------------------------------
-// 7C: Scope restrictions.
-// --------------------------------------------------
 
 func TestIntegrationCrossOriginScope(t *testing.T) {
 	var externalRequests atomic.Int64
@@ -405,10 +388,6 @@ func TestIntegrationCrossOriginScope(t *testing.T) {
 	assertIntegrationOutput(t, storage, path, 2)
 }
 
-// --------------------------------------------------
-// 7D: Mixed HTTP outcomes.
-// --------------------------------------------------
-
 func TestIntegrationMixedResponses(t *testing.T) {
 	var privateRequests atomic.Int64
 
@@ -479,7 +458,6 @@ Disallow: /private
 
 	config := integrationConfig(seeds, 100)
 
-	// Use short retry delays to keep integration tests fast.
 	config.RetryPolicy = &RetryPolicy{
 		MaxRetries: 3,
 		BaseDelay:  time.Millisecond,
@@ -515,10 +493,6 @@ Disallow: /private
 	assertIntegrationAccounting(t, stats)
 	assertIntegrationOutput(t, storage, path, 2)
 }
-
-// --------------------------------------------------
-// 7E: Cancellation and graceful shutdown.
-// --------------------------------------------------
 
 func TestIntegrationGracefulShutdown(t *testing.T) {
 	started := make(chan struct{})
@@ -591,8 +565,6 @@ func TestIntegrationGracefulShutdown(t *testing.T) {
 		}
 	}()
 
-	// The slow page is discovered only after the
-	// initial document has been processed.
 	select {
 	case <-started:
 		cancel()
@@ -634,15 +606,11 @@ func TestIntegrationGracefulShutdown(t *testing.T) {
 		t.Fatal("HTTP request was not cancelled")
 	}
 
-	// Validate output before Close. Run must
-	// have already flushed the accepted document.
 	validateStoredDocuments(t, path, 1)
 
 	assertIntegrationOutput(t, storage, path, 1)
 }
 
-// Ensure completed worker results can still enter
-// the buffered result channel during cancellation.
 func TestIntegrationCancelledResultDelivery(t *testing.T) {
 	entered := make(chan struct{})
 	release := make(chan struct{})
@@ -681,7 +649,7 @@ func TestIntegrationCancelledResultDelivery(t *testing.T) {
 	defer pool.CloseJobs()
 
 	select {
-	case pool.Jobs() <- CrawlTask{
+	case pool.Jobs() <- frontier.CrawlTask{
 		URL: "https://example.com/",
 	}:
 
@@ -725,7 +693,6 @@ func TestIntegrationCancelledResultDelivery(t *testing.T) {
 	}
 }
 
-// Cancellation before Run must not issue requests.
 func TestIntegrationPreCancelled(t *testing.T) {
 	var requests atomic.Int64
 
@@ -779,10 +746,6 @@ func TestIntegrationPreCancelled(t *testing.T) {
 	assertIntegrationOutput(t, storage, path, 0)
 }
 
-// --------------------------------------------------
-// 7F: Storage failure.
-// --------------------------------------------------
-
 func TestIntegrationStorageFailure(t *testing.T) {
 	server := newTestCrawlSite(20)
 
@@ -798,7 +761,6 @@ func TestIntegrationStorageFailure(t *testing.T) {
 		config,
 	)
 
-	// Simulate an unavailable storage engine.
 	if err := storage.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -812,7 +774,7 @@ func TestIntegrationStorageFailure(t *testing.T) {
 
 	stats, err := engine.Run(ctx)
 
-	if !errors.Is(err, ErrStorageClosed) {
+	if !errors.Is(err, corpus.ErrStorageClosed) {
 		t.Fatalf(
 			"expected storage failure, got %v",
 			err,
@@ -832,12 +794,6 @@ func TestIntegrationStorageFailure(t *testing.T) {
 	}
 }
 
-// --------------------------------------------------
-// 7G: Large-scale multi-origin crawl.
-// --------------------------------------------------
-
-// Each origin contains a root page and pages-1
-// child documents with globally unique content.
 func newIntegrationSite(
 	siteID int,
 	pages int,
@@ -1000,10 +956,6 @@ func TestIntegrationLargeScale(t *testing.T) {
 	)
 }
 
-// --------------------------------------------------
-// 7H: Repeated crawler lifecycle.
-// --------------------------------------------------
-
 func TestIntegrationRepeatedLifecycle(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping repeated lifecycle test")
@@ -1051,4 +1003,67 @@ func TestIntegrationRepeatedLifecycle(t *testing.T) {
 		"Completed %d independent crawler lifecycles",
 		iterations,
 	)
+}
+
+func validateStoredDocuments(
+	t *testing.T,
+	path string,
+	expected int,
+) {
+	t.Helper()
+
+	file, err := os.Open(path)
+
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	defer file.Close()
+
+	decoder := json.NewDecoder(file)
+
+	count := 0
+	hashes := make(map[string]struct{})
+
+	for {
+		var doc corpus.Document
+
+		err := decoder.Decode(&doc)
+
+		if err == io.EOF {
+			break
+		}
+
+		if err != nil {
+			t.Fatalf("invalid JSONL: %v", err)
+		}
+
+		count++
+
+		if doc.ID != uint64(count) {
+			t.Fatalf(
+				"expected ID %d, got %d",
+				count,
+				doc.ID,
+			)
+		}
+
+		if doc.ContentHash != corpus.ContentHash(doc.Text) {
+			t.Fatal("incorrect content hash")
+		}
+
+		if _, exists := hashes[doc.ContentHash]; exists {
+			t.Fatal("duplicate content in output")
+		}
+
+		hashes[doc.ContentHash] = struct{}{}
+	}
+
+	if count != expected {
+		t.Fatalf(
+			"expected %d documents, got %d",
+			expected,
+			count,
+		)
+	}
 }

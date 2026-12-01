@@ -10,12 +10,16 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	fetch "search-engine/internal/fetcher"
+	robotrules "search-engine/internal/robots"
+	corpus "search-engine/internal/storage"
 )
 
 func newTestCoordinator(
 	t *testing.T,
 	config Config,
-) (*Crawler, *Storage, string) {
+) (*Crawler, *corpus.Storage, string) {
 	t.Helper()
 
 	path := filepath.Join(
@@ -23,19 +27,19 @@ func newTestCoordinator(
 		"documents.jsonl",
 	)
 
-	fetcher := NewFetcher(
+	fetcher := fetch.NewFetcher(
 		5*time.Second,
 		"TestBot/1.0",
 		1024*1024,
 	)
 
-	robots := NewRobotsManager(
+	robots := robotrules.NewRobotsManager(
 		"TestBot/1.0",
 		"TestBot",
 		0,
 	)
 
-	storage, err := NewStorage(path)
+	storage, err := corpus.NewStorage(path)
 
 	if err != nil {
 		t.Fatal(err)

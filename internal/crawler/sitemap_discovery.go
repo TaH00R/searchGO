@@ -6,6 +6,11 @@ import (
 	"fmt"
 	"net/http"
 	"time"
+
+	fetch "search-engine/internal/fetcher"
+	robotrules "search-engine/internal/robots"
+	sitemapxml "search-engine/internal/sitemap"
+	"search-engine/internal/urlutil"
 )
 
 type sitemapTask struct {
@@ -25,10 +30,10 @@ type SitemapDiscovery struct {
 func fetchPoliteSitemap(
 	ctx context.Context,
 	targetURL string,
-	fetcher *Fetcher,
-	robots *RobotsManager,
-	policy SitemapPolicy,
-) (*Sitemap, bool, error) {
+	fetcher *fetch.Fetcher,
+	robots *robotrules.RobotsManager,
+	policy sitemapxml.SitemapPolicy,
+) (*sitemapxml.Sitemap, bool, error) {
 	allowed, err := robots.AllowedContext(
 		ctx,
 		targetURL,
@@ -86,12 +91,12 @@ func waitSitemapRetry(
 func fetchSitemapWithRetry(
 	ctx context.Context,
 	targetURL string,
-	fetcher *Fetcher,
-	robots *RobotsManager,
-	policy SitemapPolicy,
+	fetcher *fetch.Fetcher,
+	robots *robotrules.RobotsManager,
+	policy sitemapxml.SitemapPolicy,
 	retryPolicy RetryPolicy,
 	stats *SitemapDiscovery,
-) (*Sitemap, bool, error) {
+) (*sitemapxml.Sitemap, bool, error) {
 	for retries := 0; ; retries++ {
 		sitemap, allowed, err := fetchPoliteSitemap(
 			ctx,
@@ -105,7 +110,7 @@ func fetchSitemapWithRetry(
 			return sitemap, allowed, err
 		}
 
-		if statusErr, ok := errors.AsType[*HTTPStatusError](err); ok {
+		if statusErr, ok := errors.AsType[*fetch.HTTPStatusError](err); ok {
 			switch statusErr.StatusCode {
 			case http.StatusTooManyRequests,
 				http.StatusServiceUnavailable:
@@ -161,9 +166,9 @@ func DiscoverSitemaps(
 	ctx context.Context,
 	origin string,
 	roots []string,
-	fetcher *Fetcher,
-	robots *RobotsManager,
-	policy SitemapPolicy,
+	fetcher *fetch.Fetcher,
+	robots *robotrules.RobotsManager,
+	policy sitemapxml.SitemapPolicy,
 	retryPolicy RetryPolicy,
 	maxURLs int,
 ) (SitemapDiscovery, error) {
@@ -189,7 +194,7 @@ func DiscoverSitemaps(
 		)
 	}
 
-	normalizedOrigin, err := getOrigin(origin)
+	normalizedOrigin, err := urlutil.Origin(origin)
 
 	if err != nil {
 		return result, err
@@ -202,8 +207,6 @@ func DiscoverSitemaps(
 	seenSitemaps := make(map[string]struct{})
 	seenURLs := make(map[string]struct{})
 
-	// enqueue validates and schedules a sitemap
-	// without exceeding traversal limits.
 	enqueue := func(rawURL string, depth int) {
 		if depth > policy.MaxDepth {
 			return
@@ -213,13 +216,13 @@ func DiscoverSitemaps(
 			return
 		}
 
-		normalized, err := NormalizeURL(rawURL)
+		normalized, err := urlutil.NormalizeURL(rawURL)
 
 		if err != nil {
 			return
 		}
 
-		targetOrigin, err := getNormalizedOrigin(
+		targetOrigin, err := urlutil.NormalizedOrigin(
 			normalized,
 		)
 
@@ -271,8 +274,7 @@ func DiscoverSitemaps(
 				return result, ctx.Err()
 			}
 
-			// Missing sitemap files are harmless.
-			var statusErr *HTTPStatusError
+			var statusErr *fetch.HTTPStatusError
 
 			if errors.As(err, &statusErr) {
 				if statusErr.StatusCode == http.StatusNotFound ||
@@ -282,8 +284,6 @@ func DiscoverSitemaps(
 				}
 			}
 
-			// Return partial discovery results rather
-			// than repeatedly contacting a failing origin.
 			return result, fmt.Errorf(
 				"sitemap %s: %w",
 				task.URL,
@@ -300,18 +300,18 @@ func DiscoverSitemaps(
 		result.SitemapsFetched++
 
 		switch sitemap.Kind {
-		case SitemapIndex:
+		case sitemapxml.SitemapIndex:
 			for _, child := range sitemap.Sitemaps {
 				enqueue(child, task.Depth+1)
 			}
 
-		case SitemapURLSet:
+		case sitemapxml.SitemapURLSet:
 			for _, target := range sitemap.URLs {
 				if len(result.URLs) >= maxURLs {
 					break
 				}
 
-				targetOrigin, err := getNormalizedOrigin(
+				targetOrigin, err := urlutil.NormalizedOrigin(
 					target,
 				)
 

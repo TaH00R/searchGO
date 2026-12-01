@@ -1,6 +1,10 @@
 AGENTS.md
-
-# SQLite crawl databases
 *.db
 *.db-wal
 *.db-shm
+*.db-journal
+/data/*.jsonl
+/data/*.lock
+/profiles/
+/bin/
+/crawler.exe

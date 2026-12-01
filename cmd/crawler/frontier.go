@@ -5,8 +5,9 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"search-engine/internal/crawler"
 	"strings"
+
+	frontierdb "search-engine/internal/frontier"
 )
 
 func requireAbsent(path string) error {
@@ -20,7 +21,7 @@ func requireAbsent(path string) error {
 	return nil
 }
 
-func openFrontier(ctx context.Context, mode, path string, capacity int) (crawler.TaskFrontier, error) {
+func openFrontier(ctx context.Context, mode, path string, capacity int) (frontierdb.TaskFrontier, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -29,7 +30,7 @@ func openFrontier(ctx context.Context, mode, path string, capacity int) (crawler
 	}
 	switch mode {
 	case "memory":
-		return crawler.NewMemoryFrontierAdapter(capacity)
+		return frontierdb.NewMemoryFrontierAdapter(capacity)
 	case "sqlite":
 		return openFreshSQLiteFrontier(ctx, path, capacity)
 	default:
@@ -37,7 +38,7 @@ func openFrontier(ctx context.Context, mode, path string, capacity int) (crawler
 	}
 }
 
-func openFreshSQLiteFrontier(ctx context.Context, path string, capacity int) (crawler.TaskFrontier, error) {
+func openFreshSQLiteFrontier(ctx context.Context, path string, capacity int) (frontierdb.TaskFrontier, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -59,7 +60,7 @@ func openFreshSQLiteFrontier(ctx context.Context, path string, capacity int) (cr
 	if err := file.Close(); err != nil {
 		return nil, err
 	}
-	frontier, err := crawler.NewSQLiteFrontier(ctx, path, capacity)
+	frontier, err := frontierdb.NewSQLiteFrontier(ctx, path, capacity)
 	if err != nil {
 		return nil, fmt.Errorf("initializing SQLite frontier: %w", err)
 	}

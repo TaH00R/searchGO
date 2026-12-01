@@ -246,8 +246,6 @@ func TestCrawlerRetryAfter(t *testing.T) {
 
 	stats := runTestCoordinator(t, engine)
 
-	// Stop the server and wait for its handlers
-	// before reading their timestamps.
 	server.Close()
 
 	if requests.Load() != 2 {

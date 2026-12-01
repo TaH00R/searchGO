@@ -11,6 +11,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"search-engine/internal/fetcher"
 )
 
 type RetryPolicy struct {
@@ -38,7 +40,7 @@ func (p RetryPolicy) Decide(
 		return RetryDecision{}
 	}
 
-	var statusErr *HTTPStatusError
+	var statusErr *fetcher.HTTPStatusError
 
 	if errors.As(err, &statusErr) {
 

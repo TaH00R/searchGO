@@ -10,6 +10,8 @@ import (
 	"syscall"
 	"testing"
 	"time"
+
+	"search-engine/internal/fetcher"
 )
 
 func TestIsRetryableStatus(t *testing.T) {
@@ -273,13 +275,13 @@ func TestRetryDecision(t *testing.T) {
 	}{
 		{
 			"NotFound",
-			&HTTPStatusError{StatusCode: 404},
+			&fetcher.HTTPStatusError{StatusCode: 404},
 			0,
 			false,
 		},
 		{
 			"RateLimited",
-			&HTTPStatusError{
+			&fetcher.HTTPStatusError{
 				StatusCode: 429,
 				RetryAfter: "120",
 			},
@@ -288,7 +290,7 @@ func TestRetryDecision(t *testing.T) {
 		},
 		{
 			"Unavailable",
-			&HTTPStatusError{StatusCode: 503},
+			&fetcher.HTTPStatusError{StatusCode: 503},
 			0,
 			true,
 		},
@@ -300,7 +302,7 @@ func TestRetryDecision(t *testing.T) {
 		},
 		{
 			"Exhausted",
-			&HTTPStatusError{StatusCode: 503},
+			&fetcher.HTTPStatusError{StatusCode: 503},
 			3,
 			false,
 		},
@@ -345,7 +347,7 @@ func TestRetryDecisionServerDelay(t *testing.T) {
 
 	decision := policy.Decide(
 		context.Background(),
-		&HTTPStatusError{
+		&fetcher.HTTPStatusError{
 			StatusCode: 429,
 			RetryAfter: "120",
 		},

@@ -5,6 +5,13 @@ import (
 	"fmt"
 	"strings"
 	"sync"
+
+	fetch "search-engine/internal/fetcher"
+	"search-engine/internal/frontier"
+	"search-engine/internal/parser"
+	robotrules "search-engine/internal/robots"
+	"search-engine/internal/storage"
+	"search-engine/internal/urlutil"
 )
 
 type CrawlStatus uint8
@@ -19,9 +26,9 @@ const (
 )
 
 type CrawlResult struct {
-	Task     CrawlTask
+	Task     frontier.CrawlTask
 	Status   CrawlStatus
-	Document *Document
+	Document *storage.Document
 	Links    []string
 	Err      error
 
@@ -31,14 +38,14 @@ type CrawlResult struct {
 }
 
 type Worker struct {
-	fetcher *Fetcher
-	robots  *RobotsManager
+	fetcher *fetch.Fetcher
+	robots  *robotrules.RobotsManager
 	inScope func(string) bool
 }
 
 func NewWorker(
-	fetcher *Fetcher,
-	robots *RobotsManager,
+	fetcher *fetch.Fetcher,
+	robots *robotrules.RobotsManager,
 	inScope func(string) bool,
 ) *Worker {
 	return &Worker{
@@ -50,7 +57,7 @@ func NewWorker(
 
 func (w *Worker) Process(
 	ctx context.Context,
-	task CrawlTask,
+	task frontier.CrawlTask,
 ) CrawlResult {
 	result := CrawlResult{
 		Task: task,
@@ -147,7 +154,7 @@ func (w *Worker) Process(
 		return result
 	}
 
-	parsed, err := Parse(response.Body)
+	parsed, err := parser.Parse(response.Body)
 
 	if err != nil {
 		result.Status = StatusFailed
@@ -163,7 +170,7 @@ func (w *Worker) Process(
 		return result
 	}
 
-	result.Links = ProcessLinks(
+	result.Links = urlutil.ProcessLinks(
 		response.FinalURL,
 		parsed.Links,
 	)
@@ -174,13 +181,13 @@ func (w *Worker) Process(
 		return result
 	}
 
-	result.Document = &Document{
+	result.Document = &storage.Document{
 		URL:         response.FinalURL,
 		Title:       parsed.Title,
 		Description: parsed.Description,
 		Text:        parsed.Text,
 		Links:       result.Links,
-		ContentHash: ContentHash(parsed.Text),
+		ContentHash: storage.ContentHash(parsed.Text),
 		Depth:       task.Depth,
 		FetchedAt:   response.FetchedAt,
 		Size:        len(response.Body),
@@ -193,7 +200,7 @@ func (w *Worker) Process(
 
 func (w *Worker) Run(
 	ctx context.Context,
-	jobs <-chan CrawlTask,
+	jobs <-chan frontier.CrawlTask,
 	results chan<- CrawlResult,
 	wg *sync.WaitGroup,
 ) {
@@ -227,7 +234,7 @@ func (w *Worker) Run(
 }
 
 type WorkerPool struct {
-	jobs    chan CrawlTask
+	jobs    chan frontier.CrawlTask
 	results chan CrawlResult
 	done    chan struct{}
 
@@ -263,7 +270,7 @@ func NewWorkerPool(
 	}
 
 	pool := &WorkerPool{
-		jobs:    make(chan CrawlTask, queueSize),
+		jobs:    make(chan frontier.CrawlTask, queueSize),
 		results: make(chan CrawlResult, queueSize),
 		done:    make(chan struct{}),
 	}
@@ -291,7 +298,7 @@ func NewWorkerPool(
 	return pool, nil
 }
 
-func (p *WorkerPool) Jobs() chan<- CrawlTask {
+func (p *WorkerPool) Jobs() chan<- frontier.CrawlTask {
 	return p.jobs
 }
 

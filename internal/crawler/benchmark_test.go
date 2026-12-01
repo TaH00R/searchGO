@@ -13,6 +13,10 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	fetch "search-engine/internal/fetcher"
+	robotrules "search-engine/internal/robots"
+	corpus "search-engine/internal/storage"
 )
 
 func newBenchmarkSite(
@@ -169,19 +173,19 @@ func benchmarkCrawler(
 						),
 					)
 
-					fetcher := NewFetcher(
+					fetcher := fetch.NewFetcher(
 						15*time.Second,
 						"BenchmarkBot/1.0",
 						5*1024*1024,
 					)
 
-					robots := NewRobotsManager(
+					robots := robotrules.NewRobotsManager(
 						"BenchmarkBot/1.0",
 						"BenchmarkBot",
 						0,
 					)
 
-					storage, err := NewStorage(path)
+					storage, err := corpus.NewStorage(path)
 
 					if err != nil {
 						b.Fatal(err)

@@ -10,8 +10,6 @@ import (
 	"time"
 )
 
-// Verify that sitemap documents can be discovered
-// without requiring any HTML hyperlinks.
 func TestIntegrationSitemapDiscovery(t *testing.T) {
 	var robotsRequests atomic.Int64
 	var sitemapRequests atomic.Int64
@@ -100,8 +98,6 @@ Sitemap: http://%s/articles.xml
 	assertIntegrationOutput(t, storage, path, 4)
 }
 
-// Verify fallback sitemap discovery and enforcement
-// of per-origin discovery limits.
 func TestIntegrationSitemapBudget(t *testing.T) {
 	var pageRequests atomic.Int64
 
@@ -175,8 +171,6 @@ func TestIntegrationSitemapBudget(t *testing.T) {
 	assertIntegrationOutput(t, storage, path, 10)
 }
 
-// Verify that an exhausted sitemap request still
-// applies its Retry-After cooldown to page requests.
 func TestIntegrationSitemapCooldown(t *testing.T) {
 	var cooldownStart atomic.Int64
 	var pageTime atomic.Int64
@@ -268,8 +262,6 @@ func TestIntegrationSitemapCooldown(t *testing.T) {
 	t.Logf("Observed origin cooldown: %s", elapsed)
 }
 
-// Verify that cancelling sitemap discovery prevents
-// the normal document crawler from starting.
 func TestIntegrationSitemapCancellation(t *testing.T) {
 	var pageRequests atomic.Int64
 

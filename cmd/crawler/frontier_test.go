@@ -4,8 +4,9 @@ import (
 	"context"
 	"os"
 	"path/filepath"
-	"search-engine/internal/crawler"
 	"testing"
+
+	"search-engine/internal/frontier"
 )
 
 func TestOpenMemoryFrontier(t *testing.T) {
@@ -14,7 +15,7 @@ func TestOpenMemoryFrontier(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer f.Close()
-	if _, ok := f.(*crawler.MemoryFrontierAdapter); !ok || f.Capacity() != 100 {
+	if _, ok := f.(*frontier.MemoryFrontierAdapter); !ok || f.Capacity() != 100 {
 		t.Fatal("incorrect backend or capacity")
 	}
 }
@@ -25,7 +26,7 @@ func TestOpenFreshSQLiteFrontier(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer f.Close()
-	if _, ok := f.(*crawler.SQLiteFrontier); !ok {
+	if _, ok := f.(*frontier.SQLiteFrontier); !ok {
 		t.Fatal("incorrect backend")
 	}
 	if _, err := os.Stat(path); err != nil {

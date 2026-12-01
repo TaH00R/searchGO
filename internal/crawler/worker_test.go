@@ -9,6 +9,12 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	fetch "search-engine/internal/fetcher"
+	"search-engine/internal/frontier"
+	robotrules "search-engine/internal/robots"
+	"search-engine/internal/storage"
+	"search-engine/internal/urlutil"
 )
 
 func newTestWorker(
@@ -17,13 +23,13 @@ func newTestWorker(
 ) *Worker {
 	t.Helper()
 
-	fetcher := NewFetcher(
+	fetcher := fetch.NewFetcher(
 		5*time.Second,
 		"TestBot/1.0",
 		1024*1024,
 	)
 
-	robots := NewRobotsManager(
+	robots := robotrules.NewRobotsManager(
 		"TestBot/1.0",
 		"TestBot",
 		0,
@@ -67,14 +73,14 @@ func TestWorkerSuccess(t *testing.T) {
 	worker := newTestWorker(
 		t,
 		func(raw string) bool {
-			origin, err := getOrigin(raw)
+			origin, err := urlutil.Origin(raw)
 			return err == nil && origin == server.URL
 		},
 	)
 
 	result := worker.Process(
 		context.Background(),
-		CrawlTask{
+		frontier.CrawlTask{
 			URL:   server.URL,
 			Depth: 2,
 		},
@@ -105,7 +111,7 @@ func TestWorkerSuccess(t *testing.T) {
 	}
 
 	if result.Document.ContentHash !=
-		ContentHash(result.Document.Text) {
+		storage.ContentHash(result.Document.Text) {
 
 		t.Fatal("incorrect content hash")
 	}
@@ -145,7 +151,7 @@ func TestWorkerScopeBlocked(t *testing.T) {
 
 	result := worker.Process(
 		context.Background(),
-		CrawlTask{URL: server.URL},
+		frontier.CrawlTask{URL: server.URL},
 	)
 
 	if result.Status != StatusBlocked {
@@ -188,7 +194,7 @@ Disallow: /private/
 
 	result := worker.Process(
 		context.Background(),
-		CrawlTask{
+		frontier.CrawlTask{
 			URL: server.URL + "/private/page",
 		},
 	)
@@ -229,7 +235,7 @@ func TestWorkerRobotsFailure(t *testing.T) {
 
 	result := worker.Process(
 		context.Background(),
-		CrawlTask{URL: server.URL},
+		frontier.CrawlTask{URL: server.URL},
 	)
 
 	if result.Status != StatusBlocked ||
@@ -281,7 +287,7 @@ func TestWorkerHTTPFailure(t *testing.T) {
 
 			result := worker.Process(
 				context.Background(),
-				CrawlTask{URL: server.URL},
+				frontier.CrawlTask{URL: server.URL},
 			)
 
 			if result.Status != StatusFailed {
@@ -296,7 +302,7 @@ func TestWorkerHTTPFailure(t *testing.T) {
 				t.Fatal("failed response counted as download")
 			}
 
-			var statusErr *HTTPStatusError
+			var statusErr *fetch.HTTPStatusError
 
 			if !errors.As(result.Err, &statusErr) {
 				t.Fatal("missing HTTP status error")
@@ -343,7 +349,7 @@ func TestWorkerEmptyPage(t *testing.T) {
 
 	result := worker.Process(
 		context.Background(),
-		CrawlTask{URL: server.URL},
+		frontier.CrawlTask{URL: server.URL},
 	)
 
 	if result.Status != StatusEmpty {
@@ -382,7 +388,7 @@ func TestWorkerCancellation(t *testing.T) {
 
 	result := worker.Process(
 		ctx,
-		CrawlTask{
+		frontier.CrawlTask{
 			URL: "https://example.com",
 		},
 	)
@@ -471,7 +477,7 @@ func TestWorkerPoolConcurrent(t *testing.T) {
 		defer pool.CloseJobs()
 
 		for i := 0; i < tasks; i++ {
-			task := CrawlTask{
+			task := frontier.CrawlTask{
 				URL: fmt.Sprintf(
 					"%s/page/%d",
 					server.URL,
@@ -594,7 +600,7 @@ func TestWorkerPoolBackpressureCancellation(t *testing.T) {
 
 	for i := 0; i < 4; i++ {
 		select {
-		case pool.Jobs() <- CrawlTask{
+		case pool.Jobs() <- frontier.CrawlTask{
 			URL: "https://example.com",
 		}:
 

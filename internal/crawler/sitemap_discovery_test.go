@@ -8,22 +8,24 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	fetch "search-engine/internal/fetcher"
+	robotrules "search-engine/internal/robots"
+	"search-engine/internal/sitemap"
 )
 
-// newSitemapTestDependencies creates reusable
-// fetcher and robots manager instances.
 func newSitemapTestDependencies(
 	t *testing.T,
-) (*Fetcher, *RobotsManager) {
+) (*fetch.Fetcher, *robotrules.RobotsManager) {
 	t.Helper()
 
-	fetcher := NewFetcher(
+	fetcher := fetch.NewFetcher(
 		5*time.Second,
 		"TestBot/1.0",
 		1024*1024,
 	)
 
-	robots := NewRobotsManager(
+	robots := robotrules.NewRobotsManager(
 		"TestBot/1.0",
 		"TestBot",
 		0,
@@ -110,7 +112,7 @@ func TestDiscoverSitemapIndex(t *testing.T) {
 		[]string{server.URL + "/sitemap.xml"},
 		fetcher,
 		robots,
-		DefaultSitemapPolicy(),
+		sitemap.DefaultSitemapPolicy(),
 		DefaultRetryPolicy(),
 		100,
 	)
@@ -195,7 +197,7 @@ func TestDiscoverSitemapRetry(t *testing.T) {
 		[]string{server.URL + "/sitemap.xml"},
 		fetcher,
 		robots,
-		DefaultSitemapPolicy(),
+		sitemap.DefaultSitemapPolicy(),
 		retryPolicy,
 		100,
 	)
@@ -259,7 +261,7 @@ func TestDiscoverSitemapScope(t *testing.T) {
 		[]string{server.URL + "/sitemap.xml"},
 		fetcher,
 		robots,
-		DefaultSitemapPolicy(),
+		sitemap.DefaultSitemapPolicy(),
 		DefaultRetryPolicy(),
 		100,
 	)
@@ -309,7 +311,7 @@ Disallow: /sitemap.xml
 		[]string{server.URL + "/sitemap.xml"},
 		fetcher,
 		robots,
-		DefaultSitemapPolicy(),
+		sitemap.DefaultSitemapPolicy(),
 		DefaultRetryPolicy(),
 		100,
 	)
@@ -363,7 +365,7 @@ func TestDiscoverSitemapURLLimit(t *testing.T) {
 		[]string{server.URL + "/sitemap.xml"},
 		fetcher,
 		robots,
-		DefaultSitemapPolicy(),
+		sitemap.DefaultSitemapPolicy(),
 		DefaultRetryPolicy(),
 		10,
 	)
