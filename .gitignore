@@ -1,1 +1,6 @@
 AGENTS.md
+
+# SQLite crawl databases
+*.db
+*.db-wal
+*.db-shm
