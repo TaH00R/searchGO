@@ -148,7 +148,10 @@ func (f *Fetcher) FetchContext(ctx context.Context, targetURL string) (*FetchRes
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return nil, &HTTPStatusError{StatusCode: resp.StatusCode}
+		return nil, &HTTPStatusError{
+			StatusCode: resp.StatusCode,
+			RetryAfter: resp.Header.Get("Retry-After"),
+		}
 	}
 
 	contentType := resp.Header.Get("Content-Type")
@@ -196,7 +199,10 @@ func (f *Fetcher) CloseIdleConnections() {
 	f.client.CloseIdleConnections()
 }
 
-type HTTPStatusError struct{ StatusCode int }
+type HTTPStatusError struct {
+	StatusCode int
+	RetryAfter string
+}
 
 func (e *HTTPStatusError) Error() string {
 	return fmt.Sprintf("unexpected status code: %d", e.StatusCode)

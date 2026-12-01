@@ -1,4 +1,4 @@
-// this file is ai generated, there are 7 tests and i hope they work
+// Integration tests for crawler correctness, reliability and concurrency.
 
 package crawler
 
@@ -56,8 +56,8 @@ func integrationRobots(w http.ResponseWriter) {
 	)
 }
 
-// Every attempted task should have a terminal outcome
-// after successful completion or graceful cancellation.
+// Every attempted task should have an outcome, including
+// attempts that were requeued for retry.
 func assertIntegrationAccounting(
 	t *testing.T,
 	stats CrawlStats,
@@ -69,7 +69,8 @@ func assertIntegrationAccounting(
 		stats.Blocked +
 		stats.Failed +
 		stats.EmptyPages +
-		stats.Cancelled
+		stats.Cancelled +
+		stats.Retried
 
 	if accounted != stats.Attempted {
 		t.Fatalf(
@@ -89,8 +90,13 @@ func assertIntegrationAccounting(
 		t.Fatal("stored documents exceed downloads")
 	}
 
-	if stats.Attempted > stats.Discovered {
-		t.Fatal("attempts exceed discovered URLs")
+	if stats.Attempted > stats.Discovered+stats.Retried {
+		t.Fatal("attempts exceed discovery and retries")
+	}
+
+	// Exhausted retries are already included in Failed.
+	if stats.RetryExhausted > stats.Failed {
+		t.Fatal("exhausted retries exceed failures")
 	}
 
 	if stats.StartedAt.IsZero() ||
@@ -386,7 +392,11 @@ func TestIntegrationCrossOriginScope(t *testing.T) {
 
 	if stats.Discovered != 2 ||
 		stats.Attempted != 2 ||
-		stats.Stored != 2 {
+		stats.Downloaded != 2 ||
+		stats.Stored != 2 ||
+		stats.Failed != 0 ||
+		stats.Blocked != 0 ||
+		stats.Retried != 0 {
 
 		t.Fatalf("scope enforcement failed: %+v", stats)
 	}
@@ -469,6 +479,13 @@ Disallow: /private
 
 	config := integrationConfig(seeds, 100)
 
+	// Use short retry delays to keep integration tests fast.
+	config.RetryPolicy = &RetryPolicy{
+		MaxRetries: 3,
+		BaseDelay:  time.Millisecond,
+		MaxDelay:   10 * time.Millisecond,
+	}
+
 	engine, storage, path := newTestCoordinator(
 		t,
 		config,
@@ -477,12 +494,16 @@ Disallow: /private
 	stats := runTestCoordinator(t, engine)
 
 	if stats.Discovered != 7 ||
-		stats.Attempted != 7 ||
+		stats.Attempted != 10 ||
 		stats.Downloaded != 3 ||
 		stats.Stored != 2 ||
 		stats.Failed != 3 ||
 		stats.Blocked != 1 ||
-		stats.EmptyPages != 1 {
+		stats.EmptyPages != 1 ||
+		stats.Retried != 3 ||
+		stats.RetryExhausted != 1 ||
+		stats.Duplicates != 0 ||
+		stats.Cancelled != 0 {
 
 		t.Fatalf("unexpected mixed results: %+v", stats)
 	}

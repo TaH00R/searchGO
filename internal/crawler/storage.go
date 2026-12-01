@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
+	"strings"
 	"sync"
 	"time"
 )
@@ -65,8 +66,16 @@ func NewStorage(path string) (*Storage, error) {
 	}, nil
 }
 
+func NormalizeContent(content string) string {
+	return strings.Join(
+		strings.Fields(content),
+		" ",
+	)
+}
+
 func ContentHash(content string) string {
-	hash := sha256.Sum256([]byte(content))
+	normalized := NormalizeContent(content)
+	hash := sha256.Sum256([]byte(normalized))
 
 	return hex.EncodeToString(hash[:])
 }

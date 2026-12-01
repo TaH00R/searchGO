@@ -7,16 +7,18 @@ import (
 )
 
 type CrawlStats struct {
-	Discovered int
-	Attempted  int
-	Downloaded int
-	Stored     int
-	Duplicates int
-	Blocked    int
-	Failed     int
-	EmptyPages int
-	Bytes      int64
-	Cancelled  int
+	Discovered     int
+	Attempted      int
+	Downloaded     int
+	Stored         int
+	Duplicates     int
+	Blocked        int
+	Failed         int
+	EmptyPages     int
+	Bytes          int64
+	Cancelled      int
+	Retried        int
+	RetryExhausted int
 
 	StartedAt  time.Time
 	FinishedAt time.Time
@@ -47,16 +49,18 @@ func (s CrawlStats) PagesPerSecond() float64 {
 }
 
 type AtomicCrawlStats struct {
-	discovered atomic.Int64
-	attempted  atomic.Int64
-	downloaded atomic.Int64
-	stored     atomic.Int64
-	duplicates atomic.Int64
-	blocked    atomic.Int64
-	failed     atomic.Int64
-	emptyPages atomic.Int64
-	bytes      atomic.Int64
-	cancelled  atomic.Int64
+	discovered     atomic.Int64
+	attempted      atomic.Int64
+	downloaded     atomic.Int64
+	stored         atomic.Int64
+	duplicates     atomic.Int64
+	blocked        atomic.Int64
+	failed         atomic.Int64
+	emptyPages     atomic.Int64
+	bytes          atomic.Int64
+	cancelled      atomic.Int64
+	retried        atomic.Int64
+	retryExhausted atomic.Int64
 
 	startedAt time.Time
 
@@ -68,6 +72,14 @@ func NewAtomicCrawlStats() *AtomicCrawlStats {
 	return &AtomicCrawlStats{
 		startedAt: time.Now(),
 	}
+}
+
+func (s *AtomicCrawlStats) IncRetried() {
+	s.retried.Add(1)
+}
+
+func (s *AtomicCrawlStats) IncRetryExhausted() {
+	s.retryExhausted.Add(1)
 }
 
 func (s *AtomicCrawlStats) IncCancelled() {
@@ -146,16 +158,18 @@ func (s *AtomicCrawlStats) Snapshot() CrawlStats {
 	s.mu.RUnlock()
 
 	return CrawlStats{
-		Discovered: int(s.discovered.Load()),
-		Attempted:  int(s.attempted.Load()),
-		Downloaded: int(s.downloaded.Load()),
-		Stored:     int(s.stored.Load()),
-		Duplicates: int(s.duplicates.Load()),
-		Blocked:    int(s.blocked.Load()),
-		Failed:     int(s.failed.Load()),
-		EmptyPages: int(s.emptyPages.Load()),
-		Cancelled:  int(s.cancelled.Load()),
-		Bytes:      s.bytes.Load(),
+		Discovered:     int(s.discovered.Load()),
+		Attempted:      int(s.attempted.Load()),
+		Downloaded:     int(s.downloaded.Load()),
+		Stored:         int(s.stored.Load()),
+		Duplicates:     int(s.duplicates.Load()),
+		Blocked:        int(s.blocked.Load()),
+		Failed:         int(s.failed.Load()),
+		EmptyPages:     int(s.emptyPages.Load()),
+		Cancelled:      int(s.cancelled.Load()),
+		Bytes:          s.bytes.Load(),
+		Retried:        int(s.retried.Load()),
+		RetryExhausted: int(s.retryExhausted.Load()),
 
 		StartedAt:  s.startedAt,
 		FinishedAt: finishedAt,

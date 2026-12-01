@@ -554,3 +554,71 @@ func TestStorageWriteFailure(t *testing.T) {
 		t.Fatal("close should report the storage failure")
 	}
 }
+
+func TestNormalizeContent(t *testing.T) {
+	tests := []struct {
+		input string
+		want  string
+	}{
+		{"Hello World", "Hello World"},
+		{"Hello    World", "Hello World"},
+		{"Hello\nWorld", "Hello World"},
+		{"Hello\tWorld", "Hello World"},
+		{"  Hello World  ", "Hello World"},
+		{"\n\t ", ""},
+		{"", ""},
+	}
+
+	for _, tt := range tests {
+		got := NormalizeContent(tt.input)
+
+		if got != tt.want {
+			t.Errorf(
+				"NormalizeContent(%q) = %q, want %q",
+				tt.input,
+				got,
+				tt.want,
+			)
+		}
+	}
+}
+
+func TestContentHashNormalization(t *testing.T) {
+	expected := ContentHash("Hello World")
+
+	variants := []string{
+		"Hello   World",
+		"Hello\nWorld",
+		"Hello\tWorld",
+		"  Hello World  ",
+	}
+
+	for _, content := range variants {
+		if ContentHash(content) != expected {
+			t.Errorf(
+				"hash mismatch for %q",
+				content,
+			)
+		}
+	}
+}
+
+func TestContentHashDistinct(t *testing.T) {
+	original := ContentHash("Hello World")
+
+	variants := []string{
+		"hello world",
+		"World Hello",
+		"Hello World!",
+		"Hello Go",
+	}
+
+	for _, content := range variants {
+		if ContentHash(content) == original {
+			t.Errorf(
+				"unexpected matching hash for %q",
+				content,
+			)
+		}
+	}
+}

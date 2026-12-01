@@ -247,8 +247,8 @@ func TestWorkerHTTPFailure(t *testing.T) {
 	}{
 		{http.StatusNotFound, false},
 		{http.StatusInternalServerError, false},
-		{http.StatusTooManyRequests, true},
-		{http.StatusServiceUnavailable, true},
+		{http.StatusTooManyRequests, false},
+		{http.StatusServiceUnavailable, false},
 	}
 
 	for _, tc := range tests {

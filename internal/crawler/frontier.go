@@ -1,11 +1,16 @@
 package crawler
 
-import "sync"
+import (
+	"sync"
+	"time"
+)
 
 type CrawlTask struct {
-	URL    string
-	Depth  int
-	Origin string
+	URL     string
+	Depth   int
+	Origin  string
+	Retries int
+	RetryAt time.Time
 }
 
 type Frontier struct {
@@ -49,6 +54,46 @@ func (f *Frontier) Push(task CrawlTask) bool {
 	f.queue = append(f.queue, task)
 
 	return true
+}
+
+func (f *Frontier) Requeue(task CrawlTask) bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+
+	if _, exists := f.seen[task.URL]; !exists {
+		return false
+	}
+
+	if f.capacity > 0 &&
+		len(f.queue)-f.head >= f.capacity {
+		return false
+	}
+
+	f.queue = append(f.queue, task)
+
+	return true
+}
+
+func (f *Frontier) NextReadyAt(
+	readyAt func(CrawlTask) time.Time,
+) (time.Time, bool) {
+
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+
+	var earliest time.Time
+	found := false
+
+	for i := f.head; i < len(f.queue); i++ {
+		next := readyAt(f.queue[i])
+
+		if !found || next.Before(earliest) {
+			earliest = next
+			found = true
+		}
+	}
+
+	return earliest, found
 }
 
 func (f *Frontier) Pop() (CrawlTask, bool) {

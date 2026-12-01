@@ -558,6 +558,7 @@ func TestCoordinatorSameOrigin(t *testing.T) {
 
 func TestCoordinatorOriginBlocking(t *testing.T) {
 	var pageRequests atomic.Int64
+	var robotsRequests atomic.Int64
 
 	server := httptest.NewServer(
 		http.HandlerFunc(func(
@@ -565,17 +566,25 @@ func TestCoordinatorOriginBlocking(t *testing.T) {
 			r *http.Request,
 		) {
 			if r.URL.Path == "/robots.txt" {
-				fmt.Fprint(
-					w,
-					"User-agent: *\nAllow: /\n",
+				robotsRequests.Add(1)
+
+				w.WriteHeader(
+					http.StatusServiceUnavailable,
 				)
+
 				return
 			}
 
 			pageRequests.Add(1)
 
-			w.WriteHeader(
-				http.StatusTooManyRequests,
+			w.Header().Set(
+				"Content-Type",
+				"text/html",
+			)
+
+			fmt.Fprint(
+				w,
+				"<html><body>Document</body></html>",
 			)
 		}),
 	)
@@ -600,16 +609,29 @@ func TestCoordinatorOriginBlocking(t *testing.T) {
 
 	stats := runTestCoordinator(t, engine)
 
-	if pageRequests.Load() != 1 {
-		t.Fatal("blocked origin received further requests")
+	if robotsRequests.Load() != 1 {
+		t.Fatalf(
+			"expected one robots request, got %d",
+			robotsRequests.Load(),
+		)
 	}
 
-	if stats.Failed != 1 {
-		t.Fatal("incorrect failure count")
+	if pageRequests.Load() != 0 {
+		t.Fatal(
+			"blocked origin received page requests",
+		)
 	}
 
-	if stats.Blocked != 2 {
-		t.Fatal("incorrect blocked task count")
+	if stats.Attempted != 3 ||
+		stats.Blocked != 3 ||
+		stats.Failed != 0 ||
+		stats.Retried != 0 ||
+		stats.Stored != 0 {
+
+		t.Fatalf(
+			"incorrect origin blocking statistics: %+v",
+			stats,
+		)
 	}
 }
 

@@ -2,9 +2,7 @@ package crawler
 
 import (
 	"context"
-	"errors"
 	"fmt"
-	"net/http"
 	"strings"
 	"sync"
 )
@@ -129,16 +127,6 @@ func (w *Worker) Process(
 
 		result.Status = StatusFailed
 		result.Err = err
-
-		var statusErr *HTTPStatusError
-		if errors.As(err, &statusErr) {
-			switch statusErr.StatusCode {
-			case http.StatusTooManyRequests,
-				http.StatusServiceUnavailable:
-
-				result.BlockOrigin = true
-			}
-		}
 
 		return result
 	}

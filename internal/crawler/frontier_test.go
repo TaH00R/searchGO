@@ -5,6 +5,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 )
 
 func TestFrontier(t *testing.T) {
@@ -312,5 +313,161 @@ func TestFrontierPopEligible(t *testing.T) {
 
 	if f.Discovered() != 3 {
 		t.Fatal("discovered count changed")
+	}
+}
+
+func TestFrontierRequeue(t *testing.T) {
+	f := NewFrontier()
+
+	task := CrawlTask{
+		URL:    "https://example.com/a",
+		Origin: "https://example.com",
+	}
+
+	if !f.Push(task) {
+		t.Fatal("initial push failed")
+	}
+
+	task, ok := f.Pop()
+
+	if !ok {
+		t.Fatal("initial pop failed")
+	}
+
+	task.Retries++
+	task.RetryAt = time.Now().Add(time.Second)
+
+	if !f.Requeue(task) {
+		t.Fatal("requeue failed")
+	}
+
+	if f.Discovered() != 1 {
+		t.Fatal("requeue increased discovered count")
+	}
+
+	if f.Len() != 1 {
+		t.Fatal("incorrect frontier length")
+	}
+
+	got, ok := f.Pop()
+
+	if !ok || got != task {
+		t.Fatal("retry metadata was lost")
+	}
+}
+
+func TestFrontierRequeueUnknown(t *testing.T) {
+	f := NewFrontier()
+
+	task := CrawlTask{
+		URL: "https://example.com/unknown",
+	}
+
+	if f.Requeue(task) {
+		t.Fatal("unknown URL was requeued")
+	}
+
+	if !f.Empty() {
+		t.Fatal("frontier should be empty")
+	}
+}
+
+func TestFrontierRequeueCapacity(t *testing.T) {
+	f := NewBoundedFrontier(1)
+
+	first := CrawlTask{
+		URL: "https://example.com/a",
+	}
+
+	second := CrawlTask{
+		URL: "https://example.com/b",
+	}
+
+	if !f.Push(first) {
+		t.Fatal("first push failed")
+	}
+
+	f.Pop()
+
+	if !f.Push(second) {
+		t.Fatal("second push failed")
+	}
+
+	if f.Requeue(first) {
+		t.Fatal("frontier capacity exceeded")
+	}
+}
+
+func TestFrontierDelayedTask(t *testing.T) {
+	f := NewFrontier()
+
+	now := time.Now()
+
+	delayed := CrawlTask{
+		URL:     "https://example.com/a",
+		Retries: 1,
+		RetryAt: now.Add(time.Minute),
+	}
+
+	ready := CrawlTask{
+		URL: "https://example.com/b",
+	}
+
+	f.Push(delayed)
+	f.Push(ready)
+
+	eligible := func(task CrawlTask) bool {
+		return !task.RetryAt.After(now)
+	}
+
+	task, ok := f.PopEligible(eligible)
+
+	if !ok || task.URL != ready.URL {
+		t.Fatal("ready task was not selected")
+	}
+
+	if _, ok := f.PopEligible(eligible); ok {
+		t.Fatal("delayed task dispatched too early")
+	}
+
+	now = now.Add(2 * time.Minute)
+
+	task, ok = f.PopEligible(eligible)
+
+	if !ok || task.URL != delayed.URL {
+		t.Fatal("delayed task did not become eligible")
+	}
+}
+
+func TestFrontierNextReadyAt(t *testing.T) {
+	f := NewFrontier()
+
+	now := time.Now()
+
+	delays := []time.Duration{
+		8 * time.Second,
+		3 * time.Second,
+		12 * time.Second,
+	}
+
+	for i, delay := range delays {
+		f.Push(CrawlTask{
+			URL: fmt.Sprintf(
+				"https://example.com/%d", i,
+			),
+			RetryAt: now.Add(delay),
+		})
+	}
+
+	got, ok := f.NextReadyAt(
+		func(task CrawlTask) time.Time {
+			return task.RetryAt
+		},
+	)
+
+	want := now.Add(3 * time.Second)
+
+	if !ok || !got.Equal(want) {
+		t.Fatalf("got %v, want %v", got, want)
 	}
 }
