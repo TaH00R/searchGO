@@ -1,0 +1,4 @@
+# Copy to seeds.txt and replace these illustrative addresses with approved seed URLs.
+# Each distinct scheme/host/port defines a crawl origin.
+# https://example.com/
+# https://example.org/

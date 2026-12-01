@@ -2,6 +2,7 @@ package crawler
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 	"sync"
@@ -23,6 +24,7 @@ const (
 	StatusFailed
 	StatusEmpty
 	StatusCancelled
+	StatusRedirected
 )
 
 type CrawlResult struct {
@@ -35,6 +37,7 @@ type CrawlResult struct {
 	Downloaded  bool
 	Bytes       int
 	BlockOrigin bool
+	RedirectURL string
 }
 
 type Worker struct {
@@ -132,12 +135,27 @@ func (w *Worker) Process(
 			return result
 		}
 
+		var statusErr *fetch.HTTPStatusError
+		if errors.As(err, &statusErr) && isRedirectStatus(statusErr.StatusCode) {
+			destination, redirectErr := resolveRedirect(task.URL, statusErr.Location)
+			if redirectErr != nil {
+				result.Status = StatusFailed
+				result.Err = redirectErr
+				return result
+			}
+			if !w.inScope(destination) {
+				result.Status = StatusBlocked
+				result.Err = fmt.Errorf("redirect outside crawl scope: %s", destination)
+				return result
+			}
+			result.Status = StatusRedirected
+			result.RedirectURL = destination
+			return result
+		}
 		result.Status = StatusFailed
 		result.Err = err
-
 		return result
 	}
-
 	result.Downloaded = true
 	result.Bytes = len(response.Body)
 

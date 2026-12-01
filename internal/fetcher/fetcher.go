@@ -151,6 +151,7 @@ func (f *Fetcher) FetchContext(ctx context.Context, targetURL string) (*FetchRes
 		return nil, &HTTPStatusError{
 			StatusCode: resp.StatusCode,
 			RetryAfter: resp.Header.Get("Retry-After"),
+			Location:   resp.Header.Get("Location"),
 		}
 	}
 
@@ -202,6 +203,7 @@ func (f *Fetcher) CloseIdleConnections() {
 type HTTPStatusError struct {
 	StatusCode int
 	RetryAfter string
+	Location   string
 }
 
 func (e *HTTPStatusError) Error() string {

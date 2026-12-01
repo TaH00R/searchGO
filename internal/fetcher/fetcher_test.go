@@ -350,6 +350,9 @@ func TestFetcherRedirect(t *testing.T) {
 		t.Fatal("incorrect redirect status")
 	}
 
+	if statusErr.Location != destination.URL {
+		t.Fatal("missing redirect location")
+	}
 	if redirected.Load() {
 		t.Fatal("fetcher followed redirect automatically")
 	}

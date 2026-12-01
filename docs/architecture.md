@@ -5,7 +5,8 @@ SearchGO runs a concurrent crawler on one machine. It produces a JSONL corpus fo
 ## Packages
 
 - `cmd/crawler` validates flags and seeds, acquires process locks, opens the frontier and corpus, and starts the coordinator. It also handles startup reconciliation when resuming a crawl.
-- `internal/crawler` coordinates workers, scheduling, retry and trap policy, sitemap discovery, statistics, and durable group commits.
+- `internal/crawler` coordinates workers, scheduling, retry and trap policy, sitemap discovery, statistics, durable group commits, and the lifecycle state machine. It exposes thread-safe live statistics without querying the database.
+- `internal/dashboard` serves a local browser monitor and HTTP control API. It depends only on the standard library and receives status and control callbacks from `cmd/crawler`.
 - `internal/frontier` owns the task contract and the memory and SQLite implementations. The SQLite backend owns task state transitions, batch operations, corpus metadata, and acknowledgement reconciliation. It reads recovery records from `internal/storage` and validates URLs with `internal/urlutil`.
 - `internal/storage` owns documents, JSONL writing and recovery, content hashing, and ID assignment. Recovery uses `internal/urlutil` to validate document URLs.
 - `internal/fetcher` handles HTTP fetching and response limits. Its sitemap fetch uses the bounded XML and gzip decoder in `internal/sitemap`.
@@ -16,7 +17,7 @@ The arrows show direct dependencies between repository packages.
 
 ```mermaid
 flowchart LR
-    CLI["cmd/crawler"] --> crawler & fetcher & frontier & robots & storage & urlutil
+    CLI["cmd/crawler"] --> crawler & fetcher & frontier & robots & storage & urlutil & dashboard
     crawler --> fetcher & frontier & parser & robots & sitemap & storage & urlutil
     fetcher --> sitemap
     frontier --> storage & urlutil
@@ -28,13 +29,13 @@ flowchart LR
 ## How a crawl runs
 
 1. **Schedule.** The normalized seeds define the allowed origins. The coordinator claims eligible tasks in FIFO order, excluding in-flight or cooling-down origins. Each dispatched task reserves a slot against the document limit.
-2. **Fetch.** A worker checks scope and robots.txt, waits for the origin's request slot, and fetches the page. The HTTP client applies its timeout and body limit, and redirects are disabled. The coordinator handles retry deadlines and origin cooldowns.
+2. **Fetch.** A worker checks scope and robots.txt, waits for the origin's request slot, and fetches the page. The HTTP client applies its timeout and body limit, and automatic redirects are disabled. Valid redirect destinations are scheduled through the same frontier at the source depth, subject to scope and policy checks. The coordinator handles retry deadlines and origin cooldowns.
 3. **Parse.** The worker extracts metadata, text, and links, resolves relative links against the page URL, and sends a result to the coordinator.
 4. **Store and discover.** The coordinator checks discovery budgets and trap rules, enqueues eligible links, and saves unique documents. For SQLite group commits it synchronizes accepted documents and persists discovered children before acknowledging their parent tasks.
 
 Robots.txt requests share the per-origin pacing budget. The CLI defaults to a two-second interval, and a longer applicable crawl delay takes precedence. A missing robots.txt (404 or 410) allows crawling with the configured delay. Optional sitemap discovery uses the same origin rules and pacing.
 
-Ctrl+C cancels HTTP requests and pacing waits. The coordinator closes the jobs channel, waits for workers, and drains their results. The SQLite backend keeps recoverable work available across sessions.
+Ctrl+C cancels HTTP requests and pacing waits. The coordinator closes the jobs channel, waits for workers, and drains their results. The SQLite backend keeps recoverable work available across sessions. Interactive controls and the loopback dashboard share the lifecycle controller. Pause stops new claims at scheduling boundaries, drains outstanding work, flushes groups and synchronizes the corpus before marking the session paused. Resume restarts dispatch. Stop cancels the run context and invokes cleanup. Initial sitemap discovery is not independently pausable.
 
 ## Corpus format
 

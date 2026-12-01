@@ -55,6 +55,40 @@ type Crawler struct {
 	trapPolicy         TrapPolicy
 	originDiscovered   map[string]int
 	sitemapPolicy      sitemap.SitemapPolicy
+	lifecycle          *Lifecycle
+	liveStats          atomic.Pointer[AtomicCrawlStats]
+}
+
+func (c *Crawler) LiveStats() CrawlStats {
+	snapshot := CrawlStats{Recovered: c.recoveredDocuments}
+	if stats := c.liveStats.Load(); stats != nil {
+		snapshot = stats.Snapshot()
+		snapshot.Recovered = c.recoveredDocuments
+	}
+	return snapshot
+}
+
+func (c *Crawler) State() LifecycleState {
+	return c.lifecycle.State()
+}
+
+func (c *Crawler) Pause() error {
+	return c.lifecycle.Pause()
+}
+
+func (c *Crawler) Resume() error {
+	return c.lifecycle.Resume()
+}
+
+func (c *Crawler) Stop() error {
+	return c.lifecycle.Stop()
+}
+
+func (c *Crawler) ObserveState() (
+	LifecycleState,
+	<-chan struct{},
+) {
+	return c.lifecycle.Observe()
 }
 
 func (c *Crawler) InScope(targetURL string) bool {
@@ -159,6 +193,7 @@ func NewCrawler(config Config, fetcher *fetch.Fetcher, robots *robotrules.Robots
 		allowedOrigins: make(map[string]struct{}), blockedOrigins: make(map[string]struct{}),
 		originCooldowns: make(map[string]time.Time), trapPolicy: trapPolicy,
 		originDiscovered: make(map[string]int), sitemapPolicy: sitemapPolicy,
+		lifecycle: NewLifecycle(),
 	}
 	origins := config.AllowedOrigins
 	if len(origins) == 0 {
@@ -524,6 +559,15 @@ func (c *Crawler) handleResult(ctx context.Context, result CrawlResult, stats *A
 		if result.Err != nil {
 			log.Printf("[BLOCKED] %s: %s", targetURL, reason)
 		}
+	case StatusRedirected:
+		if err := c.discoverLinks(ctx, []string{result.RedirectURL}, result.Task.Depth, stats); err != nil {
+			return err
+		}
+		if err := c.frontier.Complete(ctx, targetURL); err != nil {
+			return err
+		}
+		stats.IncRedirected()
+		log.Printf("[REDIRECT] %s -> %s", targetURL, result.RedirectURL)
 	case StatusFailed:
 		if err := c.frontier.Fail(ctx, targetURL, result.Err); err != nil {
 			return err
@@ -586,9 +630,44 @@ func (c *Crawler) Run(ctx context.Context) (snapshot CrawlStats, err error) {
 	if !c.started.CompareAndSwap(false, true) {
 		return snapshot, fmt.Errorf("crawler has already been started")
 	}
+	if err := c.lifecycle.start(); err != nil {
+		return snapshot, err
+	}
+
+	defer c.lifecycle.finish()
+
 	stats := NewAtomicCrawlStats()
+	c.liveStats.Store(stats)
+
 	runCtx, cancel := context.WithCancel(ctx)
-	defer cancel()
+
+	watcherDone := make(chan struct{})
+
+	go func() {
+		defer close(watcherDone)
+
+		for {
+			state, changed := c.lifecycle.Observe()
+
+			if state == StateStopping {
+				cancel()
+				return
+			}
+
+			select {
+			case <-runCtx.Done():
+				return
+
+			case <-changed:
+			}
+		}
+	}()
+
+	defer func() {
+		cancel()
+		<-watcherDone
+	}()
+
 	defer func() {
 		err = errors.Join(err, c.storage.Flush())
 		cleanupCtx, stop := context.WithTimeout(context.Background(), 10*time.Second)
@@ -721,6 +800,30 @@ func (c *Crawler) Run(ctx context.Context) (snapshot CrawlStats, err error) {
 		if err := runCtx.Err(); err != nil {
 			return snapshot, err
 		}
+		state, lifecycleChanged := c.lifecycle.Observe()
+
+		if state == StateStopping {
+			cancel()
+			return snapshot, context.Canceled
+		}
+
+		if state == StatePaused {
+			select {
+			case <-runCtx.Done():
+				return snapshot, runCtx.Err()
+
+			case <-lifecycleChanged:
+				continue
+
+			case <-progress:
+				progressStats := stats.Snapshot()
+				progressStats.Recovered = c.recoveredDocuments
+				c.config.OnProgress(progressStats)
+
+				continue
+			}
+		}
+
 		if group.Ready(time.Now()) {
 			if flushErr := flushLiveGroup(); flushErr != nil {
 				return snapshot, flushErr
@@ -730,6 +833,12 @@ func (c *Crawler) Run(ctx context.Context) (snapshot CrawlStats, err error) {
 		for {
 			if err := runCtx.Err(); err != nil {
 				return snapshot, err
+			}
+
+			if state != StateRunning ||
+				c.lifecycle.State() != StateRunning {
+
+				break
 			}
 
 			workerSlots := c.config.Workers -
@@ -830,6 +939,26 @@ func (c *Crawler) Run(ctx context.Context) (snapshot CrawlStats, err error) {
 			continue
 		}
 
+		select {
+		case <-lifecycleChanged:
+			continue
+
+		default:
+		}
+
+		if state == StatePausing && len(outstanding) == 0 {
+			if err := c.storage.Sync(); err != nil {
+				return snapshot, fmt.Errorf(
+					"synchronizing storage before pause: %w",
+					err,
+				)
+			}
+
+			c.lifecycle.markPaused()
+
+			continue
+		}
+
 		if len(outstanding) == 0 {
 			if c.totalStored(stats) >= c.config.MaxPages || stats.Attempted() >= c.config.MaxAttempts {
 				return snapshot, runCtx.Err()
@@ -848,7 +977,8 @@ func (c *Crawler) Run(ctx context.Context) (snapshot CrawlStats, err error) {
 		var wakeAt time.Time
 
 		canDispatch :=
-			len(outstanding) < c.config.Workers &&
+			state == StateRunning &&
+				len(outstanding) < c.config.Workers &&
 				stats.Attempted() < c.config.MaxAttempts &&
 				c.totalStored(stats)+len(outstanding) <
 					c.config.MaxPages
@@ -893,6 +1023,9 @@ func (c *Crawler) Run(ctx context.Context) (snapshot CrawlStats, err error) {
 			}
 		}
 		select {
+		case <-lifecycleChanged:
+			stopWake()
+			continue
 		case <-wake:
 			stopWake()
 		case <-runCtx.Done():

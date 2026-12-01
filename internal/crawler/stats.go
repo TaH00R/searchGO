@@ -18,6 +18,7 @@ type CrawlStats struct {
 	Bytes                int64
 	Cancelled            int
 	Retried              int
+	Redirected           int
 	RetryExhausted       int
 	TrapRejected         int
 	OriginBudgetRejected int
@@ -68,6 +69,7 @@ type AtomicCrawlStats struct {
 	bytes                atomic.Int64
 	cancelled            atomic.Int64
 	retried              atomic.Int64
+	redirected           atomic.Int64
 	retryExhausted       atomic.Int64
 	trapRejected         atomic.Int64
 	originBudgetRejected atomic.Int64
@@ -221,6 +223,7 @@ func (s *AtomicCrawlStats) Snapshot() CrawlStats {
 		Cancelled:            int(s.cancelled.Load()),
 		Bytes:                s.bytes.Load(),
 		Retried:              int(s.retried.Load()),
+		Redirected:           int(s.redirected.Load()),
 		RetryExhausted:       int(s.retryExhausted.Load()),
 		TrapRejected:         int(s.trapRejected.Load()),
 		OriginBudgetRejected: int(s.originBudgetRejected.Load()),
@@ -234,3 +237,5 @@ func (s *AtomicCrawlStats) Snapshot() CrawlStats {
 		FinishedAt: finishedAt,
 	}
 }
+
+func (s *AtomicCrawlStats) IncRedirected() { s.redirected.Add(1) }

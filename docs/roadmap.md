@@ -13,7 +13,7 @@ SearchGO is a single-machine search engine written in Go. The concurrent crawler
 
 ## Next up
 
-**Add crawl lifecycle controls.** Expose crawl state and progress for a dashboard. Verify recovery after abrupt process termination.
+**Finish crawler validation (Day 3.9).** Interactive CLI controls and the local browser dashboard have been implemented (Days 3.7–3.8); the user reported passing full regression and race tests and vet on Go 1.26. Day 3.9 adds redirect handling, dashboard fixes, a forced-process recovery test and a corpus validator; verify these new changes and collect the target corpus. Dedicated managed-corpus performance measurements and large-frontier scheduling improvements remain deferred.
 
 **Build the corpus.** Collect 5,000 to 10,000 documents from permitted sources for the first indexing runs. Track source permissions and keep separate counts for live pages and licensed imports. Check the extracted text for encoding errors and repeated navigation before scaling up.
 

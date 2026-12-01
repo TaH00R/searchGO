@@ -11,9 +11,11 @@ import (
 	"os/signal"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"search-engine/internal/crawler"
+	"search-engine/internal/dashboard"
 	fetch "search-engine/internal/fetcher"
 	frontierdb "search-engine/internal/frontier"
 	robotrules "search-engine/internal/robots"
@@ -148,6 +150,7 @@ func printReport(
 	fmt.Printf("Empty pages:      %d\n", stats.EmptyPages)
 	fmt.Printf("Cancelled:        %d\n", stats.Cancelled)
 	fmt.Printf("Retried: %d\n", stats.Retried)
+	fmt.Printf("Redirected: %d\n", stats.Redirected)
 	fmt.Printf("Retry exhausted: %d\n", stats.RetryExhausted)
 	fmt.Printf("Traps rejected: %d\n", stats.TrapRejected)
 	fmt.Printf("Budget rejected: %d\n", stats.OriginBudgetRejected)
@@ -281,7 +284,17 @@ func run() (err error) {
 	sitemapTimeout := flag.Duration("sitemap-timeout", 30*time.Second, "Sitemap timeout per origin")
 	originLimit := flag.Int("origin-limit", 0, "Maximum discovered URLs per origin (0 = unlimited)")
 	resume := flag.Bool("resume", false, "Resume an existing persistent crawl")
+	interactive := flag.Bool("interactive", false, "Enable interactive crawler controls")
+	dashboardEnabled := flag.Bool("dashboard", false, "Serve the live local dashboard")
+	dashboardPort := flag.Int("dashboard-port", 0, "Dashboard port (0 = automatic)")
+	dashboardHold := flag.Duration("dashboard-hold", 3*time.Second, "Keep final dashboard available after crawl")
 	flag.Parse()
+	if *dashboardHold < 0 {
+		return fmt.Errorf("invalid dashboard hold duration")
+	}
+	if *dashboardEnabled && (*dashboardPort < 0 || *dashboardPort > 65535) {
+		return fmt.Errorf("invalid dashboard port")
+	}
 	mode := strings.ToLower(strings.TrimSpace(*frontierMode))
 	if mode != "memory" && mode != "sqlite" {
 		return fmt.Errorf("unsupported frontier backend: %q", mode)
@@ -376,6 +389,27 @@ func run() (err error) {
 
 	defer robots.CloseIdleConnections()
 
+	var dashboardEngine atomic.Pointer[crawler.Crawler]
+	if *dashboardEnabled {
+		monitor, startErr := dashboard.Start(*dashboardPort, func() dashboard.Snapshot {
+			engine := dashboardEngine.Load()
+			if engine == nil {
+				return dashboard.Snapshot{State: "idle", Backend: mode, Workers: *workers, Limit: *limit}
+			}
+			return dashboardSnapshot(engine, mode, *workers, *limit)
+		}, func(action string) error {
+			engine := dashboardEngine.Load()
+			if engine == nil {
+				return fmt.Errorf("crawler is initializing")
+			}
+			return applyControl(engine, action)
+		})
+		if startErr != nil {
+			return fmt.Errorf("starting dashboard: %w", startErr)
+		}
+		defer func() { err = errors.Join(err, monitor.Close()) }()
+		fmt.Printf("Dashboard: %s\n", monitor.URL())
+	}
 	if err := os.MkdirAll(
 		filepath.Dir(*output),
 		0755,
@@ -519,11 +553,42 @@ func run() (err error) {
 	fmt.Printf("Output:   %s\n", *output)
 	fmt.Println()
 
+	dashboardEngine.Store(engine)
+
+	controlCtx, cancelControls := context.WithCancel(ctx)
+	defer cancelControls()
+	if *interactive {
+		go func() {
+			for {
+				state, changed := engine.ObserveState()
+				if state == crawler.StateFinished {
+					return
+				}
+				if state != crawler.StateIdle {
+					break
+				}
+				select {
+				case <-controlCtx.Done():
+					return
+				case <-changed:
+				}
+			}
+			runInteractiveControls(controlCtx, engine, os.Stdin, os.Stderr)
+		}()
+	}
 	stats, crawlErr := engine.Run(ctx)
+	cancelControls()
 
 	printReport(stats, *output, *workers)
+	if *dashboardEnabled && *dashboardHold > 0 {
+		time.Sleep(*dashboardHold)
+	}
 
 	if crawlErr != nil {
+		if cancellationOnly(crawlErr) {
+			fmt.Println("Crawl stopped gracefully")
+			return nil
+		}
 		return crawlErr
 	}
 

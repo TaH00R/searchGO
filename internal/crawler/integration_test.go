@@ -69,7 +69,7 @@ func assertIntegrationAccounting(
 		stats.Failed +
 		stats.EmptyPages +
 		stats.Cancelled +
-		stats.Retried
+		stats.Retried + stats.Redirected
 
 	if accounted != stats.Attempted {
 		t.Fatalf(
