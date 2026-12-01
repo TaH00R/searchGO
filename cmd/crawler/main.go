@@ -140,6 +140,15 @@ func printReport(
 	fmt.Printf("Failed:           %d\n", stats.Failed)
 	fmt.Printf("Empty pages:      %d\n", stats.EmptyPages)
 	fmt.Printf("Cancelled:        %d\n", stats.Cancelled)
+	fmt.Printf("Retried: %d\n", stats.Retried)
+	fmt.Printf("Retry exhausted: %d\n", stats.RetryExhausted)
+	fmt.Printf("Traps rejected: %d\n", stats.TrapRejected)
+	fmt.Printf("Budget rejected: %d\n", stats.OriginBudgetRejected)
+	fmt.Printf("Sitemaps fetched: %d\n", stats.SitemapsFetched)
+	fmt.Printf("Sitemaps failed: %d\n", stats.SitemapsFailed)
+	fmt.Printf("Sitemaps blocked: %d\n", stats.SitemapsBlocked)
+	fmt.Printf("Sitemaps retried: %d\n", stats.SitemapsRetried)
+	fmt.Printf("Sitemap URLs: %d\n", stats.SitemapURLsAdded)
 
 	fmt.Printf(
 		"Bytes downloaded: %d\n",
@@ -259,7 +268,22 @@ func run() (err error) {
 		"Robots product token",
 	)
 
+	frontierMode := flag.String("frontier", "memory", "Frontier backend (memory or sqlite)")
+	frontierDB := flag.String("frontier-db", "data/frontier.db", "SQLite frontier database path")
+	enableSitemaps := flag.Bool("sitemaps", false, "Enable sitemap discovery")
+	sitemapTimeout := flag.Duration("sitemap-timeout", 30*time.Second, "Sitemap timeout per origin")
+	originLimit := flag.Int("origin-limit", 0, "Maximum discovered URLs per origin (0 = unlimited)")
 	flag.Parse()
+	mode := strings.ToLower(strings.TrimSpace(*frontierMode))
+	if mode != "memory" && mode != "sqlite" {
+		return fmt.Errorf("unsupported frontier backend: %q", mode)
+	}
+	if *sitemapTimeout <= 0 || *originLimit < 0 {
+		return fmt.Errorf("invalid sitemap timeout or origin limit")
+	}
+	if mode == "sqlite" && strings.TrimSpace(*frontierDB) == "" {
+		return fmt.Errorf("empty SQLite path")
+	}
 
 	if *limit <= 0 ||
 		*depth < 0 ||
@@ -346,7 +370,47 @@ func run() (err error) {
 		return err
 	}
 
-	storage, err := crawler.NewStorage(*output)
+	ctx, stop := signal.NotifyContext(
+		context.Background(),
+		os.Interrupt,
+	)
+
+	defer stop()
+
+	go func() {
+		<-ctx.Done()
+		stop()
+	}()
+
+	if mode == "sqlite" {
+		if err := requireAbsent(*output); err != nil {
+			return err
+		}
+		dbAbs, err := filepath.Abs(*frontierDB)
+		if err != nil {
+			return err
+		}
+		outAbs, err := filepath.Abs(*output)
+		if err != nil {
+			return err
+		}
+		for _, suffix := range []string{"", "-wal", "-shm", "-journal"} {
+			if strings.EqualFold(dbAbs+suffix, outAbs) {
+				return fmt.Errorf("output conflicts with SQLite database or sidecar")
+			}
+		}
+	}
+	frontier, err := openFrontier(ctx, mode, *frontierDB, *discovered)
+	if err != nil {
+		return err
+	}
+	defer func() { err = errors.Join(err, frontier.Close()) }()
+	var storage *crawler.Storage
+	if mode == "sqlite" {
+		storage, err = crawler.NewExclusiveStorage(*output)
+	} else {
+		storage, err = crawler.NewStorage(*output)
+	}
 
 	if err != nil {
 		return err
@@ -360,14 +424,18 @@ func run() (err error) {
 	}()
 
 	config := crawler.Config{
-		Seeds:            normalizedSeeds,
-		MaxPages:         *limit,
-		MaxDepth:         *depth,
-		MaxAttempts:      *attempts,
-		MaxDiscovered:    *discovered,
-		Workers:          *workers,
-		QueueSize:        *queueSize,
-		ProgressInterval: *progressInterval,
+		Frontier:               frontier,
+		EnableSitemaps:         *enableSitemaps,
+		SitemapTimeout:         *sitemapTimeout,
+		MaxDiscoveredPerOrigin: *originLimit,
+		Seeds:                  normalizedSeeds,
+		MaxPages:               *limit,
+		MaxDepth:               *depth,
+		MaxAttempts:            *attempts,
+		MaxDiscovered:          *discovered,
+		Workers:                *workers,
+		QueueSize:              *queueSize,
+		ProgressInterval:       *progressInterval,
 
 		OnProgress: func(stats crawler.CrawlStats) {
 			printProgress(stats, *limit)
@@ -385,19 +453,12 @@ func run() (err error) {
 		return err
 	}
 
-	ctx, stop := signal.NotifyContext(
-		context.Background(),
-		os.Interrupt,
-	)
-
-	defer stop()
-
-	go func() {
-		<-ctx.Done()
-		stop()
-	}()
-
 	fmt.Println("Starting concurrent crawler")
+	fmt.Printf("Frontier: %s\n", mode)
+	fmt.Printf("Sitemaps: %t\n", *enableSitemaps)
+	if mode == "sqlite" {
+		fmt.Printf("Database: %s\n", *frontierDB)
+	}
 	fmt.Printf("Seeds:    %d\n", len(normalizedSeeds))
 	fmt.Printf("Workers:  %d\n", *workers)
 	fmt.Printf("Limit:    %d\n", *limit)

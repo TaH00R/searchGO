@@ -49,6 +49,19 @@ func NewStorage(path string) (*Storage, error) {
 		return nil, err
 	}
 
+	return newStorageFromFile(file), nil
+}
+
+// NewExclusiveStorage refuses to overwrite an existing file.
+func NewExclusiveStorage(path string) (*Storage, error) {
+	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0644)
+	if err != nil {
+		return nil, err
+	}
+	return newStorageFromFile(file), nil
+}
+
+func newStorageFromFile(file *os.File) *Storage {
 	writer := bufio.NewWriterSize(
 		file,
 		64*1024,
@@ -63,7 +76,7 @@ func NewStorage(path string) (*Storage, error) {
 		encoder: encoder,
 		nextID:  1,
 		hashes:  make(map[string]struct{}),
-	}, nil
+	}
 }
 
 func NormalizeContent(content string) string {
