@@ -26,7 +26,10 @@ func (c *Crawler) discoverOriginSitemaps(
 	)
 
 	for origin := range c.allowedOrigins {
-		origins = append(origins, origin)
+		origins = append(
+			origins,
+			origin,
+		)
 	}
 
 	sort.Strings(origins)
@@ -37,8 +40,14 @@ func (c *Crawler) discoverOriginSitemaps(
 		}
 
 		// Respect the remaining global budget.
-		remaining := c.config.MaxDiscovered -
-			c.frontier.Discovered()
+		discovered, err := c.frontier.Discovered(ctx)
+
+		if err != nil {
+			return err
+		}
+
+		remaining :=
+			c.config.MaxDiscovered - discovered
 
 		if remaining <= 0 {
 			break
@@ -75,22 +84,39 @@ func (c *Crawler) discoverOriginSitemaps(
 		}
 
 		if ctx.Err() != nil {
-			stats.RecordSitemapDiscovery(result, 0)
+			stats.RecordSitemapDiscovery(
+				result,
+				0,
+			)
 
 			return ctx.Err()
 		}
 
-		before := c.frontier.Discovered()
+		before, countErr :=
+			c.frontier.Discovered(ctx)
+
+		if countErr != nil {
+			return countErr
+		}
 
 		// Reuse the existing frontier filtering
 		// and discovery budget checks.
-		c.discoverLinks(
+		if discoveryErr := c.discoverLinks(
+			ctx,
 			result.URLs,
 			0,
 			stats,
-		)
+		); discoveryErr != nil {
 
-		after := c.frontier.Discovered()
+			return discoveryErr
+		}
+
+		after, countErr :=
+			c.frontier.Discovered(ctx)
+
+		if countErr != nil {
+			return countErr
+		}
 
 		added := after - before
 

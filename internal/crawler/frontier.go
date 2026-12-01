@@ -187,3 +187,32 @@ func (f *Frontier) PopEligible(
 
 	return CrawlTask{}, false
 }
+
+// NextEligibleAt returns the earliest retry
+// deadline among tasks accepted by the filter.
+func (f *Frontier) NextEligibleAt(
+	eligible func(CrawlTask) bool,
+) (time.Time, bool) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+
+	var earliest time.Time
+	found := false
+
+	for i := f.head; i < len(f.queue); i++ {
+		task := f.queue[i]
+
+		if !eligible(task) {
+			continue
+		}
+
+		if !found ||
+			task.RetryAt.Before(earliest) {
+
+			earliest = task.RetryAt
+			found = true
+		}
+	}
+
+	return earliest, found
+}
