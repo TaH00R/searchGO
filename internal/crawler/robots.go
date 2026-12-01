@@ -17,6 +17,8 @@ type RobotsRules struct {
 	delay     time.Duration
 	expiresAt time.Time
 	err       error
+
+	sitemaps []string
 }
 
 type originState struct {
@@ -213,6 +215,8 @@ func (r *RobotsManager) fetchRulesLocked(
 	if err != nil {
 		return nil, err
 	}
+
+	rules.sitemaps = extractSitemaps(body)
 
 	rules.group = data.FindGroup(
 		r.productToken,

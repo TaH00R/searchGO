@@ -12,30 +12,38 @@ import (
 )
 
 type Config struct {
-	Seeds            []string
-	AllowedOrigins   []string
-	MaxPages         int
-	MaxDepth         int
-	MaxAttempts      int
-	MaxDiscovered    int
-	RetryPolicy      *RetryPolicy
-	Workers          int
-	QueueSize        int
-	ProgressInterval time.Duration
-	OnProgress       func(CrawlStats)
+	Seeds                  []string
+	AllowedOrigins         []string
+	MaxPages               int
+	MaxDepth               int
+	MaxAttempts            int
+	MaxDiscovered          int
+	RetryPolicy            *RetryPolicy
+	Workers                int
+	QueueSize              int
+	ProgressInterval       time.Duration
+	OnProgress             func(CrawlStats)
+	TrapPolicy             *TrapPolicy
+	MaxDiscoveredPerOrigin int
+	EnableSitemaps         bool
+	SitemapPolicy          *SitemapPolicy
+	SitemapTimeout         time.Duration
 }
 
 type Crawler struct {
-	config          Config
-	fetcher         *Fetcher
-	robots          *RobotsManager
-	frontier        *Frontier
-	storage         *Storage
-	retryPolicy     RetryPolicy
-	allowedOrigins  map[string]struct{}
-	blockedOrigins  map[string]struct{}
-	originCooldowns map[string]time.Time
-	started         atomic.Bool
+	config           Config
+	fetcher          *Fetcher
+	robots           *RobotsManager
+	frontier         *Frontier
+	storage          *Storage
+	retryPolicy      RetryPolicy
+	allowedOrigins   map[string]struct{}
+	blockedOrigins   map[string]struct{}
+	originCooldowns  map[string]time.Time
+	started          atomic.Bool
+	trapPolicy       TrapPolicy
+	originDiscovered map[string]int
+	sitemapPolicy    SitemapPolicy
 }
 
 func getOrigin(targetURL string) (string, error) {
@@ -121,6 +129,46 @@ func NewCrawler(
 			err,
 		)
 	}
+
+	trapPolicy := DefaultTrapPolicy()
+
+	if config.TrapPolicy != nil {
+		trapPolicy = *config.TrapPolicy
+	}
+
+	if err := trapPolicy.Validate(); err != nil {
+		return nil, err
+	}
+
+	if config.MaxDiscoveredPerOrigin < 0 {
+		return nil, fmt.Errorf(
+			"per-origin discovery limit cannot be negative",
+		)
+	}
+
+	if config.SitemapTimeout < 0 {
+		return nil, fmt.Errorf(
+			"sitemap timeout cannot be negative",
+		)
+	}
+
+	if config.SitemapTimeout == 0 {
+		config.SitemapTimeout = 30 * time.Second
+	}
+
+	sitemapPolicy := DefaultSitemapPolicy()
+
+	if config.SitemapPolicy != nil {
+		sitemapPolicy = *config.SitemapPolicy
+	}
+
+	if err := sitemapPolicy.Validate(); err != nil {
+		return nil, fmt.Errorf(
+			"invalid sitemap policy: %w",
+			err,
+		)
+	}
+
 	c := &Crawler{
 		config:  config,
 		fetcher: fetcher,
@@ -129,10 +177,13 @@ func NewCrawler(
 		frontier: NewBoundedFrontier(
 			config.MaxDiscovered,
 		),
-		retryPolicy:     policy,
-		allowedOrigins:  make(map[string]struct{}),
-		blockedOrigins:  make(map[string]struct{}),
-		originCooldowns: make(map[string]time.Time),
+		retryPolicy:      policy,
+		allowedOrigins:   make(map[string]struct{}),
+		blockedOrigins:   make(map[string]struct{}),
+		originCooldowns:  make(map[string]time.Time),
+		trapPolicy:       trapPolicy,
+		originDiscovered: make(map[string]int),
+		sitemapPolicy:    sitemapPolicy,
 	}
 	origins := config.AllowedOrigins
 	if len(origins) == 0 {
@@ -145,29 +196,60 @@ func NewCrawler(
 		}
 		c.allowedOrigins[origin] = struct{}{}
 	}
+	// Normalize, validate and schedule seed URLs.
 	for _, seed := range config.Seeds {
 		normalized, err := NormalizeURL(seed)
+
 		if err != nil {
 			return nil, err
 		}
+
 		origin, err := getNormalizedOrigin(normalized)
+
 		if err != nil {
 			return nil, err
 		}
+
+		// Ensure the seed belongs to the allowed scope.
 		if _, allowed := c.allowedOrigins[origin]; !allowed {
 			return nil, fmt.Errorf(
 				"seed outside crawl scope: %s",
 				normalized,
 			)
 		}
+
+		// Duplicate seeds should not consume discovery budget.
 		if c.frontier.Seen(normalized) {
 			continue
 		}
+
+		// Reject potential crawler traps.
+		if reason := c.trapPolicy.Detect(normalized); reason != TrapNone {
+			return nil, fmt.Errorf(
+				"seed rejected by trap policy: %s (%s)",
+				normalized,
+				reason,
+			)
+		}
+
+		// Enforce the per-origin discovery budget.
+		if c.config.MaxDiscoveredPerOrigin > 0 &&
+			c.originDiscovered[origin] >= c.config.MaxDiscoveredPerOrigin {
+
+			return nil, fmt.Errorf(
+				"seed URLs exceed discovery budget for %s",
+				origin,
+			)
+		}
+
+		// Enforce the global discovery budget.
 		if c.frontier.Discovered() >= config.MaxDiscovered {
 			return nil, fmt.Errorf(
 				"too many seed URLs",
 			)
 		}
+
+		// Schedule the validated seed.
 		if !c.frontier.Push(CrawlTask{
 			URL:    normalized,
 			Depth:  0,
@@ -178,7 +260,11 @@ func NewCrawler(
 				normalized,
 			)
 		}
+
+		// Count only successfully scheduled URLs.
+		c.originDiscovered[origin]++
 	}
+
 	return c, nil
 }
 
@@ -288,29 +374,58 @@ func (c *Crawler) tryRetry(
 func (c *Crawler) discoverLinks(
 	links []string,
 	depth int,
+	stats *AtomicCrawlStats,
 ) {
 	if depth > c.config.MaxDepth {
 		return
 	}
+
 	for _, link := range links {
-		if c.frontier.Discovered() >= c.config.MaxDiscovered {
+		if c.frontier.Discovered() >=
+			c.config.MaxDiscovered {
+
 			break
 		}
+
 		origin, err := getNormalizedOrigin(link)
+
 		if err != nil {
 			continue
 		}
+
 		if _, allowed := c.allowedOrigins[origin]; !allowed {
 			continue
 		}
+
 		if _, blocked := c.blockedOrigins[origin]; blocked {
 			continue
 		}
-		c.frontier.Push(CrawlTask{
+
+		if c.frontier.Seen(link) {
+			continue
+		}
+
+		if reason := c.trapPolicy.Detect(link); reason != TrapNone {
+			stats.IncTrapRejected()
+
+			continue
+		}
+
+		if c.config.MaxDiscoveredPerOrigin > 0 &&
+			c.originDiscovered[origin] >= c.config.MaxDiscoveredPerOrigin {
+
+			stats.IncOriginBudgetRejected()
+
+			continue
+		}
+
+		if c.frontier.Push(CrawlTask{
 			URL:    link,
 			Depth:  depth,
 			Origin: origin,
-		})
+		}) {
+			c.originDiscovered[origin]++
+		}
 	}
 }
 
@@ -330,6 +445,7 @@ func (c *Crawler) handleResult(
 		c.discoverLinks(
 			result.Links,
 			result.Task.Depth+1,
+			stats,
 		)
 	}
 	stats.UpdateDiscovered(
@@ -412,6 +528,21 @@ func (c *Crawler) Run(
 	runCtx, cancel := context.WithCancel(ctx)
 	inFlight := 0
 	defer cancel()
+
+	if err := c.discoverOriginSitemaps(
+		runCtx,
+		stats,
+	); err != nil {
+		stats.UpdateDiscovered(
+			c.frontier.Discovered(),
+		)
+
+		stats.Finish()
+
+		return stats.Snapshot(),
+			errors.Join(err, c.storage.Flush())
+	}
+
 	worker := NewWorker(
 		c.fetcher,
 		c.robots,

@@ -75,6 +75,8 @@ func NormalizeURL(rawURL string) (string, error) {
 		u.Path = "/"
 	}
 
+	stripTrackingParameters(u)
+
 	return u.String(), nil
 }
 
@@ -102,4 +104,52 @@ func ProcessLinks(baseURL string, links []string) []string {
 	}
 
 	return result
+}
+
+func isTrackingParameter(key string) bool {
+	key = strings.ToLower(key)
+
+	if strings.HasPrefix(key, "utm_") {
+		return true
+	}
+
+	switch key {
+	case "fbclid",
+		"gclid",
+		"dclid",
+		"msclkid",
+		"mc_cid",
+		"mc_eid":
+
+		return true
+	}
+
+	return false
+}
+
+func stripTrackingParameters(u *url.URL) {
+	if u.RawQuery == "" {
+		return
+	}
+
+	parts := strings.Split(u.RawQuery, "&")
+	retained := make([]string, 0, len(parts))
+
+	for _, part := range parts {
+		key, _, _ := strings.Cut(part, "=")
+
+		decoded, err := url.QueryUnescape(key)
+
+		if err == nil && isTrackingParameter(decoded) {
+			continue
+		}
+
+		retained = append(retained, part)
+	}
+
+	u.RawQuery = strings.Join(retained, "&")
+
+	if u.RawQuery == "" {
+		u.ForceQuery = false
+	}
 }

@@ -7,21 +7,28 @@ import (
 )
 
 type CrawlStats struct {
-	Discovered     int
-	Attempted      int
-	Downloaded     int
-	Stored         int
-	Duplicates     int
-	Blocked        int
-	Failed         int
-	EmptyPages     int
-	Bytes          int64
-	Cancelled      int
-	Retried        int
-	RetryExhausted int
+	Discovered           int
+	Attempted            int
+	Downloaded           int
+	Stored               int
+	Duplicates           int
+	Blocked              int
+	Failed               int
+	EmptyPages           int
+	Bytes                int64
+	Cancelled            int
+	Retried              int
+	RetryExhausted       int
+	TrapRejected         int
+	OriginBudgetRejected int
 
-	StartedAt  time.Time
-	FinishedAt time.Time
+	SitemapsFetched  int
+	SitemapsFailed   int
+	SitemapsBlocked  int
+	SitemapsRetried  int
+	SitemapURLsAdded int
+	StartedAt        time.Time
+	FinishedAt       time.Time
 }
 
 func (s CrawlStats) Duration() time.Duration {
@@ -49,18 +56,25 @@ func (s CrawlStats) PagesPerSecond() float64 {
 }
 
 type AtomicCrawlStats struct {
-	discovered     atomic.Int64
-	attempted      atomic.Int64
-	downloaded     atomic.Int64
-	stored         atomic.Int64
-	duplicates     atomic.Int64
-	blocked        atomic.Int64
-	failed         atomic.Int64
-	emptyPages     atomic.Int64
-	bytes          atomic.Int64
-	cancelled      atomic.Int64
-	retried        atomic.Int64
-	retryExhausted atomic.Int64
+	discovered           atomic.Int64
+	attempted            atomic.Int64
+	downloaded           atomic.Int64
+	stored               atomic.Int64
+	duplicates           atomic.Int64
+	blocked              atomic.Int64
+	failed               atomic.Int64
+	emptyPages           atomic.Int64
+	bytes                atomic.Int64
+	cancelled            atomic.Int64
+	retried              atomic.Int64
+	retryExhausted       atomic.Int64
+	trapRejected         atomic.Int64
+	originBudgetRejected atomic.Int64
+	sitemapsFetched      atomic.Int64
+	sitemapsFailed       atomic.Int64
+	sitemapsBlocked      atomic.Int64
+	sitemapsRetried      atomic.Int64
+	sitemapURLsAdded     atomic.Int64
 
 	startedAt time.Time
 
@@ -72,6 +86,39 @@ func NewAtomicCrawlStats() *AtomicCrawlStats {
 	return &AtomicCrawlStats{
 		startedAt: time.Now(),
 	}
+}
+
+func (s *AtomicCrawlStats) RecordSitemapDiscovery(
+	result SitemapDiscovery,
+	added int,
+) {
+	s.sitemapsFetched.Add(
+		int64(result.SitemapsFetched),
+	)
+
+	s.sitemapsFailed.Add(
+		int64(result.SitemapsFailed),
+	)
+
+	s.sitemapsBlocked.Add(
+		int64(result.SitemapsBlocked),
+	)
+
+	s.sitemapsRetried.Add(
+		int64(result.SitemapsRetried),
+	)
+
+	s.sitemapURLsAdded.Add(
+		int64(added),
+	)
+}
+
+func (s *AtomicCrawlStats) IncTrapRejected() {
+	s.trapRejected.Add(1)
+}
+
+func (s *AtomicCrawlStats) IncOriginBudgetRejected() {
+	s.originBudgetRejected.Add(1)
 }
 
 func (s *AtomicCrawlStats) IncRetried() {
@@ -158,18 +205,25 @@ func (s *AtomicCrawlStats) Snapshot() CrawlStats {
 	s.mu.RUnlock()
 
 	return CrawlStats{
-		Discovered:     int(s.discovered.Load()),
-		Attempted:      int(s.attempted.Load()),
-		Downloaded:     int(s.downloaded.Load()),
-		Stored:         int(s.stored.Load()),
-		Duplicates:     int(s.duplicates.Load()),
-		Blocked:        int(s.blocked.Load()),
-		Failed:         int(s.failed.Load()),
-		EmptyPages:     int(s.emptyPages.Load()),
-		Cancelled:      int(s.cancelled.Load()),
-		Bytes:          s.bytes.Load(),
-		Retried:        int(s.retried.Load()),
-		RetryExhausted: int(s.retryExhausted.Load()),
+		Discovered:           int(s.discovered.Load()),
+		Attempted:            int(s.attempted.Load()),
+		Downloaded:           int(s.downloaded.Load()),
+		Stored:               int(s.stored.Load()),
+		Duplicates:           int(s.duplicates.Load()),
+		Blocked:              int(s.blocked.Load()),
+		Failed:               int(s.failed.Load()),
+		EmptyPages:           int(s.emptyPages.Load()),
+		Cancelled:            int(s.cancelled.Load()),
+		Bytes:                s.bytes.Load(),
+		Retried:              int(s.retried.Load()),
+		RetryExhausted:       int(s.retryExhausted.Load()),
+		TrapRejected:         int(s.trapRejected.Load()),
+		OriginBudgetRejected: int(s.originBudgetRejected.Load()),
+		SitemapsFetched:      int(s.sitemapsFetched.Load()),
+		SitemapsFailed:       int(s.sitemapsFailed.Load()),
+		SitemapsBlocked:      int(s.sitemapsBlocked.Load()),
+		SitemapsRetried:      int(s.sitemapsRetried.Load()),
+		SitemapURLsAdded:     int(s.sitemapURLsAdded.Load()),
 
 		StartedAt:  s.startedAt,
 		FinishedAt: finishedAt,
