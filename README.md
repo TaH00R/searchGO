@@ -1,6 +1,6 @@
 # SearchGO
 
-current progress : production-grade crawler
+current progress : document text extraction, normalization, fingerprinting, and indexing.
 
 project goal : search 50,000 documents from a browser in under 20 ms.
 

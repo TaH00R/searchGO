@@ -13,10 +13,6 @@ SearchGO is a single-machine search engine written in Go. The concurrent crawler
 
 ## Next up
 
-**Finish crawler validation (Day 3.9).** Interactive CLI controls and the local browser dashboard have been implemented (Days 3.7–3.8); the user reported passing full regression and race tests and vet on Go 1.26. Day 3.9 adds redirect handling, dashboard fixes, a forced-process recovery test and a corpus validator; verify these new changes and collect the target corpus. Dedicated managed-corpus performance measurements and large-frontier scheduling improvements remain deferred.
-
-**Build the corpus.** Collect 5,000 to 10,000 documents from permitted sources for the first indexing runs. Track source permissions and keep separate counts for live pages and licensed imports. Check the extracted text for encoding errors and repeated navigation before scaling up.
-
 **Build and persist the index.** Stream JSONL through a shared tokenizer for documents and queries. Write term frequencies, document lengths and sorted postings. Check AND/OR results against a small hand-built corpus, then index 10,000 documents. At 25,000 documents, measure build memory and verify that loading a saved index gives the same results as a fresh build.
 
 **Rank results.** Implement BM25 with stable tie-breaking. Check scores by hand on a small corpus and compare top-K results with a full sort. Start with 30 labeled queries, then grow the set to at least 50 and hold some back for evaluation. Use MRR@10 and nDCG@10 to decide whether changes such as title weighting improve ranking.

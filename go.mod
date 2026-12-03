@@ -4,8 +4,10 @@ go 1.26.0
 
 require (
 	github.com/gofrs/flock v0.13.2
+	github.com/kljensen/snowball v0.10.0
 	github.com/temoto/robotstxt v1.1.2
 	golang.org/x/net v0.63.0
+	golang.org/x/text v0.44.0
 	modernc.org/sqlite v1.64.0
 )
 
