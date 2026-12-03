@@ -2,6 +2,7 @@ package document
 
 import (
 	"strings"
+	"unicode/utf8"
 
 	"golang.org/x/text/cases"
 	"golang.org/x/text/unicode/norm"
@@ -17,9 +18,22 @@ func NewNormalizer() *Normalizer {
 	}
 }
 
+func isASCII(text string) bool {
+	for i := 0; i < len(text); i++ {
+		if text[i] >= utf8.RuneSelf {
+			return false
+		}
+	}
+	return true
+}
+
 func (n *Normalizer) Normalize(text string) string {
 	if text == "" {
 		return ""
+	}
+
+	if isASCII(text) {
+		return cleanWhitespace(strings.ToLower(text))
 	}
 
 	text = strings.ToValidUTF8(text, " ")

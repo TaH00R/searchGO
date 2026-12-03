@@ -12,6 +12,9 @@ import (
 var ErrInvalidDocumentID = errors.New("document ID must be nonzero")
 
 func canonicalizeContent(content string) string {
+	if isASCII(content) {
+		return cleanWhitespace(content)
+	}
 	content = strings.ToValidUTF8(content, " ")
 	content = norm.NFC.String(content)
 

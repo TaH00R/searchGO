@@ -14,8 +14,38 @@ type ParsedDocument struct {
 	Links       []string
 }
 
+func ParseDOM(body []byte) (*html.Node, error) {
+	return html.Parse(bytes.NewReader(body))
+}
+
+func ExtractLinks(root *html.Node) []string {
+	var links []string
+	var walk func(*html.Node)
+	walk = func(node *html.Node) {
+		if node.Type == html.ElementNode {
+			switch node.Data {
+			case "script", "style", "noscript":
+				return
+			case "a":
+				for _, attr := range node.Attr {
+					if attr.Key == "href" {
+						links = append(links, attr.Val)
+					}
+				}
+			}
+		}
+		for child := node.FirstChild; child != nil; child = child.NextSibling {
+			walk(child)
+		}
+	}
+	if root != nil {
+		walk(root)
+	}
+	return links
+}
+
 func Parse(body []byte) (*ParsedDocument, error) {
-	doc, err := html.Parse(bytes.NewReader(body))
+	doc, err := ParseDOM(body)
 	if err != nil {
 		return nil, err
 	}
@@ -53,15 +83,6 @@ func Parse(body []byte) (*ParsedDocument, error) {
 					result.Description = content
 				}
 
-			case "a":
-				for _, attr := range node.Attr {
-					if attr.Key == "href" {
-						result.Links = append(
-							result.Links,
-							attr.Val,
-						)
-					}
-				}
 			}
 		}
 
@@ -81,6 +102,7 @@ func Parse(body []byte) (*ParsedDocument, error) {
 	traverse(doc)
 
 	result.Text = strings.Join(textParts, " ")
+	result.Links = ExtractLinks(doc)
 
 	return result, nil
 }

@@ -2,11 +2,12 @@ package crawler
 
 import (
 	"context"
+	"encoding/hex"
 	"errors"
 	"fmt"
-	"strings"
 	"sync"
 
+	"search-engine/internal/document"
 	fetch "search-engine/internal/fetcher"
 	"search-engine/internal/frontier"
 	"search-engine/internal/parser"
@@ -41,9 +42,11 @@ type CrawlResult struct {
 }
 
 type Worker struct {
-	fetcher *fetch.Fetcher
-	robots  *robotrules.RobotsManager
-	inScope func(string) bool
+	fetcher         *fetch.Fetcher
+	robots          *robotrules.RobotsManager
+	inScope         func(string) bool
+	processor       *document.Processor
+	maxDocumentSize int
 }
 
 func NewWorker(
@@ -51,11 +54,14 @@ func NewWorker(
 	robots *robotrules.RobotsManager,
 	inScope func(string) bool,
 ) *Worker {
-	return &Worker{
-		fetcher: fetcher,
-		robots:  robots,
-		inScope: inScope,
+	return NewWorkerWithDocumentConfig(fetcher, robots, inScope, document.DefaultConfig())
+}
+
+func NewWorkerWithDocumentConfig(fetcher *fetch.Fetcher, robots *robotrules.RobotsManager, inScope func(string) bool, cfg document.Config) *Worker {
+	if cfg.MaxDocumentSize <= 0 {
+		cfg.MaxDocumentSize = document.DefaultConfig().MaxDocumentSize
 	}
+	return &Worker{fetcher: fetcher, robots: robots, inScope: inScope, processor: document.NewProcessor(cfg), maxDocumentSize: cfg.MaxDocumentSize}
 }
 
 func (w *Worker) Process(
@@ -172,43 +178,42 @@ func (w *Worker) Process(
 		return result
 	}
 
-	parsed, err := parser.Parse(response.Body)
-
+	if len(response.Body) > w.maxDocumentSize {
+		result.Status = StatusFailed
+		result.Err = document.ErrDocumentTooLarge
+		return result
+	}
+	root, err := parser.ParseDOM(response.Body)
 	if err != nil {
 		result.Status = StatusFailed
 		result.Err = err
-
 		return result
 	}
-
 	if err := ctx.Err(); err != nil {
 		result.Status = StatusCancelled
 		result.Err = err
-
 		return result
 	}
-
-	result.Links = urlutil.ProcessLinks(
-		response.FinalURL,
-		parsed.Links,
-	)
-
-	if strings.TrimSpace(parsed.Text) == "" {
-		result.Status = StatusEmpty
-
+	result.Links = urlutil.ProcessLinks(response.FinalURL, parser.ExtractLinks(root))
+	doc, err := w.processor.ProcessNodeMetadata(root, response.FinalURL)
+	if cancelErr := ctx.Err(); cancelErr != nil {
+		result.Status = StatusCancelled
+		result.Err = cancelErr
 		return result
 	}
-
+	if err != nil {
+		if errors.Is(err, document.ErrEmptyHTML) || errors.Is(err, document.ErrEmptyContent) || errors.Is(err, document.ErrNoIndexableTerms) {
+			result.Status = StatusEmpty
+			return result
+		}
+		result.Status = StatusFailed
+		result.Err = err
+		return result
+	}
 	result.Document = &storage.Document{
-		URL:         response.FinalURL,
-		Title:       parsed.Title,
-		Description: parsed.Description,
-		Text:        parsed.Text,
-		Links:       result.Links,
-		ContentHash: storage.ContentHash(parsed.Text),
-		Depth:       task.Depth,
-		FetchedAt:   response.FetchedAt,
-		Size:        len(response.Body),
+		URL: doc.URL, Title: doc.Title, Description: doc.Description, Text: doc.Content,
+		Headings: doc.Headings, Language: doc.Language, Length: doc.Length, Fingerprint: hex.EncodeToString(doc.Hash[:]),
+		Links: result.Links, ContentHash: storage.ContentHash(doc.Content), Depth: task.Depth, FetchedAt: response.FetchedAt, Size: len(response.Body),
 	}
 
 	result.Status = StatusSuccess
@@ -268,7 +273,7 @@ func NewWorkerPool(
 	if worker == nil ||
 		worker.fetcher == nil ||
 		worker.robots == nil ||
-		worker.inScope == nil {
+		worker.inScope == nil || worker.processor == nil || worker.maxDocumentSize <= 0 {
 
 		return nil, fmt.Errorf(
 			"invalid worker dependencies",

@@ -17,15 +17,24 @@ func NewTokenizer(cfg Config) *Tokenizer {
 }
 
 func isTokenStart(r rune) bool {
+	if r < 128 {
+		return r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9'
+	}
 	return unicode.IsLetter(r) || unicode.IsNumber(r)
 }
 
 func isTokenContinuation(r rune) bool {
-	return isTokenStart(r) || unicode.IsMark(r)
+	return isTokenStart(r) || (r >= 128 && unicode.IsMark(r))
 }
 
 func (t *Tokenizer) Tokenize(text string) []string {
 	tokens := make([]string, 0)
+	appendToken := func(token string) {
+		if cap(tokens) == 0 {
+			tokens = make([]string, 0, min(max(len(text)/6, 1), 1024))
+		}
+		tokens = append(tokens, token)
+	}
 
 	start := -1
 	length := 0
@@ -46,7 +55,7 @@ func (t *Tokenizer) Tokenize(text string) []string {
 		}
 
 		if length <= t.maxTokenLength {
-			tokens = append(tokens, text[start:i])
+			appendToken(text[start:i])
 		}
 
 		start = -1
@@ -54,7 +63,7 @@ func (t *Tokenizer) Tokenize(text string) []string {
 	}
 
 	if start != -1 && length <= t.maxTokenLength {
-		tokens = append(tokens, text[start:])
+		appendToken(text[start:])
 	}
 
 	return tokens

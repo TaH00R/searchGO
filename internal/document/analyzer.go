@@ -33,7 +33,16 @@ func (a *Analyzer) analyzeTokens(
 	tokens := a.tokenizer.Tokenize(normalized)
 
 	if isEnglishLanguage(language) {
-		tokens = a.stopWords.Filter(tokens)
+		if a.stopWords.Enabled() {
+			kept := tokens[:0]
+			for _, token := range tokens {
+				if !a.stopWords.IsStopWord(token) {
+					kept = append(kept, token)
+				}
+			}
+			clear(tokens[len(kept):])
+			tokens = kept
+		}
 		tokens = a.stemmer.StemTokens(tokens)
 	}
 

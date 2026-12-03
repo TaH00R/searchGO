@@ -22,6 +22,10 @@ type Document struct {
 	Title       string    `json:"title"`
 	Description string    `json:"description"`
 	Text        string    `json:"text"`
+	Headings    []string  `json:"headings,omitempty"`
+	Language    string    `json:"language,omitempty"`
+	Length      uint32    `json:"length,omitempty"`
+	Fingerprint string    `json:"fingerprint,omitempty"`
 	Links       []string  `json:"links"`
 	ContentHash string    `json:"content_hash"`
 	Depth       int       `json:"depth"`

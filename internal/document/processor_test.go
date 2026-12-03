@@ -6,6 +6,8 @@ import (
 	"strings"
 	"sync"
 	"testing"
+
+	"golang.org/x/net/html"
 )
 
 func TestProcessorBasic(t *testing.T) {
@@ -432,5 +434,60 @@ func TestProcessorDeduplicatorIntegration(t *testing.T) {
 
 	if err != nil || !duplicate || id != 1 {
 		t.Fatal("duplicate content was not detected")
+	}
+}
+
+func TestProcessorNode(t *testing.T) {
+	processor := NewProcessor(DefaultConfig())
+
+	source := `
+        <html lang="en">
+            <head><title>Learning Go</title></head>
+            <body>
+                <nav>Navigation</nav>
+                <main>
+                    <h1>Go</h1>
+                    <p>Go is concurrent.</p>
+                </main>
+            </body>
+        </html>
+    `
+
+	root, err := html.Parse(strings.NewReader(source))
+
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	result, err := processor.ProcessNode(
+		root,
+		"https://example.com/go",
+	)
+
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	expected, err := processor.Process(RawDocument{
+		URL:  "https://example.com/go",
+		HTML: []byte(source),
+	})
+
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !reflect.DeepEqual(result, expected) {
+		t.Fatal("raw HTML and DOM processing produced different results")
+	}
+}
+
+func TestProcessorNilNode(t *testing.T) {
+	processor := NewProcessor(DefaultConfig())
+
+	_, err := processor.ProcessNode(nil, "")
+
+	if !errors.Is(err, ErrEmptyHTML) {
+		t.Fatalf("unexpected error: %v", err)
 	}
 }

@@ -32,3 +32,16 @@ func TestParseMalformed(t *testing.T) {
 		t.Fatalf("unexpected document: %+v", doc)
 	}
 }
+
+func TestExtractLinksFromDOM(t *testing.T) {
+	root, err := ParseDOM([]byte(`<nav><a href="/nav">Nav</a></nav><main><a href="/article">Article</a></main><footer><a href="/contact"></a></footer>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := ExtractLinks(root); !reflect.DeepEqual(got, []string{"/nav", "/article", "/contact"}) {
+		t.Fatalf("unexpected links: %v", got)
+	}
+	if len(ExtractLinks(nil)) != 0 {
+		t.Fatal("nil DOM produced links")
+	}
+}

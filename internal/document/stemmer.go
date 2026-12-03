@@ -40,9 +40,23 @@ func (s *Stemmer) StemTokens(tokens []string) []string {
 	}
 
 	var result []string
+	var cache map[string]string
+	if len(tokens) >= 32 {
+		cache = make(map[string]string)
+	}
 
 	for i, token := range tokens {
-		stemmed := s.Stem(token)
+		stemmed := token
+		if isStemEligible(token) {
+			if cached, ok := cache[token]; ok {
+				stemmed = cached
+			} else {
+				stemmed = english.Stem(token, true)
+				if cache != nil && len(cache) < 256 {
+					cache[token] = stemmed
+				}
+			}
+		}
 
 		if result == nil {
 			if stemmed == token {

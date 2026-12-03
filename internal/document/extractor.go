@@ -102,10 +102,6 @@ func isHidden(node *html.Node) bool {
 	return false
 }
 
-func cleanWhitespace(text string) string {
-	return strings.Join(strings.Fields(text), " ")
-}
-
 func extractText(root *html.Node) string {
 	var builder strings.Builder
 
@@ -198,7 +194,7 @@ func extractMetadata(root *html.Node, doc *Document) {
 	}
 }
 
-func findContentRoot(root *html.Node) *html.Node {
+func findContentRoot(root *html.Node) (*html.Node, string) {
 	var mainNode *html.Node
 	var articleNode *html.Node
 	var bodyNode *html.Node
@@ -239,16 +235,18 @@ func findContentRoot(root *html.Node) *html.Node {
 	for _, candidate := range []*html.Node{
 		mainNode, articleNode, bodyNode,
 	} {
-		if candidate != nil && extractText(candidate) != "" {
-			return candidate
+		if candidate != nil {
+			if text := extractText(candidate); text != "" {
+				return candidate, text
+			}
 		}
 	}
 
 	if bodyNode != nil {
-		return bodyNode
+		return bodyNode, ""
 	}
 
-	return root
+	return root, extractText(root)
 }
 
 func extractHeadings(root *html.Node) []string {
@@ -285,19 +283,31 @@ func extractHeadings(root *html.Node) []string {
 
 func (e *Extractor) Extract(raw RawDocument) (Document, error) {
 	root, err := e.parse(raw.HTML)
+
 	if err != nil {
 		return Document{}, err
 	}
 
+	return e.ExtractNode(root, raw.URL)
+}
+
+func (e *Extractor) ExtractNode(
+	root *html.Node,
+	url string,
+) (Document, error) {
+	if root == nil {
+		return Document{}, ErrEmptyHTML
+	}
+
 	doc := Document{
-		URL: raw.URL,
+		URL: url,
 	}
 
 	extractMetadata(root, &doc)
 
-	contentRoot := findContentRoot(root)
+	contentRoot, content := findContentRoot(root)
 
-	doc.Content = extractText(contentRoot)
+	doc.Content = content
 	doc.Headings = extractHeadings(contentRoot)
 
 	if doc.Content == "" {
