@@ -1,6 +1,6 @@
 # SearchGO
 
-current progress : document text extraction, normalization, fingerprinting, and indexing.
+current progress : inverted index, bm25 ranking and tf-idf ranking.
 
 project goal : search 50,000 documents from a browser in under 20 ms.
 

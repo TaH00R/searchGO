@@ -1,60 +1,70 @@
-# SearchGO architecture
+# Search Engine — Architecture
 
-SearchGO runs a concurrent crawler on one machine. It produces a JSONL corpus for the planned offline indexer.
+> Day 5 checkpoint, 4 December 2026. Reconstructed from the original Day 1 design and subsequent implementation reports. Proposed features are marked explicitly; exact current source signatures and configuration defaults were not audited.
 
-## Packages
+## Goals
 
-- `cmd/crawler` validates flags and seeds, acquires process locks, opens the frontier and corpus, and starts the coordinator. It also handles startup reconciliation when resuming a crawl.
-- `internal/crawler` coordinates workers, scheduling, retry and trap policy, sitemap discovery, statistics, durable group commits, and the lifecycle state machine. It exposes thread-safe live statistics without querying the database.
-- `internal/dashboard` serves a local browser monitor and HTTP control API. It depends only on the standard library and receives status and control callbacks from `cmd/crawler`.
-- `internal/frontier` owns the task contract and the memory and SQLite implementations. The SQLite backend owns task state transitions, batch operations, corpus metadata, and acknowledgement reconciliation. It reads recovery records from `internal/storage` and validates URLs with `internal/urlutil`.
-- `internal/storage` owns documents, JSONL writing and recovery, content hashing, and ID assignment. Recovery uses `internal/urlutil` to validate document URLs.
-- `internal/fetcher` handles HTTP fetching and response limits. Its sitemap fetch uses the bounded XML and gzip decoder in `internal/sitemap`.
-- `internal/robots` caches robots.txt rules, paces requests per origin, and reads sitemap declarations. It uses `internal/urlutil` for origin normalization.
-- `internal/parser` extracts metadata, text, and raw links from HTML. `internal/urlutil` handles URL resolution, normalization, and origin extraction.
+A Go-first search engine built around independently testable components. Target: 50,000+ distinct indexed documents, concurrent permitted crawling, BM25 ranking, browser search interface and reproducible benchmarks. Run locally on a single machine initially; avoid distributed services or external search engines for the core implementation. Standard library first, specialized libraries where justified.
 
-The arrows show direct dependencies between repository packages.
+
+## System overview
 
 ```mermaid
-flowchart LR
-    CLI["cmd/crawler"] --> crawler & fetcher & frontier & robots & storage & urlutil & dashboard
-    crawler --> fetcher & frontier & parser & robots & sitemap & storage & urlutil
-    fetcher --> sitemap
-    frontier --> storage & urlutil
-    robots --> urlutil
-    sitemap --> urlutil
-    storage --> urlutil
+flowchart TD
+ S[Permitted seeds] --> F[Persistent frontier]
+ F --> W[Concurrent workers]
+ W --> R[Robots and origin pacing]
+ R --> H[HTTP fetcher]
+ H --> P[Shared HTML DOM]
+ P --> F
+ P --> D[Document processing]
+ D --> C[JSONL corpus]
+ A[Offline AG News import] --> C
+ C --> I[Index builder]
+ I --> G[GOB snapshot]
+ G --> Q[Boolean / TF-IDF / BM25]
+ Q --> K[Top-K results]
+ K --> CLI[Search CLI]
+ K -. planned .-> API[HTTP API and browser UI]
 ```
 
-## How a crawl runs
+## Repository components
 
-1. **Schedule.** The normalized seeds define the allowed origins. The coordinator claims eligible tasks in FIFO order, excluding in-flight or cooling-down origins. Each dispatched task reserves a slot against the document limit.
-2. **Fetch.** A worker checks scope and robots.txt, waits for the origin's request slot, and fetches the page. The HTTP client applies its timeout and body limit, and automatic redirects are disabled. Valid redirect destinations are scheduled through the same frontier at the source depth, subject to scope and policy checks. The coordinator handles retry deadlines and origin cooldowns.
-3. **Parse.** The worker extracts metadata, text, and links, resolves relative links against the page URL, and sends a result to the coordinator.
-4. **Store and discover.** The coordinator checks discovery budgets and trap rules, enqueues eligible links, and saves unique documents. For SQLite group commits it synchronizes accepted documents and persists discovered children before acknowledging their parent tasks.
+| Package / command | Responsibility | Status |
+|---|---|---|
+| cmd/crawler | Crawl CLI | Implemented |
+| internal/crawler | Coordination and workers | Implemented |
+| internal/frontier | Queue, eligibility, persistence | Implemented |
+| internal/fetcher | Bounded HTTP fetch | Implemented |
+| internal/robots | Rules cache and pacing | Implemented |
+| internal/parser, urlutil, sitemap | Discovery and URL processing | Implemented packages |
+| internal/storage | JSONL, IDs and content deduplication | Implemented |
+| internal/dashboard, cmd/corpuscheck | Crawl observability and corpus checks | Implemented packages |
+| internal/document | Extraction, normalization, tokenization, optional stemming, fingerprints | Implemented |
+| internal/index | Postings, statistics, persistence, Boolean and ranked retrieval | Implemented |
+| cmd/indexer, cmd/search | Build and query saved index | Implemented |
+| Search HTTP API and browser UI | Query service | Planned |
 
-Robots.txt requests share the per-origin pacing budget. The CLI defaults to a two-second interval, and a longer applicable crawl delay takes precedence. A missing robots.txt (404 or 410) allows crawling with the configured delay. Optional sitemap discovery uses the same origin rules and pacing.
+## Acquisition and durability
 
-Ctrl+C cancels HTTP requests and pacing waits. The coordinator closes the jobs channel, waits for workers, and drains their results. The SQLite backend keeps recoverable work available across sessions. Interactive controls and the loopback dashboard share the lifecycle controller. Pause stops new claims at scheduling boundaries, drains outstanding work, flushes groups and synchronizes the corpus before marking the session paused. Resume restarts dispatch. Stop cancels the run context and invokes cleanup. Initial sitemap discovery is not independently pausable.
+Workers process permitted origins concurrently; shared origin state enforces request spacing and robots checks. Context cancellation and bounded fetch bodies limit work. Retry scheduling uses eligibility, backoff, jitter and Retry-After. SQLite frontier and JSONL document storage have distinct roles; recovery and grouped commits reduce overhead. Full crash-injection validation remains pending. Robots is not authorization; respect source permissions and licenses.
 
-## Corpus format
+## Document contract
 
-The default output is `data/documents.jsonl`. The memory backend starts with an empty frontier and overwrites the selected output. A fresh SQLite crawl requires an unused database and output path. SQLite resume validates the output path and configuration fingerprint, inspects the existing JSONL, reconciles stored tasks, and appends from the next document ID.
+Extracted URL, title, description, headings, content, language, length and fingerprint flow into storage. The storage layer owns persisted IDs; document analysis uses tokens and term frequencies. Existing storage ContentHash and canonical document fingerprint are not interchangeable. Metadata-only processing avoids unnecessary full analysis in crawler workers. Index and query normalization must agree, including language and stopword/stemming configuration.
 
-| Fields | Contents |
-| --- | --- |
-| `id`, `url`, `depth` | Sequential ID starting at 1, page URL and crawl depth |
-| `title`, `description`, `text` | Content extracted from the HTML |
-| `links` | Unique normalized links found on the page, including links outside the crawl scope |
-| `content_hash` | SHA-256 of the extracted text, used to detect duplicate documents |
-| `fetched_at`, `size` | Fetch timestamp and response body size in bytes |
+## Index and ranking
 
-## Planned index and search service
+The index maps terms to sorted postings with document IDs and frequencies, plus document metadata and corpus statistics. GOB snapshots support save/reload. Boolean AND intersects lists; OR unions them. TF-IDF is a reference ranking baseline. BM25 uses positive IDF and precomputed length normalization. Top-K retains bounded results with deterministic tie handling. Serve concurrent queries from immutable snapshots; do not mutate shared index state during retrieval.
 
-The offline indexer will read JSONL one record at a time and use the same Unicode tokenization and case normalization as the query engine. Each term will map to a postings list sorted by document ID, with a term frequency for each document. A document table will hold lengths and metadata offsets. Bounded segments will let the indexer merge postings and publish a versioned snapshot atomically.
+## Current execution bottleneck
 
-The query engine will use those postings to score matching documents with BM25. The initial parameters are `k1 = 1.2` and `b = 0.75`. A min-heap will keep the best K matches, with document ID breaking score ties. Titles, URLs and snippet text will come from stored metadata.
+Current BM25 execution uses term-at-a-time score accumulation and intermediate Boolean posting-ID slices. Profiling identifies score accumulation (84.23% of allocated bytes), posting IDs (7.60%) and intersection (7.09%). Day 6 proposes direct DAAT traversal, rarest-first AND, OR merge, and single-term fast paths. Keep exact match counts and ranking semantics; compare with reference before switching. GOB loading allocates substantially; custom binary format is planned, not implemented.
 
-A local search server will serve the browser interface at `/`, ranked JSON results at `/api/search` and index readiness at `/healthz`. Queries will run against a saved snapshot. The service will bound query length and pagination and escape crawled text before displaying it.
+## Future service design
 
-See the [roadmap](roadmap.md) and [benchmark notes](benchmarks.md).
+HTTP API and browser UI should bound query length, result count and concurrency, escape document text, provide snippets, stable pagination and health checks. Atomic snapshot publication, versioned format, corruption checks and recovery tests are future hardening work. Do not claim production readiness until these and relevance evaluation are complete.
+
+## Verification and budgets
+
+See [benchmarks](benchmarks.md), [roadmap](roadmap.md) and daily journals. Compare against Bleve or SQLite FTS5 only with identical corpus, query semantics, top-K, hardware and measurement scope. Record cold/warm behavior, latency percentiles, throughput, peak memory and relevance. The 60k AG News index is not evidence of a 60k live crawl.

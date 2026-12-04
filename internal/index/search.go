@@ -1,0 +1,136 @@
+package index
+
+import "fmt"
+
+type SearchOptions struct {
+	Mode  string
+	Rank  string
+	Limit int
+}
+
+type SearchResponse struct {
+	TotalMatches int
+	Results      []SearchResult
+}
+
+func DefaultSearchOptions() SearchOptions {
+	return SearchOptions{
+		Mode:  "and",
+		Rank:  "bm25",
+		Limit: 10,
+	}
+}
+
+func (opts SearchOptions) Validate() error {
+	switch opts.Mode {
+	case "and", "or":
+	default:
+		return fmt.Errorf("invalid query mode %q", opts.Mode)
+	}
+
+	switch opts.Rank {
+	case "bm25", "tfidf", "boolean":
+	default:
+		return fmt.Errorf("invalid ranking method %q", opts.Rank)
+	}
+
+	if opts.Limit <= 0 {
+		return fmt.Errorf("result limit must be positive")
+	}
+
+	return nil
+}
+
+func (idx *InvertedIndex) searchBoolean(
+	terms []string,
+	opts SearchOptions,
+) SearchResponse {
+	var ids []uint32
+
+	if opts.Mode == "and" {
+		ids = idx.SearchAND(terms)
+	} else {
+		ids = idx.SearchOR(terms)
+	}
+
+	total := len(ids)
+
+	if len(ids) > opts.Limit {
+		ids = ids[:opts.Limit]
+	}
+
+	results := make([]SearchResult, 0, len(ids))
+
+	for _, id := range ids {
+		results = append(results, SearchResult{
+			DocID: id,
+		})
+	}
+
+	return SearchResponse{
+		TotalMatches: total,
+		Results:      results,
+	}
+}
+
+func (r *BM25Ranker) Execute(
+	terms []string,
+	opts SearchOptions,
+) (SearchResponse, error) {
+	if err := opts.Validate(); err != nil {
+		return SearchResponse{}, err
+	}
+
+	terms = uniqueQueryTerms(terms)
+
+	if len(terms) == 0 {
+		return SearchResponse{}, nil
+	}
+
+	if opts.Rank == "boolean" {
+		return r.index.searchBoolean(terms, opts), nil
+	}
+
+	var matches []uint32
+
+	if opts.Mode == "and" {
+		matches = r.index.SearchAND(terms)
+
+		if len(matches) == 0 {
+			return SearchResponse{}, nil
+		}
+	}
+
+	var scores map[uint32]float64
+
+	switch opts.Rank {
+	case "bm25":
+		scores = r.accumulateScores(terms)
+	case "tfidf":
+		scores = r.index.accumulateTFIDFScores(terms)
+	}
+
+	if opts.Mode == "and" {
+		limit := min(opts.Limit, len(matches))
+		h := newResultHeap(limit)
+
+		for _, id := range matches {
+			if score, exists := scores[id]; exists {
+				h.Offer(SearchResult{
+					DocID: id,
+					Score: score,
+				})
+			}
+		}
+
+		return SearchResponse{
+			TotalMatches: len(matches),
+			Results:      h.Results(),
+		}, nil
+	}
+
+	return SearchResponse{
+		TotalMatches: len(scores),
+		Results:      selectTopK(scores, opts.Limit),
+	}, nil
+}

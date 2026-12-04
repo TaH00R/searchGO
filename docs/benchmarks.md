@@ -1,27 +1,26 @@
-# Crawler benchmarks
+# Benchmark ledger — Days 1–5
 
-Run these PowerShell commands from the repository root. Benchmarks are colocated with the packages they exercise.
+Hardware: Intel Core i5-13420H, Windows amd64. Reported measurements, not rerun for this documentation. Medians where three runs are available.
+
+| Metric | Value | Scope |
+|---|---:|---|
+| Day 1 crawl | 0.49 pages/s | Live, 100 stored |
+| Day 2 crawler | 52,340 pages/s | Local fixture, 16 workers |
+| Day 4 processing | 79,459 docs/s | Synthetic 50k existing documents |
+| Day 5 index build | 1.55 s | 60k AG News |
+| Index size | 17,063,207 B | GOB |
+| End-to-end query | 690.568 µs | Warm benchmark |
+| Parallel BM25 | 7,138 QPS | GOMAXPROCS=12 |
+| Allocations/query | 101 | End-to-end |
+| Bytes/query | 696,387 | Cumulative allocation, not RSS |
+| Load | 157.58 ms | Index loading benchmark |
+
+## Reproduce Day 5
 
 ```powershell
-go test ./internal/crawler -run '^$' -bench '^BenchmarkCrawler(Local|Network)$' -benchmem
-go test ./internal/crawler -run '^$' -bench '^BenchmarkCrawlerBackends$/sqlite/workers_8$' -benchtime=1x -benchmem
-go test ./internal/frontier -run '^$' -bench '^BenchmarkFrontierPushBatch$' -benchtime=1x -benchmem
+go test ./internal/index '-run=^$' '-bench=^BenchmarkCorpusEndToEnd$' -benchmem -count=3
+go test ./internal/index '-run=^$' '-bench=^BenchmarkCorpus(IndexLoad|RankerInitialization)$' -benchmem -count=3
+go test ./internal/index '-run=^$' '-bench=^BenchmarkCorpusBM25Parallel$' -benchmem -count=3 '-benchtime=2s' '-cpu=1,4,8,12'
 ```
 
-The local and network fixtures use 64 local HTTP origins with 32 pages each and compare 1, 8, 16, 32, and 64 workers. The network fixture adds 10 ms of latency. The backend benchmark compares SQLite and memory. The frontier package also contains benchmarks for task lifecycle, batch acknowledgement, claiming, seen lookups, and scheduling at scale.
-
-## Historical measurements
-
-These local runs used Windows on an Intel Core i5-13420H with 2,048 documents per crawl.
-
-| Milestone | Workers | Pages/sec |
-| --- | --- | ---: |
-| Initial SQLite baseline | 16 | 313.1 |
-| SQLite with durable group commits | | 1,209 |
-| SQLite with batched claiming | | 3,364 |
-| Final SQLite runs | 8 / 16 / 32 | 2,979 / 3,010 / 392.3 |
-| Memory frontier median | 8 | 27,919 |
-
-SQLite measurements varied substantially between repetitions. Isolated scheduling throughput dropped to roughly 604 tasks/sec at 50,000 frontier tasks. An experimental scheduling index showed no convincing benefit and was dropped.
-
-These figures describe local fixtures. Public-web throughput and production readiness still need evaluation. Scheduler redesign, the 32-worker result, managed-corpus benchmarking, further optimization, and recovery from abrupt process termination remain open.
+Use the same saved corpus and benchmark definitions. Preserve raw logs, commit ID, Go version, power mode and configuration. Parallel ns/op is inverse aggregate throughput, not individual latency. No external baseline or p95/p99 is established yet. Exact AG News provenance and licensing need confirmation.
