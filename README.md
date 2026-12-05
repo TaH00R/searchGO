@@ -1,6 +1,6 @@
 # SearchGO
 
-current progress : inverted index, bm25 ranking and tf-idf ranking.
+current progress : daat, wand, maxscore and other optimizations to bm25
 
 project goal : search 50,000 documents from a browser in under 20 ms.
 

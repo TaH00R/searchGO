@@ -1,4 +1,4 @@
-# Benchmark ledger — Days 1–5
+# Benchmark ledger — Days 1–6
 
 Hardware: Intel Core i5-13420H, Windows amd64. Reported measurements, not rerun for this documentation. Medians where three runs are available.
 
@@ -24,3 +24,31 @@ go test ./internal/index '-run=^$' '-bench=^BenchmarkCorpusBM25Parallel$' -bench
 ```
 
 Use the same saved corpus and benchmark definitions. Preserve raw logs, commit ID, Go version, power mode and configuration. Parallel ns/op is inverse aggregate throughput, not individual latency. No external baseline or p95/p99 is established yet. Exact AG News provenance and licensing need confirmation.
+
+## Day 6 — Retrieval optimization
+
+| Metric | Value | Scope |
+|---|---:|---|
+| Warm end-to-end median | 86.755 µs | Five runs, query analysis + BM25 AND |
+| Profiled warm run | 57.248 µs | Separate 5s benchmark |
+| Query allocation | 536 B/op, 8 allocs/op | Warm end-to-end |
+| Parallel exact count | 83,595 QPS | Median, GOMAXPROCS 12, six pre-analyzed OR queries |
+| Parallel optional count | 126,564 QPS | Same parallel workload, pruning allowed |
+| Peak optional-count throughput | 134,117 QPS | Single parallel run |
+| Peak synthetic pruning | 99.58% | BlockMax-16, four-term OR, K=10 |
+| Index coverage | 99.0% | Statement coverage |
+| Block metadata init | 24.590 ms, 8,907,090 B/op | AG News, block size 16, median of three |
+
+Detailed tables, profiles and constraints: [Day 6 progress](day-06/progress.md). The parallel Day 5 and Day 6 benchmarks are not directly comparable; warm AND before/after is the historical comparison. No external baseline or latency percentiles yet.
+
+### Reproduce Day 6
+```powershell
+go test ./internal/index '-run=^$' '-bench=^BenchmarkCorpusEndToEnd$' -benchmem -count=5
+go test ./internal/index '-run=^$' '-bench=^BenchmarkAdaptiveCorpus$' '-benchtime=300ms' -benchmem -count=3
+go test ./internal/index '-run=^$' '-bench=^BenchmarkAdaptiveParallel$' '-cpu=1,4,8,12' '-benchtime=1s' -benchmem -count=3
+go test ./internal/index '-run=^$' '-bench=^BenchmarkAdaptiveConstruction$' -benchmem -count=3
+go test ./internal/index '-coverprofile=coverage-day6-final.out' -count=1
+go test ./internal/index '-run=^$' '-fuzz=^FuzzRetrievalEquivalence$' '-fuzztime=60s'
+go test -race ./... -count=1
+go vet ./...
+```

@@ -127,3 +127,11 @@ func selectTopK(
 
 	return h.Results()
 }
+
+func (h *resultHeap) Threshold() (float64, bool) {
+	if h.limit == 0 || len(h.items) < h.limit {
+		return 0, false
+	}
+
+	return h.items[0].Score, true
+}

@@ -1,6 +1,6 @@
 # Search Engine — Architecture
 
-> Day 5 checkpoint, 4 December 2026. Reconstructed from the original Day 1 design and subsequent implementation reports. Proposed features are marked explicitly; exact current source signatures and configuration defaults were not audited.
+> Day 6 checkpoint, 5 December 2026. Reconstructed from the original Day 1 design and subsequent implementation reports. Proposed features are marked explicitly; exact current source signatures and configuration defaults were not audited.
 
 ## Goals
 
@@ -22,8 +22,11 @@ flowchart TD
  A[Offline AG News import] --> C
  C --> I[Index builder]
  I --> G[GOB snapshot]
- G --> Q[Boolean / TF-IDF / BM25]
- Q --> K[Top-K results]
+ G --> Q[Query analysis and adaptive planner]
+ Q --> R1[Reference / DAAT AND / DAAT OR]
+ Q --> R2[MaxScore / WAND / BlockMax]
+ R1 --> K[Top-K results]
+ R2 --> K
  K --> CLI[Search CLI]
  K -. planned .-> API[HTTP API and browser UI]
 ```
@@ -41,7 +44,7 @@ flowchart TD
 | internal/storage | JSONL, IDs and content deduplication | Implemented |
 | internal/dashboard, cmd/corpuscheck | Crawl observability and corpus checks | Implemented packages |
 | internal/document | Extraction, normalization, tokenization, optional stemming, fingerprints | Implemented |
-| internal/index | Postings, statistics, persistence, Boolean and ranked retrieval | Implemented |
+| internal/index | Postings, statistics, persistence, adaptive ranked retrieval | Implemented |
 | cmd/indexer, cmd/search | Build and query saved index | Implemented |
 | Search HTTP API and browser UI | Query service | Planned |
 
@@ -57,9 +60,11 @@ Extracted URL, title, description, headings, content, language, length and finge
 
 The index maps terms to sorted postings with document IDs and frequencies, plus document metadata and corpus statistics. GOB snapshots support save/reload. Boolean AND intersects lists; OR unions them. TF-IDF is a reference ranking baseline. BM25 uses positive IDF and precomputed length normalization. Top-K retains bounded results with deterministic tie handling. Serve concurrent queries from immutable snapshots; do not mutate shared index state during retrieval.
 
-## Current execution bottleneck
+## Adaptive retrieval (Day 6)
+`BM25Ranker.ExecuteReference` retains TAAT as an oracle. `Execute` uses direct DAAT AND/OR for ordinary BM25 and preserves exact counts. `AdaptiveRanker` wraps BM25 and `BlockMaxRanker`, with strategy selection based on DF, density, term count, posting workload and K. The pruning paths MaxScore, WAND and conservative block-max WAND return exact top-K under supported score assumptions, without requiring an exact total count. The default is exact count; optional counts may be unavailable (-1 with explicit false flag). Non-BM25 queries use reference execution. Scores are accumulated in original term order and ties use document ID. The index and score metadata are immutable during retrieval; rebuild metadata on configuration or corpus changes. GOB format is unchanged. CLI exposes strategy, block size and count policy.
 
-Current BM25 execution uses term-at-a-time score accumulation and intermediate Boolean posting-ID slices. Profiling identifies score accumulation (84.23% of allocated bytes), posting IDs (7.60%) and intersection (7.09%). Day 6 proposes direct DAAT traversal, rarest-first AND, OR merge, and single-term fast paths. Keep exact match counts and ranking semantics; compare with reference before switching. GOB loading allocates substantially; custom binary format is planned, not implemented.
+## Current bottlenecks
+Final CPU profile: scoring 34.69% flat, iterator Advance 22.74%, AND loop 16.76%. GOB Load accounts for 83.50% cumulative allocation traffic in the full benchmark process, including setup. Warm queries allocate 536 B/op versus 696,387 on Day 5. Future work: compact binary snapshots, checksums, optional memory mapping, hybrid seeks and metadata arenas. See [Day 6 report](day-06/progress.md).
 
 ## Future service design
 

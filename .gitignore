@@ -9,3 +9,4 @@ AGENTS.md
 /bin/
 /crawler.exe
 .vscode
+*.exe
