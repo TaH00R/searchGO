@@ -4,13 +4,20 @@ import (
 	"flag"
 	"fmt"
 	"os"
-	"path/filepath"
 
 	"search-engine/internal/document"
 	"search-engine/internal/index"
 )
 
-func run(input, output string) error {
+func run(input, output, format string) error {
+	storageFormat, err := index.ResolveIndexFormat(
+		output,
+		format,
+	)
+	if err != nil {
+		return err
+	}
+
 	corpus, err := os.Open(input)
 	if err != nil {
 		return fmt.Errorf("open corpus: %w", err)
@@ -18,33 +25,23 @@ func run(input, output string) error {
 	defer corpus.Close()
 
 	cfg := document.DefaultConfig()
+
 	idx, stats, err := index.Build(corpus, cfg)
 	if err != nil {
 		return fmt.Errorf("build index: %w", err)
 	}
 
-	dir := filepath.Dir(output)
-	if err := os.MkdirAll(dir, 0755); err != nil {
-		return fmt.Errorf("create index directory: %w", err)
+	if err := idx.SaveFile(
+		output,
+		cfg,
+		storageFormat,
+	); err != nil {
+		return fmt.Errorf("save index: %w", err)
 	}
 
-	file, err := os.CreateTemp(dir, ".search-*.gob")
+	info, err := os.Stat(output)
 	if err != nil {
-		return fmt.Errorf("create temporary index: %w", err)
-	}
-	defer os.Remove(file.Name())
-
-	saveErr := idx.Save(file, cfg)
-	closeErr := file.Close()
-	if saveErr != nil {
-		return saveErr
-	}
-	if closeErr != nil {
-		return fmt.Errorf("close index: %w", closeErr)
-	}
-
-	if err := os.Rename(file.Name(), output); err != nil {
-		return fmt.Errorf("move index into place: %w", err)
+		return fmt.Errorf("stat index: %w", err)
 	}
 
 	fmt.Printf("Indexed %d of %d documents\n", stats.Indexed, stats.Read)
@@ -61,15 +58,55 @@ func run(input, output string) error {
 	fmt.Printf("Average document length: %.2f\n", collection.AverageDocLength)
 	fmt.Println("======================================")
 
+	fmt.Println("\n========== STORAGE STATISTICS ==========")
+	fmt.Printf("Format: %s\n", storageFormat)
+	fmt.Printf("File size: %d bytes\n", info.Size())
+	fmt.Printf("File size: %.3f MiB\n", float64(info.Size())/1048576)
+
+	if collection.DocumentCount > 0 {
+		fmt.Printf(
+			"Bytes per document: %.2f\n",
+			float64(info.Size())/float64(collection.DocumentCount),
+		)
+	}
+
+	fmt.Println("========================================")
+
 	return nil
 }
 
 func main() {
-	input := flag.String("input", "data/documents.jsonl", "Path to the JSONL corpus")
-	output := flag.String("output", "data/index/search.gob", "Path to the saved index")
+	input := flag.String(
+		"input",
+		"data/documents.jsonl",
+		"Path to the JSONL corpus",
+	)
+
+	output := flag.String(
+		"output",
+		"",
+		"Path to the saved index",
+	)
+
+	format := flag.String(
+		"format",
+		"auto",
+		"Index storage format: auto, sgidx, gob",
+	)
+
 	flag.Parse()
 
-	if err := run(*input, *output); err != nil {
+	if *output == "" {
+		storageFormat, err := index.ResolveIndexFormat("", *format)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+
+		*output = "data/index/search." + string(storageFormat)
+	}
+
+	if err := run(*input, *output, *format); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}

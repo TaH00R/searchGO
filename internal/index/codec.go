@@ -4,7 +4,6 @@ import (
 	"encoding/gob"
 	"fmt"
 	"io"
-	"maps"
 
 	"search-engine/internal/document"
 )
@@ -35,6 +34,7 @@ func (idx *InvertedIndex) Save(output io.Writer, cfg document.Config) error {
 
 func Load(input io.Reader) (*InvertedIndex, document.Config, error) {
 	var snapshot indexSnapshot
+
 	if err := gob.NewDecoder(input).Decode(&snapshot); err != nil {
 		return nil, document.Config{}, fmt.Errorf("decode index: %w", err)
 	}
@@ -47,9 +47,14 @@ func Load(input io.Reader) (*InvertedIndex, document.Config, error) {
 		)
 	}
 
-	idx := New()
-	maps.Copy(idx.terms, snapshot.Terms)
-	idx.documents = snapshot.Documents
+	idx := &InvertedIndex{
+		terms:     snapshot.Terms,
+		documents: snapshot.Documents,
+	}
+
+	if idx.terms == nil {
+		idx.terms = make(map[string][]Posting)
+	}
 
 	return idx, snapshot.Config, nil
 }
