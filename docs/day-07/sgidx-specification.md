@@ -374,15 +374,15 @@ Serialized size: approximately 7.256 MiB.
 
 | API | Purpose |
 |---|---|
-| MarshalBinary | Serialize an index into memory |
-| UnmarshalBinary | Reconstruct an index from memory |
+| `sgidx.MarshalBinary` | Serialize an index into memory |
+| `sgidx.UnmarshalBinary` | Reconstruct an index from memory |
 | UnmarshalBinaryWithLimits | Decode with custom resource limits |
-| SaveBinary | Serialize to an io.Writer |
-| LoadBinary | Reconstruct from an io.Reader |
+| `sgidx.SaveBinary` | Serialize to an io.Writer |
+| `sgidx.LoadBinary` | Reconstruct from an io.Reader |
 | LoadBinaryWithLimits | Reader-based decoding with custom limits |
-| SaveFile | Publish an index to a filesystem path |
-| LoadFile | Load an index from a filesystem path |
-| LoadAuto | Automatically detect the storage format |
+| `persistence.SaveFile` | Publish an index to a filesystem path |
+| `persistence.LoadFile` | Load an index from a filesystem path |
+| `persistence.LoadAuto` | Automatically detect the storage format |
 | DetectFormat | Inspect the format signature |
 | ResolveIndexFormat | Resolve CLI output format |
 

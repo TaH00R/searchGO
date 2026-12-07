@@ -1,5 +1,7 @@
 # Day 7 — Performance Benchmark Report
 
+These results are historical. The reproduction commands use the current package paths.
+
 ## 1. Test Environment
 
 | Property | Value |
@@ -340,64 +342,64 @@ Run from the repository root.
 
 ```powershell
 go test ./... -count=1
-go test -race ./internal/index -count=1
+go test -race ./internal/index/... ./internal/persistence ./internal/retrieval -count=1
 go vet ./...
-go test ./internal/index -cover
+go test ./internal/index/... ./internal/persistence ./internal/retrieval -cover
 ```
 
 ### In-Memory Storage
 
 ```powershell
-go test ./internal/index -run '^$' -bench '^BenchmarkCorpusStorageFormats$' -benchmem -count=5
+go test ./internal/index/codec/sgidx -run '^$' -bench '^BenchmarkCorpusStorageFormats$' -benchmem -count=5
 ```
 
 ### Filesystem Storage
 
 ```powershell
-go test ./internal/index -run '^$' -bench '^BenchmarkCorpusFilesystemStorage$' -benchmem -count=5
+go test ./internal/persistence -run '^$' -bench '^BenchmarkCorpusFilesystemStorage$' -benchmem -count=5
 ```
 
 ### Ranking Equivalence
 
 ```powershell
-go test ./internal/index -run '^TestCorpusPersistenceRankingEquivalence$' -v
+go test ./internal/persistence -run '^TestCorpusPersistenceRankingEquivalence$' -v
 ```
 
 ### Warm Search
 
 ```powershell
-go test ./internal/index -run '^$' -bench '^BenchmarkCorpusPersistenceWarmSearch$' -benchmem -count=5
+go test ./internal/persistence -run '^$' -bench '^BenchmarkCorpusPersistenceWarmSearch$' -benchmem -count=5
 ```
 
 ### Initialization
 
 ```powershell
-go test ./internal/index -run '^$' -bench '^BenchmarkCorpusInitialization$' -benchmem -count=5
+go test ./internal/retrieval -run '^$' -bench '^BenchmarkCorpusInitialization$' -benchmem -count=5
 ```
 
 ### Initialization CPU Profile
 
 ```powershell
-go test ./internal/index -run '^$' -bench '^BenchmarkCorpusInitialization/Complete$' -benchtime=5s -cpuprofile benchmarks/profiles/initialization-cpu.prof -o benchmarks/profiles/index-init.test.exe
+go test ./internal/retrieval -run '^$' -bench '^BenchmarkCorpusInitialization/Complete$' -benchtime=5s -cpuprofile benchmarks/profiles/refactor-initialization-cpu.prof -o benchmarks/profiles/index-init.test.exe
 
-go tool pprof -top benchmarks/profiles/index-init.test.exe benchmarks/profiles/initialization-cpu.prof
+go tool pprof -top benchmarks/profiles/index-init.test.exe benchmarks/profiles/refactor-initialization-cpu.prof
 ```
 
 ## 17. Benchmark Log Inventory
 
-- `benchmarks/day7-parallel-postings.txt`
-- `benchmarks/day7-adaptive-loading.txt`
-- `benchmarks/day7-storage-parallel.txt`
-- `benchmarks/day7-fast-postings-codec.txt`
-- `benchmarks/day7-fast-parallel.txt`
-- `benchmarks/day7-fast-storage.txt`
-- `benchmarks/day7-compact-planning.txt`
-- `benchmarks/day7-compact-postings.txt`
-- `benchmarks/day7-storage-final.txt`
-- `benchmarks/day7-filesystem-storage.txt`
-- `benchmarks/day7-ranking-equivalence.txt`
-- `benchmarks/day7-initialization.txt`
-- `benchmarks/day7-warm-search.txt`
+- `benchmarks/results/day-07/day7-parallel-postings.txt`
+- `benchmarks/results/day-07/day7-adaptive-loading.txt`
+- `benchmarks/results/day-07/day7-storage-parallel.txt`
+- `benchmarks/results/day-07/day7-fast-postings-codec.txt`
+- `benchmarks/results/day-07/day7-fast-parallel.txt`
+- `benchmarks/results/day-07/day7-fast-storage.txt`
+- `benchmarks/results/day-07/day7-compact-planning.txt`
+- `benchmarks/results/day-07/day7-compact-postings.txt`
+- `benchmarks/results/day-07/day7-storage-final.txt`
+- `benchmarks/results/day-07/day7-filesystem-storage.txt`
+- `benchmarks/results/day-07/day7-ranking-equivalence.txt`
+- `benchmarks/results/day-07/day7-initialization.txt`
+- `benchmarks/results/day-07/day7-warm-search.txt`
 
 ## 18. Conclusion
 

@@ -1,0 +1,3 @@
+internal/dashboard/assets/*.html text eol=lf
+internal/dashboard/assets/*.css text eol=lf
+internal/dashboard/assets/*.js text eol=lf

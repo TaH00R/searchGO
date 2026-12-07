@@ -1,6 +1,6 @@
 # Benchmark ledger — Days 1–6
 
-Hardware: Intel Core i5-13420H, Windows amd64. Reported measurements, not rerun for this documentation. Medians where three runs are available.
+Historical Day 1–6 measurements on Intel Core i5-13420H, Windows amd64. Values are medians where three runs are available. See the [matched refactor measurements](refactor.md) for the current package layout.
 
 | Metric | Value | Scope |
 |---|---:|---|
@@ -18,9 +18,10 @@ Hardware: Intel Core i5-13420H, Windows amd64. Reported measurements, not rerun 
 ## Reproduce Day 5
 
 ```powershell
-go test ./internal/index '-run=^$' '-bench=^BenchmarkCorpusEndToEnd$' -benchmem -count=3
-go test ./internal/index '-run=^$' '-bench=^BenchmarkCorpus(IndexLoad|RankerInitialization)$' -benchmem -count=3
-go test ./internal/index '-run=^$' '-bench=^BenchmarkCorpusBM25Parallel$' -benchmem -count=3 '-benchtime=2s' '-cpu=1,4,8,12'
+go test ./internal/retrieval '-run=^$' '-bench=^BenchmarkCorpusEndToEnd$' -benchmem -count=3
+go test ./internal/index/codec/gob '-run=^$' '-bench=^BenchmarkCorpusIndexLoad$' -benchmem -count=3
+go test ./internal/retrieval '-run=^$' '-bench=^BenchmarkCorpusRankerInitialization$' -benchmem -count=3
+go test ./internal/retrieval '-run=^$' '-bench=^BenchmarkCorpusBM25Parallel$' -benchmem -count=3 '-benchtime=2s' '-cpu=1,4,8,12'
 ```
 
 Use the same saved corpus and benchmark definitions. Preserve raw logs, commit ID, Go version, power mode and configuration. Parallel ns/op is inverse aggregate throughput, not individual latency. No external baseline or p95/p99 is established yet. Exact AG News provenance and licensing need confirmation.
@@ -43,12 +44,14 @@ Detailed tables, profiles and constraints: [Day 6 progress](day-06/progress.md).
 
 ### Reproduce Day 6
 ```powershell
-go test ./internal/index '-run=^$' '-bench=^BenchmarkCorpusEndToEnd$' -benchmem -count=5
-go test ./internal/index '-run=^$' '-bench=^BenchmarkAdaptiveCorpus$' '-benchtime=300ms' -benchmem -count=3
-go test ./internal/index '-run=^$' '-bench=^BenchmarkAdaptiveParallel$' '-cpu=1,4,8,12' '-benchtime=1s' -benchmem -count=3
-go test ./internal/index '-run=^$' '-bench=^BenchmarkAdaptiveConstruction$' -benchmem -count=3
-go test ./internal/index '-coverprofile=coverage-day6-final.out' -count=1
-go test ./internal/index '-run=^$' '-fuzz=^FuzzRetrievalEquivalence$' '-fuzztime=60s'
+go test ./internal/retrieval '-run=^$' '-bench=^BenchmarkCorpusEndToEnd$' -benchmem -count=5
+go test ./internal/retrieval '-run=^$' '-bench=^BenchmarkAdaptiveCorpus$' '-benchtime=300ms' -benchmem -count=3
+go test ./internal/retrieval '-run=^$' '-bench=^BenchmarkAdaptiveParallel$' '-cpu=1,4,8,12' '-benchtime=1s' -benchmem -count=3
+go test ./internal/retrieval '-run=^$' '-bench=^BenchmarkAdaptiveConstruction$' -benchmem -count=3
+go test ./internal/retrieval '-coverprofile=coverage-retrieval.out' -count=1
+go test ./internal/retrieval '-run=^$' '-fuzz=^FuzzRetrievalEquivalence$' '-fuzztime=60s'
 go test -race ./... -count=1
 go vet ./...
 ```
+
+See [Day 7 storage benchmarks](day-07/benchmarks.md) and the [raw benchmark inventory](../benchmarks/README.md).

@@ -1,0 +1,129 @@
+goos: windows
+goarch: amd64
+pkg: search-engine/internal/document
+cpu: 13th Gen Intel(R) Core(TM) i5-13420H
+BenchmarkProcessor/Small/Default-12         	   10000	     40740 ns/op	  39.08 MB/s	     24546 docs/sec	   25849 B/op	     145 allocs/op
+BenchmarkProcessor/Small/Full-12            	    6477	     65682 ns/op	  24.24 MB/s	     15225 docs/sec	   29184 B/op	     197 allocs/op
+BenchmarkProcessor/Medium/Default-12        	    2782	    164596 ns/op	  40.63 MB/s	      6075 docs/sec	   88120 B/op	     250 allocs/op
+BenchmarkProcessor/Medium/Full-12           	    2118	    185628 ns/op	  36.02 MB/s	      5387 docs/sec	  100960 B/op	     304 allocs/op
+BenchmarkProcessor/Large/Default-12         	     267	   1339432 ns/op	  38.38 MB/s	       746.6 docs/sec	  849214 B/op	    1143 allocs/op
+BenchmarkProcessor/Large/Full-12            	     223	   2636688 ns/op	  19.50 MB/s	       379.3 docs/sec	  920632 B/op	    1195 allocs/op
+BenchmarkTokenizerASCII-12                  	     516	    701030 ns/op	  67.04 MB/s	  468995 B/op	       7 allocs/op
+PASS
+ok  	search-engine/internal/document	4.413s
+goos: windows
+goarch: amd64
+pkg: search-engine/internal/index
+cpu: 13th Gen Intel(R) Core(TM) i5-13420H
+BenchmarkCorpusStorageFormats/GOB/Save-12         	       4	  97332000 ns/op	 175.31 MB/s	       284.4 B/document	    616447 documents/sec	        16.27 index-MiB	104578332 B/op	   97093 allocs/op
+BenchmarkCorpusStorageFormats/SGIDX/Save-12       	       7	  51194029 ns/op	 148.61 MB/s	       126.8 B/document	   1172012 documents/sec	         7.256 index-MiB	10330138 B/op	       4 allocs/op
+BenchmarkCorpusStorageFormats/GOB/Load-12         	       4	  98515825 ns/op	 173.20 MB/s	       284.4 B/document	    609039 documents/sec	        16.27 index-MiB	71263282 B/op	  254422 allocs/op
+BenchmarkCorpusStorageFormats/SGIDX/Load-12       	      22	  14388605 ns/op	 528.76 MB/s	       126.8 B/document	   4169967 documents/sec	         7.256 index-MiB	34158716 B/op	     162 allocs/op
+BenchmarkCorpusStorageFormats/SGIDX/Marshal-12    	       8	  48127262 ns/op	 158.08 MB/s	       126.8 B/document	   1246695 documents/sec	         7.256 index-MiB	10330138 B/op	       4 allocs/op
+BenchmarkCorpusStorageFormats/SGIDX/Unmarshal-12  	      36	  19162853 ns/op	 397.02 MB/s	       126.8 B/document	   3131058 documents/sec	         7.256 index-MiB	26547663 B/op	     157 allocs/op
+BenchmarkSearchBM25-12                            	  454401	       867.2 ns/op	     328 B/op	       6 allocs/op
+BenchmarkCorpusIndexLoad-12                       	       2	 210217200 ns/op	71270624 B/op	  254436 allocs/op
+BenchmarkCorpusEndToEnd-12                        	    3332	    111813 ns/op	      8944 queries/sec	     536 B/op	       8 allocs/op
+BenchmarkCorpusInitialization/DocumentProcessor-12         	   44103	      7984 ns/op	    4752 B/op	      80 allocs/op
+BenchmarkCorpusInitialization/BM25Ranker-12                	     904	    401586 ns/op	  483392 B/op	       2 allocs/op
+BenchmarkCorpusInitialization/AdaptiveRanker-12            	       7	  47341743 ns/op	 8907080 B/op	   48791 allocs/op
+BenchmarkCorpusInitialization/Complete-12                  	       7	  47282914 ns/op	 9395227 B/op	   48873 allocs/op
+BenchmarkCorpusFilesystemStorage/gob/Load-12               	       2	 190580800 ns/op	  89.53 MB/s	        16.27 index-MiB	71270164 B/op	  254431 allocs/op
+BenchmarkCorpusFilesystemStorage/gob/Save-12               	       2	 204050650 ns/op	  83.62 MB/s	        16.27 index-MiB	104582476 B/op	   97107 allocs/op
+BenchmarkCorpusFilesystemStorage/sgidx/Load-12             	      12	  28743767 ns/op	 264.69 MB/s	         7.256 index-MiB	34163035 B/op	     166 allocs/op
+BenchmarkCorpusFilesystemStorage/sgidx/Save-12             	       4	  96600650 ns/op	  78.76 MB/s	         7.256 index-MiB	10332548 B/op	      17 allocs/op
+PASS
+ok  	search-engine/internal/index	9.081s
+goos: windows
+goarch: amd64
+pkg: search-engine/internal/document
+cpu: 13th Gen Intel(R) Core(TM) i5-13420H
+BenchmarkProcessor/Small/Default-12         	   10000	     40921 ns/op	  38.90 MB/s	     24437 docs/sec	   25849 B/op	     145 allocs/op
+BenchmarkProcessor/Small/Full-12            	    6474	     74064 ns/op	  21.49 MB/s	     13502 docs/sec	   29184 B/op	     197 allocs/op
+BenchmarkProcessor/Medium/Default-12        	    2964	    153717 ns/op	  43.50 MB/s	      6505 docs/sec	   88122 B/op	     250 allocs/op
+BenchmarkProcessor/Medium/Full-12           	    2210	    201540 ns/op	  33.18 MB/s	      4962 docs/sec	  100960 B/op	     304 allocs/op
+BenchmarkProcessor/Large/Default-12         	     331	   1275299 ns/op	  40.31 MB/s	       784.1 docs/sec	  849192 B/op	    1143 allocs/op
+BenchmarkProcessor/Large/Full-12            	     258	   2749204 ns/op	  18.70 MB/s	       363.7 docs/sec	  920629 B/op	    1195 allocs/op
+BenchmarkTokenizerASCII-12                  	     302	   1147825 ns/op	  40.95 MB/s	  468995 B/op	       7 allocs/op
+PASS
+ok  	search-engine/internal/document	4.352s
+goos: windows
+goarch: amd64
+pkg: search-engine/internal/index
+cpu: 13th Gen Intel(R) Core(TM) i5-13420H
+BenchmarkCorpusStorageFormats/GOB/Save-12         	       3	 100100633 ns/op	 170.46 MB/s	       284.4 B/document	    599397 documents/sec	        16.27 index-MiB	104579965 B/op	   97094 allocs/op
+BenchmarkCorpusStorageFormats/SGIDX/Save-12       	       6	  55842400 ns/op	 136.24 MB/s	       126.8 B/document	   1074452 documents/sec	         7.256 index-MiB	10330146 B/op	       4 allocs/op
+BenchmarkCorpusStorageFormats/GOB/Load-12         	       4	 101166400 ns/op	 168.66 MB/s	       284.4 B/document	    593082 documents/sec	        16.27 index-MiB	71262780 B/op	  254421 allocs/op
+BenchmarkCorpusStorageFormats/SGIDX/Load-12       	      20	  16375105 ns/op	 464.61 MB/s	       126.8 B/document	   3664099 documents/sec	         7.256 index-MiB	34159256 B/op	     163 allocs/op
+BenchmarkCorpusStorageFormats/SGIDX/Marshal-12    	       6	  52106650 ns/op	 146.01 MB/s	       126.8 B/document	   1151485 documents/sec	         7.256 index-MiB	10330136 B/op	       4 allocs/op
+BenchmarkCorpusStorageFormats/SGIDX/Unmarshal-12  	      30	  14180523 ns/op	 536.52 MB/s	       126.8 B/document	   4231156 documents/sec	         7.256 index-MiB	26547595 B/op	     157 allocs/op
+BenchmarkSearchBM25-12                            	 1000000	       411.3 ns/op	     328 B/op	       6 allocs/op
+BenchmarkCorpusIndexLoad-12                       	       2	 228562850 ns/op	71269604 B/op	  254434 allocs/op
+BenchmarkCorpusEndToEnd-12                        	    3273	    127943 ns/op	      7816 queries/sec	     536 B/op	       8 allocs/op
+BenchmarkCorpusInitialization/DocumentProcessor-12         	   41606	      8254 ns/op	    4752 B/op	      80 allocs/op
+BenchmarkCorpusInitialization/BM25Ranker-12                	     885	    450154 ns/op	  483392 B/op	       2 allocs/op
+BenchmarkCorpusInitialization/AdaptiveRanker-12            	       7	  49697157 ns/op	 8907080 B/op	   48791 allocs/op
+BenchmarkCorpusInitialization/Complete-12                  	       7	  48497014 ns/op	 9395227 B/op	   48873 allocs/op
+BenchmarkCorpusFilesystemStorage/gob/Load-12               	       2	 188663200 ns/op	  90.44 MB/s	        16.27 index-MiB	71269924 B/op	  254430 allocs/op
+BenchmarkCorpusFilesystemStorage/gob/Save-12               	       2	 203712200 ns/op	  83.76 MB/s	        16.27 index-MiB	104582452 B/op	   97107 allocs/op
+BenchmarkCorpusFilesystemStorage/sgidx/Load-12             	      12	  30536392 ns/op	 249.15 MB/s	         7.256 index-MiB	34163596 B/op	     167 allocs/op
+BenchmarkCorpusFilesystemStorage/sgidx/Save-12             	       4	  91360875 ns/op	  83.28 MB/s	         7.256 index-MiB	10332524 B/op	      16 allocs/op
+PASS
+ok  	search-engine/internal/index	8.922s
+goos: windows
+goarch: amd64
+pkg: search-engine/internal/document
+cpu: 13th Gen Intel(R) Core(TM) i5-13420H
+BenchmarkProcessor/Small/Default-12         	    8640	     39754 ns/op	  40.05 MB/s	     25155 docs/sec	   25848 B/op	     145 allocs/op
+BenchmarkProcessor/Small/Full-12            	    5749	     98007 ns/op	  16.24 MB/s	     10203 docs/sec	   29184 B/op	     197 allocs/op
+BenchmarkProcessor/Medium/Default-12        	    2685	    216978 ns/op	  30.82 MB/s	      4609 docs/sec	   88120 B/op	     250 allocs/op
+BenchmarkProcessor/Medium/Full-12           	    1771	    199299 ns/op	  33.55 MB/s	      5018 docs/sec	  100960 B/op	     304 allocs/op
+BenchmarkProcessor/Large/Default-12         	     310	   1554102 ns/op	  33.08 MB/s	       643.5 docs/sec	  849210 B/op	    1143 allocs/op
+BenchmarkProcessor/Large/Full-12            	     157	   2496563 ns/op	  20.59 MB/s	       400.6 docs/sec	  920633 B/op	    1195 allocs/op
+BenchmarkTokenizerASCII-12                  	     636	    628933 ns/op	  74.73 MB/s	  468996 B/op	       7 allocs/op
+PASS
+ok  	search-engine/internal/document	4.595s
+goos: windows
+goarch: amd64
+pkg: search-engine/internal/index
+cpu: 13th Gen Intel(R) Core(TM) i5-13420H
+BenchmarkCorpusStorageFormats/GOB/Save-12         	       3	 102418933 ns/op	 166.60 MB/s	       284.4 B/document	    585829 documents/sec	        16.27 index-MiB	104580013 B/op	   97095 allocs/op
+BenchmarkCorpusStorageFormats/SGIDX/Save-12       	       7	  60418614 ns/op	 125.92 MB/s	       126.8 B/document	    993071 documents/sec	         7.256 index-MiB	10330142 B/op	       4 allocs/op
+BenchmarkCorpusStorageFormats/GOB/Load-12         	       3	 100644667 ns/op	 169.54 MB/s	       284.4 B/document	    596157 documents/sec	        16.27 index-MiB	71264808 B/op	  254423 allocs/op
+BenchmarkCorpusStorageFormats/SGIDX/Load-12       	      24	  14464442 ns/op	 525.99 MB/s	       126.8 B/document	   4148103 documents/sec	         7.256 index-MiB	34159172 B/op	     163 allocs/op
+BenchmarkCorpusStorageFormats/SGIDX/Marshal-12    	       6	  51376283 ns/op	 148.09 MB/s	       126.8 B/document	   1167854 documents/sec	         7.256 index-MiB	10330136 B/op	       4 allocs/op
+BenchmarkCorpusStorageFormats/SGIDX/Unmarshal-12  	      26	  12411900 ns/op	 612.97 MB/s	       126.8 B/document	   4834071 documents/sec	         7.256 index-MiB	26548052 B/op	     159 allocs/op
+BenchmarkSearchBM25-12                            	  904425	       391.7 ns/op	     328 B/op	       6 allocs/op
+BenchmarkCorpusIndexLoad-12                       	       3	 163328067 ns/op	71271093 B/op	  254436 allocs/op
+BenchmarkCorpusEndToEnd-12                        	    3658	    107385 ns/op	      9312 queries/sec	     536 B/op	       8 allocs/op
+BenchmarkCorpusInitialization/DocumentProcessor-12         	   40899	      9231 ns/op	    4752 B/op	      80 allocs/op
+BenchmarkCorpusInitialization/BM25Ranker-12                	     876	    410034 ns/op	  483392 B/op	       2 allocs/op
+BenchmarkCorpusInitialization/AdaptiveRanker-12            	       8	  45100900 ns/op	 8907080 B/op	   48791 allocs/op
+BenchmarkCorpusInitialization/Complete-12                  	       7	  47460314 ns/op	 9395227 B/op	   48873 allocs/op
+BenchmarkCorpusFilesystemStorage/gob/Load-12               	       2	 195910600 ns/op	  87.10 MB/s	        16.27 index-MiB	71270172 B/op	  254430 allocs/op
+BenchmarkCorpusFilesystemStorage/gob/Save-12               	       2	 204012100 ns/op	  83.64 MB/s	        16.27 index-MiB	104582500 B/op	   97108 allocs/op
+BenchmarkCorpusFilesystemStorage/sgidx/Load-12             	      13	  28362992 ns/op	 268.24 MB/s	         7.256 index-MiB	34163634 B/op	     167 allocs/op
+BenchmarkCorpusFilesystemStorage/sgidx/Save-12             	       4	  89626200 ns/op	  84.89 MB/s	         7.256 index-MiB	10332512 B/op	      16 allocs/op
+PASS
+ok  	search-engine/internal/index	8.432s
+goos: windows
+goarch: amd64
+pkg: search-engine/internal/crawler
+cpu: 13th Gen Intel(R) Core(TM) i5-13420H
+BenchmarkCrawlerBackends/memory/workers_8-12         	       1	  91090100 ns/op	        91.09 ms/crawl	      2048 pages/op	     22483 pages/sec	42934576 B/op	  366862 allocs/op
+BenchmarkCrawlerBackends/sqlite/workers_8-12         	       1	2739206500 ns/op	    618496 db-B/op	      2739 ms/crawl	      2048 pages/op	       747.7 pages/sec	49676176 B/op	  497703 allocs/op
+PASS
+goos: windows
+goarch: amd64
+pkg: search-engine/internal/crawler
+cpu: 13th Gen Intel(R) Core(TM) i5-13420H
+BenchmarkCrawlerBackends/memory/workers_8-12         	       1	 165161200 ns/op	       165.2 ms/crawl	      2048 pages/op	     12400 pages/sec	42907352 B/op	  366018 allocs/op
+BenchmarkCrawlerBackends/sqlite/workers_8-12         	       1	2819656700 ns/op	    577536 db-B/op	      2820 ms/crawl	      2048 pages/op	       726.3 pages/sec	50114280 B/op	  499246 allocs/op
+PASS
+goos: windows
+goarch: amd64
+pkg: search-engine/internal/crawler
+cpu: 13th Gen Intel(R) Core(TM) i5-13420H
+BenchmarkCrawlerBackends/memory/workers_8-12         	       1	  91041200 ns/op	        91.04 ms/crawl	      2048 pages/op	     22495 pages/sec	43198528 B/op	  367187 allocs/op
+BenchmarkCrawlerBackends/sqlite/workers_8-12         	       1	2711301400 ns/op	    602112 db-B/op	      2711 ms/crawl	      2048 pages/op	       755.4 pages/sec	50382136 B/op	  499819 allocs/op
+PASS

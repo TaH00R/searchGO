@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"strings"
 
+	"search-engine/internal/document/analysis"
+
 	"golang.org/x/net/html"
 )
 
@@ -17,13 +19,13 @@ type ProcessedDocument struct {
 
 type Processor struct {
 	extractor *Extractor
-	analyzer  *Analyzer
+	analyzer  *analysis.Analyzer
 }
 
 func NewProcessor(cfg Config) *Processor {
 	return &Processor{
 		extractor: NewExtractor(cfg),
-		analyzer:  NewAnalyzer(cfg),
+		analyzer:  analysis.NewAnalyzer(cfg),
 	}
 }
 
@@ -50,7 +52,7 @@ func (p *Processor) ProcessDocument(
 
 	doc.Hash = Fingerprint(doc.Content)
 
-	analysis := p.analyzer.AnalyzeDocument(doc)
+	analysis := p.analyzer.Analyze(doc.Content, doc.Language)
 
 	if analysis.Length == 0 {
 		return ProcessedDocument{}, ErrNoIndexableTerms
@@ -91,7 +93,7 @@ func (p *Processor) ProcessNodeMetadata(root *html.Node, url string) (Document, 
 	if err != nil {
 		return Document{}, fmt.Errorf("extract document: %w", err)
 	}
-	tokens := p.analyzer.analyzeTokens(doc.Content, doc.Language)
+	tokens := p.analyzer.AnalyzeQuery(doc.Content, doc.Language)
 	if len(tokens) == 0 {
 		return Document{}, ErrNoIndexableTerms
 	}

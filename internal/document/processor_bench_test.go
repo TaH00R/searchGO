@@ -1,10 +1,11 @@
 package document
 
 import (
-	"golang.org/x/net/html"
 	"strconv"
 	"strings"
 	"testing"
+
+	"golang.org/x/net/html"
 )
 
 func generateBenchmarkHTML(paragraphs int) string {
@@ -164,24 +165,6 @@ func BenchmarkProcessorNodeMetadata(b *testing.B) {
 						b.Fatal(err)
 					}
 				}
-			}
-		})
-	}
-}
-func BenchmarkStemmerVocabulary(b *testing.B) {
-	cfg := DefaultConfig()
-	cfg.EnableStemming = true
-	s := NewStemmer(cfg)
-	for _, n := range []int{32, 256, 4096} {
-		tokens := make([]string, 4096)
-		for i := range tokens {
-			v := i % n
-			tokens[i] = "searching" + string(rune('a'+v%26)) + string(rune('a'+v/26%26)) + string(rune('a'+v/676%26))
-		}
-		b.Run(strconv.Itoa(n), func(b *testing.B) {
-			b.ReportAllocs()
-			for i := 0; i < b.N; i++ {
-				s.StemTokens(tokens)
 			}
 		})
 	}

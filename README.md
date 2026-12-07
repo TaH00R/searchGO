@@ -1,14 +1,15 @@
 # SearchGO
 
-current progress : daat, wand, maxscore and other optimizations to bm25
+SearchGO crawls and indexes documents locally. The Day 7 SGIDX measurements include a roughly 13 ms local search on a 60,000-document index.
 
-project goal : search 50,000 documents from a browser in under 20 ms.
+The project goal is to search 50,000 documents from a browser in under 20 ms.
 
 ## Build and test
 
 Run from the repository root with Go 1.26 or later. The race check requires cgo and a C compiler.
 
 ```powershell
+go build ./cmd/...
 go build -o bin/crawler.exe ./cmd/crawler
 go test ./... -count=1
 go test -race ./... -count=1
@@ -46,10 +47,25 @@ Both interfaces are optional and can run together. Use a permitted seed with eno
 & ./bin/crawler.exe -seed https://example.com/ -frontier sqlite -frontier-db data/dashboard.db -output data/dashboard.jsonl -limit 100 -workers 8 -interactive -dashboard
 ```
 
-Open the exact dashboard URL printed by the crawler (normally `http://127.0.0.1:8080`). The monitor shows corpus progress, session throughput, recent storage-rate samples, task outcomes, retries, policy rejections, sitemap counts, bytes and elapsed time. Pause, resume and stop are available from the browser or terminal. Type `help` for the terminal command list. Use `-dashboard-port 0` for a free port or select another port explicitly.
+Open the dashboard URL printed by the crawler. The monitor shows corpus progress, session throughput, recent storage-rate samples, task outcomes, retries, policy rejections, sitemap counts, bytes and elapsed time. Pause, resume and stop are available from the browser or terminal. Type `help` for the terminal command list. Use `-dashboard-port 0` for a free port or select another port explicitly.
 
 Pause drains active page requests and synchronizes storage. Resume continues the same session; `-resume` restarts a stopped SQLite session using its existing corpus and frontier. Stop uses the existing cancellation and cleanup path. The dashboard closes when the crawl exits; the terminal prints the final report. A blocked terminal input read does not prevent the standalone process from exiting.
 
 On Linux, build with `go build -o bin/crawler ./cmd/crawler` and use `./bin/crawler` in place of `& ./bin/crawler.exe`.
 
-See [dashboard controls, API and verification](docs/dashboard.md).
+See [dashboard routes and controls](docs/architecture.md#dashboard).
+
+
+## Build and query an index
+
+Use the corpus checker to inspect complete JSONL records and confirm a minimum document count. The indexer defaults to `data/documents.jsonl` and writes `data/index/search.sgidx`. Choose unused output paths for trial runs.
+
+```powershell
+go run ./cmd/corpuscheck -input data/example.jsonl -min 1
+go run ./cmd/indexer -input data/example.jsonl -output data/index/example.sgidx
+go run ./cmd/search -index data/index/example.sgidx -q 'search engine'
+```
+
+Use `-format gob` or a `.gob` output extension to write a GOB index. Search detects either format when loading. Its default index path is `data/index/search.sgidx`.
+
+See the [repository move map and validation](docs/refactor.md) and [benchmark reproduction commands](benchmarks/README.md).

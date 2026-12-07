@@ -6,19 +6,21 @@ import (
 	"strings"
 	"sync"
 
+	"search-engine/internal/document/analysis"
+
 	"golang.org/x/text/unicode/norm"
 )
 
 var ErrInvalidDocumentID = errors.New("document ID must be nonzero")
 
 func canonicalizeContent(content string) string {
-	if isASCII(content) {
-		return cleanWhitespace(content)
+	if analysis.IsASCII(content) {
+		return analysis.CleanWhitespace(content)
 	}
 	content = strings.ToValidUTF8(content, " ")
 	content = norm.NFC.String(content)
 
-	return cleanWhitespace(content)
+	return analysis.CleanWhitespace(content)
 }
 
 func Fingerprint(content string) [32]byte {

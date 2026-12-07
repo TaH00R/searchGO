@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"io"
 
+	storage "search-engine/internal/corpus"
 	"search-engine/internal/document"
-	"search-engine/internal/storage"
 )
 
 type BuildStats struct {

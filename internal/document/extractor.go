@@ -5,6 +5,8 @@ import (
 	"errors"
 	"strings"
 
+	"search-engine/internal/document/analysis"
+
 	"golang.org/x/net/html"
 )
 
@@ -134,7 +136,7 @@ func extractText(root *html.Node) string {
 
 	walk(root)
 
-	return cleanWhitespace(builder.String())
+	return analysis.CleanWhitespace(builder.String())
 }
 
 func extractMetadata(root *html.Node, doc *Document) {
@@ -164,7 +166,7 @@ func extractMetadata(root *html.Node, doc *Document) {
 					getAttribute(node, "property"),
 				)
 
-				content := cleanWhitespace(
+				content := analysis.CleanWhitespace(
 					getAttribute(node, "content"),
 				)
 

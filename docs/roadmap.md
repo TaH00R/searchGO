@@ -1,6 +1,6 @@
 # Search Engine — 10-Day Engineering Roadmap
 
-> Updated 5 December 2026, Day 6 checkpoint. Implementation status is based on reported tests and benchmarks, not a fresh repository audit.
+The Day 1–7 journal records the completed milestones. The [refactor report](refactor.md) documents the package migration and its verification.
 
 ## Objective
 
@@ -27,10 +27,7 @@ Build a Go-first, single-machine web search engine from scratch: discover, downl
 | 4 | Document processing and NLP | [Progress](day-04/progress.md) · [Study](day-04/study.md) |
 | 5 | Inverted index and ranked retrieval | [Progress](day-05/progress.md) · [Study](day-05/study.md) |
 | 6 | DAAT, MaxScore, WAND, block-max pruning, adaptive planner and CLI | [Progress](day-06/progress.md) · [Study](day-06/study.md) |
-
-
-### Day 7 — High-performance index storage (proposed)
-Study binary encoding, variable-length integers, delta coding, checksums, memory mapping and versioned formats. Build a versioned compact index with explicit bounds and corruption validation, atomic publication, backwards compatibility or conversion from GOB. Measure load time, disk size, memory and retrieval correctness. Memory mapping is optional if portability or time makes it impractical.
+| 7 | SGIDX v1 with compressed postings, checksums and atomic file publication | [Progress](day-07/progress.md) · [Benchmarks](day-07/benchmarks.md) |
 
 ### Day 8 — Query language and relevance (proposed)
 Study positional indexing, phrase retrieval and IR evaluation (Stanford chapters 2, 8). Add phrase/query syntax and positional data where feasible; evaluate baseline BM25 with labeled queries and held-out metrics (MRR@10, nDCG@10, Recall@100). Tune only after baseline quality is established.

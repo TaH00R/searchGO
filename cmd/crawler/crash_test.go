@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	corpus "search-engine/internal/storage"
+	corpus "search-engine/internal/corpus"
 )
 
 func TestCrawlChildProcess(t *testing.T) {

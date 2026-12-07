@@ -677,7 +677,7 @@ The race detector checks executed code paths for conflicting unsynchronized memo
 
 Command:
 
-`go test -race ./internal/index`
+`go test -race ./internal/index/... ./internal/persistence ./internal/retrieval`
 
 Passing the race detector provides useful evidence but does not prove that untested concurrent workloads are race-free.
 

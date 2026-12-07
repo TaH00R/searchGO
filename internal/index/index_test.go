@@ -1,49 +1,18 @@
-package index
+package index_test
 
 import (
-	"bytes"
 	"math"
 	"reflect"
 	"strings"
 	"testing"
 
 	"search-engine/internal/document"
+	"search-engine/internal/index"
+	"search-engine/internal/index/indextest"
 )
 
-func newTestIndex(t testing.TB) *InvertedIndex {
-	t.Helper()
-
-	idx := New()
-	processor := document.NewProcessor(
-		document.DefaultConfig(),
-	)
-
-	inputs := []string{
-		"go is fast",
-		"go go is concurrent",
-		"rust is fast",
-	}
-
-	for _, input := range inputs {
-		processed, err := processor.ProcessDocument(
-			document.Document{
-				Content:  input,
-				Language: "en",
-			},
-		)
-
-		if err != nil {
-			t.Fatal(err)
-		}
-
-		idx.AddDocument(processed)
-	}
-
-	return idx
-}
-
 func TestIndexStatistics(t *testing.T) {
-	idx := newTestIndex(t)
+	idx := indextest.SmallIndex(t)
 	stats := idx.Statistics()
 
 	if stats.DocumentCount != 3 {
@@ -68,7 +37,7 @@ func TestIndexStatistics(t *testing.T) {
 }
 
 func TestTermStatistics(t *testing.T) {
-	idx := newTestIndex(t)
+	idx := indextest.SmallIndex(t)
 
 	tests := []struct {
 		term string
@@ -97,9 +66,9 @@ func TestTermStatistics(t *testing.T) {
 }
 
 func TestIndexEmpty(t *testing.T) {
-	idx := New()
+	idx := index.New()
 
-	if idx.Statistics() != (CollectionStats{}) {
+	if idx.Statistics() != (index.CollectionStats{}) {
 		t.Fatal("nonzero statistics for empty index")
 	}
 
@@ -113,20 +82,25 @@ func TestIndexEmpty(t *testing.T) {
 }
 
 func TestIndexPostings(t *testing.T) {
-	idx := newTestIndex(t)
+	idx := indextest.SmallIndex(t)
 
-	expected := []Posting{
+	expected := []index.Posting{
 		{DocID: 0, Frequency: 1},
 		{DocID: 1, Frequency: 2},
 	}
 
-	if !reflect.DeepEqual(idx.terms["go"], expected) {
-		t.Fatalf("unexpected postings: %v", idx.terms["go"])
+	postings := idx.Postings("go")
+	actual := make([]index.Posting, postings.Len())
+	for i := range actual {
+		actual[i] = postings.At(i)
+	}
+	if !reflect.DeepEqual(actual, expected) {
+		t.Fatalf("unexpected postings: %v", actual)
 	}
 }
 
 func TestSearchAND(t *testing.T) {
-	idx := newTestIndex(t)
+	idx := indextest.SmallIndex(t)
 
 	tests := []struct {
 		name  string
@@ -159,7 +133,7 @@ func TestSearchAND(t *testing.T) {
 }
 
 func TestSearchOR(t *testing.T) {
-	idx := newTestIndex(t)
+	idx := indextest.SmallIndex(t)
 
 	tests := []struct {
 		name  string
@@ -191,7 +165,7 @@ func TestSearchOR(t *testing.T) {
 }
 
 func TestIndexDocument(t *testing.T) {
-	idx := newTestIndex(t)
+	idx := indextest.SmallIndex(t)
 
 	doc, ok := idx.Document(1)
 
@@ -212,7 +186,7 @@ func TestIndexBuild(t *testing.T) {
 			`{"title":"Empty","text":"","language":"en"}` + "\n",
 	)
 
-	idx, stats, err := Build(
+	idx, stats, err := index.Build(
 		source,
 		document.DefaultConfig(),
 	)
@@ -221,7 +195,7 @@ func TestIndexBuild(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	expected := BuildStats{
+	expected := index.BuildStats{
 		Read:       4,
 		Indexed:    2,
 		Duplicates: 1,
@@ -240,71 +214,12 @@ func TestIndexBuild(t *testing.T) {
 func TestIndexBuildMalformedJSON(t *testing.T) {
 	source := strings.NewReader(`{"text":`)
 
-	_, _, err := Build(
+	_, _, err := index.Build(
 		source,
 		document.DefaultConfig(),
 	)
 
 	if err == nil {
 		t.Fatal("malformed JSON accepted")
-	}
-}
-
-func TestIndexSerialization(t *testing.T) {
-	idx := newTestIndex(t)
-	cfg := document.DefaultConfig()
-
-	var buffer bytes.Buffer
-
-	if err := idx.Save(&buffer, cfg); err != nil {
-		t.Fatal(err)
-	}
-
-	loaded, loadedConfig, err := Load(&buffer)
-
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if loadedConfig != cfg {
-		t.Fatal("configuration changed during serialization")
-	}
-
-	if !reflect.DeepEqual(idx.terms, loaded.terms) {
-		t.Fatal("posting lists changed during serialization")
-	}
-
-	if !reflect.DeepEqual(idx.documents, loaded.documents) {
-		t.Fatal("documents changed during serialization")
-	}
-
-	if idx.Statistics() != loaded.Statistics() {
-		t.Fatal("statistics changed during serialization")
-	}
-
-	query := []string{"go", "fast"}
-
-	if !reflect.DeepEqual(
-		idx.SearchAND(query),
-		loaded.SearchAND(query),
-	) {
-		t.Fatal("AND results changed during serialization")
-	}
-
-	if !reflect.DeepEqual(
-		idx.SearchOR(query),
-		loaded.SearchOR(query),
-	) {
-		t.Fatal("OR results changed during serialization")
-	}
-}
-
-func TestIndexLoadInvalidData(t *testing.T) {
-	_, _, err := Load(
-		strings.NewReader("invalid index"),
-	)
-
-	if err == nil {
-		t.Fatal("invalid index accepted")
 	}
 }
