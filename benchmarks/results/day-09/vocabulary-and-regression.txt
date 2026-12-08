@@ -1,0 +1,167 @@
+PS D:\search_engine> gofmt -w internal/query
+PS D:\search_engine> 
+PS D:\search_engine> go test ./internal/query -v -count=1
+=== RUN   TestExpansion
+=== RUN   TestExpansion/Exact
+=== RUN   TestExpansion/Prefix
+=== RUN   TestExpansion/MultipleGroups
+=== RUN   TestExpansion/ShortPrefix
+=== RUN   TestExpansion/Unknown
+=== RUN   TestExpansion/Duplicate
+=== RUN   TestExpansion/Empty
+--- PASS: TestExpansion (0.00s)
+    --- PASS: TestExpansion/Exact (0.00s)
+    --- PASS: TestExpansion/Prefix (0.00s)
+    --- PASS: TestExpansion/MultipleGroups (0.00s)
+    --- PASS: TestExpansion/ShortPrefix (0.00s)
+    --- PASS: TestExpansion/Unknown (0.00s)
+    --- PASS: TestExpansion/Duplicate (0.00s)
+    --- PASS: TestExpansion/Empty (0.00s)
+=== RUN   TestExpansionLimit
+--- PASS: TestExpansionLimit (0.00s)
+=== RUN   TestVocabularyFrequency
+--- PASS: TestVocabularyFrequency (0.00s)
+=== RUN   TestRankedPrefix
+--- PASS: TestRankedPrefix (0.00s)
+=== RUN   TestRelevantPrefix
+--- PASS: TestRelevantPrefix (0.00s)
+=== RUN   TestRelevantExpansion
+--- PASS: TestRelevantExpansion (0.00s)
+=== RUN   TestComparableCompletions
+--- PASS: TestComparableCompletions (0.00s)
+=== RUN   TestRankedPrefixTie
+--- PASS: TestRankedPrefixTie (0.00s)
+=== RUN   TestRankedPrefixInvalid
+--- PASS: TestRankedPrefixInvalid (0.00s)
+=== RUN   TestVocabularySize
+--- PASS: TestVocabularySize (0.00s)
+=== RUN   TestVocabularyContains
+=== RUN   TestVocabularyContains/apple
+=== RUN   TestVocabularyContains/york
+=== RUN   TestVocabularyContains/yorkshire
+=== RUN   TestVocabularyContains/yor
+=== RUN   TestVocabularyContains/missing
+=== RUN   TestVocabularyContains/#00
+--- PASS: TestVocabularyContains (0.00s)
+    --- PASS: TestVocabularyContains/apple (0.00s)
+    --- PASS: TestVocabularyContains/york (0.00s)
+    --- PASS: TestVocabularyContains/yorkshire (0.00s)
+    --- PASS: TestVocabularyContains/yor (0.00s)
+    --- PASS: TestVocabularyContains/missing (0.00s)
+    --- PASS: TestVocabularyContains/#00 (0.00s)
+=== RUN   TestVocabularyPrefix
+=== RUN   TestVocabularyPrefix/MultipleMatches
+=== RUN   TestVocabularyPrefix/ExactAndPrefix
+=== RUN   TestVocabularyPrefix/SingleMatch
+=== RUN   TestVocabularyPrefix/ExpansionLimit
+=== RUN   TestVocabularyPrefix/NoMatches
+=== RUN   TestVocabularyPrefix/EmptyPrefix
+=== RUN   TestVocabularyPrefix/ZeroLimit
+=== RUN   TestVocabularyPrefix/NegativeLimit
+=== RUN   TestVocabularyPrefix/BeyondVocabulary
+=== RUN   TestVocabularyPrefix/BeforeVocabulary
+--- PASS: TestVocabularyPrefix (0.00s)
+    --- PASS: TestVocabularyPrefix/MultipleMatches (0.00s)
+    --- PASS: TestVocabularyPrefix/ExactAndPrefix (0.00s)
+    --- PASS: TestVocabularyPrefix/SingleMatch (0.00s)
+    --- PASS: TestVocabularyPrefix/ExpansionLimit (0.00s)
+    --- PASS: TestVocabularyPrefix/NoMatches (0.00s)
+    --- PASS: TestVocabularyPrefix/EmptyPrefix (0.00s)
+    --- PASS: TestVocabularyPrefix/ZeroLimit (0.00s)
+    --- PASS: TestVocabularyPrefix/NegativeLimit (0.00s)
+    --- PASS: TestVocabularyPrefix/BeyondVocabulary (0.00s)
+    --- PASS: TestVocabularyPrefix/BeforeVocabulary (0.00s)
+=== RUN   TestVocabularyIsolation
+--- PASS: TestVocabularyIsolation (0.00s)
+=== RUN   TestEmptyVocabulary
+--- PASS: TestEmptyVocabulary (0.00s)
+PASS
+ok      search-engine/internal/query    1.104s
+PS D:\search_engine> 
+PS D:\search_engine> go test ./internal/query -race -count=1
+ok      search-engine/internal/query    1.969s
+PS D:\search_engine> 
+PS D:\search_engine> go test ./internal/query -cover
+ok      search-engine/internal/query    1.503s  coverage: 97.7% of statements
+PS D:\search_engine> 
+PS D:\search_engine> go test ./internal/query -run '^$' -bench 'BenchmarkVocabulary' -benchmem -count=3
+goos: windows
+goarch: amd64
+pkg: search-engine/internal/query
+cpu: 13th Gen Intel(R) Core(TM) i5-13420H
+BenchmarkVocabularyPrefix/terms_1000-12         10650534               115.3 ns/op           160 B/op          1 allocs/op
+BenchmarkVocabularyPrefix/terms_1000-12         10276629               116.1 ns/op           160 B/op          1 allocs/op
+BenchmarkVocabularyPrefix/terms_1000-12         10768634               102.5 ns/op           160 B/op          1 allocs/op
+BenchmarkVocabularyPrefix/terms_50000-12                 7766889               160.0 ns/op           160 B/op          1 allocs/op
+BenchmarkVocabularyPrefix/terms_50000-12                 7565569               179.5 ns/op           160 B/op          1 allocs/op
+BenchmarkVocabularyPrefix/terms_50000-12                 6690592               166.6 ns/op           160 B/op          1 allocs/op
+BenchmarkVocabularyPrefix/terms_100000-12                7809378               167.8 ns/op           160 B/op          1 allocs/op
+BenchmarkVocabularyPrefix/terms_100000-12                7391437               170.9 ns/op           160 B/op          1 allocs/op
+BenchmarkVocabularyPrefix/terms_100000-12                5583261               236.7 ns/op           160 B/op          1 allocs/op
+BenchmarkVocabularyPrefix/terms_1000000-12               6289057               174.0 ns/op           160 B/op          1 allocs/op
+BenchmarkVocabularyPrefix/terms_1000000-12               8799736               200.1 ns/op           160 B/op          1 allocs/op
+BenchmarkVocabularyPrefix/terms_1000000-12               4444584               241.6 ns/op           160 B/op          1 allocs/op
+BenchmarkVocabularyContains-12                          13063669                86.64 ns/op            0 B/op          0 allocs/op
+BenchmarkVocabularyContains-12                          12102361                92.10 ns/op            0 B/op          0 allocs/op
+BenchmarkVocabularyContains-12                          13152054                83.61 ns/op            0 B/op          0 allocs/op
+BenchmarkVocabularyPrefixParallel-12                    14462065                77.57 ns/op          160 B/op          1 allocs/op
+BenchmarkVocabularyPrefixParallel-12                    22924474                66.52 ns/op          160 B/op          1 allocs/op
+BenchmarkVocabularyPrefixParallel-12                    14596816                70.62 ns/op          160 B/op          1 allocs/op
+BenchmarkVocabularyRankedPrefix-12                        974127              1239 ns/op             192 B/op          1 allocs/op
+BenchmarkVocabularyRankedPrefix-12                        975998              1240 ns/op             192 B/op          1 allocs/op
+BenchmarkVocabularyRankedPrefix-12                        967912              1235 ns/op             192 B/op          1 allocs/op
+BenchmarkVocabularyRelevantPrefix-12                      919286              1283 ns/op             320 B/op          2 allocs/op
+BenchmarkVocabularyRelevantPrefix-12                      939104              1294 ns/op             320 B/op          2 allocs/op
+BenchmarkVocabularyRelevantPrefix-12                      915219              1276 ns/op             320 B/op          2 allocs/op
+BenchmarkVocabularyBroadPrefix-12                           1960            612401 ns/op             320 B/op          2 allocs/op
+BenchmarkVocabularyBroadPrefix-12                           2012            613839 ns/op             320 B/op          2 allocs/op
+BenchmarkVocabularyBroadPrefix-12                           1926            616446 ns/op             320 B/op          2 allocs/op
+PASS
+ok      search-engine/internal/query    53.160s
+PS D:\search_engine> 
+PS D:\search_engine> go test ./... -count=1
+?       search-engine/cmd/corpuscheck   [no test files]
+ok      search-engine/cmd/crawler       4.042s
+?       search-engine/cmd/indexer       [no test files]
+?       search-engine/cmd/loadtest      [no test files]
+?       search-engine/cmd/search        [no test files]
+?       search-engine/cmd/server        [no test files]
+ok      search-engine/internal/app/corpuscheck  7.116s
+ok      search-engine/internal/app/crawl        8.358s
+?       search-engine/internal/app/index        [no test files]
+ok      search-engine/internal/app/loadtest     9.397s
+ok      search-engine/internal/app/search       3.488s
+ok      search-engine/internal/app/server       8.748s
+ok      search-engine/internal/corpus   3.873s
+ok      search-engine/internal/crawl/engine     7.133s
+ok      search-engine/internal/crawl/fetcher    6.404s
+ok      search-engine/internal/crawl/frontier   5.241s
+ok      search-engine/internal/crawl/parser     2.124s
+ok      search-engine/internal/crawl/robots     5.609s
+ok      search-engine/internal/crawl/sitemap    2.163s
+ok      search-engine/internal/dashboard        5.825s
+ok      search-engine/internal/document 2.697s
+ok      search-engine/internal/document/analysis        2.099s
+ok      search-engine/internal/index    1.669s
+ok      search-engine/internal/index/codec/gob  1.491s
+ok      search-engine/internal/index/codec/sgidx        3.467s
+?       search-engine/internal/index/indextest  [no test files]
+?       search-engine/internal/index/internal/snapshot  [no test files]
+ok      search-engine/internal/index/postings   1.980s
+ok      search-engine/internal/persistence      2.809s
+ok      search-engine/internal/query    1.255s
+ok      search-engine/internal/retrieval        5.975s
+ok      search-engine/internal/urlutil  1.086s
+?       search-engine/internal/webui    [no test files]
+PS D:\search_engine> go build -o bin/server.exe ./cmd/server
+PS D:\search_engine> 
+PS D:\search_engine> .\bin\server.exe -index data/index/ag-news.sgidx -addr 127.0.0.1:9090
+2026/12/08 21:13:21 Loading index: data/index/ag-news.sgidx
+2026/12/08 21:13:21 Documents: 60000
+2026/12/08 21:13:21 Vocabulary: 48514
+2026/12/08 21:13:21 Index load: 13.0054ms
+2026/12/08 21:13:21 Initialization: 25.0156ms
+2026/12/08 21:13:21 Maximum concurrent searches: 128
+2026/12/08 21:13:21 Query timeout: 250ms
+2026/12/08 21:13:21 Administrative reload disabled
+2026/12/08 21:13:21 SearchGO listening on http://127.0.0.1:9090

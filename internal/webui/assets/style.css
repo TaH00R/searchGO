@@ -1,0 +1,154 @@
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    background: #111318;
+    color: #e4e7ec;
+    font-family: system-ui, sans-serif;
+}
+
+main {
+    max-width: 900px;
+    margin: 60px auto;
+    padding: 24px;
+}
+
+h1 {
+    font-size: 42px;
+    letter-spacing: -2px;
+}
+
+.search-container {
+    position: relative;
+}
+
+.search-bar {
+    display: flex;
+    gap: 8px;
+}
+
+input,
+button,
+select {
+    font: inherit;
+    color: inherit;
+    background: #1c2028;
+    border: 1px solid #343944;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+#query {
+    flex: 1;
+    min-width: 0;
+}
+
+button,
+select,
+summary {
+    cursor: pointer;
+}
+
+button:hover {
+    background: #303744;
+}
+
+#suggestions {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 10;
+    background: #1c2028;
+    border: 1px solid #343944;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.suggestion {
+    padding: 12px 16px;
+    cursor: pointer;
+}
+
+.suggestion:hover,
+.suggestion.selected {
+    background: #343d4c;
+}
+
+details {
+    margin: 20px 0;
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 16px 0;
+}
+
+.controls label {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+#status,
+#expansion {
+    color: #a5b1c2;
+    font-size: 14px;
+}
+
+article {
+    padding: 16px 0;
+    border-bottom: 1px solid #282d37;
+}
+
+article h2 {
+    font-size: 19px;
+    font-weight: 500;
+    margin: 0 0 8px;
+}
+
+article p {
+    margin: 6px 0;
+}
+
+a {
+    color: #8bbaff;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+.result-url {
+    color: #7fba9a;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+}
+
+.result-score {
+    color: #8c98aa;
+    font-size: 12px;
+}
+
+pre {
+    padding: 16px;
+    background: #1c2028;
+    border-radius: 8px;
+    overflow: auto;
+    font-size: 13px;
+}
+
+:focus-visible {
+    outline: 2px solid #8bbaff;
+    outline-offset: 3px;
+}

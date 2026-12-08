@@ -8,6 +8,7 @@ import (
 	"sync"
 
 	"search-engine/internal/app/search"
+	"search-engine/internal/webui"
 )
 
 type Server struct {
@@ -63,10 +64,18 @@ func NewWithReload(
 
 	mux := http.NewServeMux()
 
-	mux.HandleFunc(
-		"GET /search",
-		s.admission.wrap(s.handleSearch),
-	)
+	ui, err := webui.NewHandler()
+	if err != nil {
+		return nil, fmt.Errorf("initialize web UI: %w", err)
+	}
+
+	mux.Handle("GET /{$}", ui)
+	mux.Handle("GET /index.html", ui)
+	mux.Handle("GET /style.css", ui)
+	mux.Handle("GET /app.js", ui)
+
+	mux.HandleFunc("GET /search", s.admission.wrap(s.handleSearch))
+	mux.HandleFunc("GET /suggest", s.admission.wrap(s.handleSuggestions))
 
 	mux.HandleFunc("GET /health", s.handleHealth)
 	mux.HandleFunc("GET /ready", s.handleReady)

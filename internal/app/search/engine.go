@@ -8,6 +8,7 @@ import (
 	"search-engine/internal/document"
 	"search-engine/internal/index"
 	"search-engine/internal/persistence"
+	"search-engine/internal/query"
 	"search-engine/internal/retrieval"
 )
 
@@ -24,9 +25,10 @@ func DefaultEngineConfig() EngineConfig {
 }
 
 type Engine struct {
-	index     *index.InvertedIndex
-	processor *document.Processor
-	ranker    *retrieval.AdaptiveRanker
+	index      *index.InvertedIndex
+	processor  *document.Processor
+	ranker     *retrieval.AdaptiveRanker
+	vocabulary *query.Vocabulary
 }
 
 type InitializationStats struct {
@@ -56,6 +58,8 @@ type SearchTimings struct {
 type SearchResponse struct {
 	Query             string              `json:"query"`
 	Terms             []string            `json:"terms"`
+	Expanded          bool                `json:"expanded"`
+	QueryGroups       [][]string          `json:"query_groups,omitempty"`
 	Results           []SearchHit         `json:"results"`
 	TotalMatches      int                 `json:"total_matches"`
 	TotalMatchesExact bool                `json:"total_matches_exact"`
@@ -96,7 +100,10 @@ func LoadEngine(
 		config.BM25,
 	)
 	if err != nil {
-		return nil, stats, fmt.Errorf("initialize BM25: %w", err)
+		return nil, stats, fmt.Errorf(
+			"initialize BM25: %w",
+			err,
+		)
 	}
 
 	adaptive, err := retrieval.NewAdaptiveRanker(
@@ -104,15 +111,21 @@ func LoadEngine(
 		config.Planner,
 	)
 	if err != nil {
-		return nil, stats, fmt.Errorf("initialize adaptive ranker: %w", err)
+		return nil, stats, fmt.Errorf(
+			"initialize adaptive ranker: %w",
+			err,
+		)
 	}
+
+	vocabulary := query.NewVocabulary(idx)
 
 	stats.InitDuration = time.Since(initStart)
 
 	engine := &Engine{
-		index:     idx,
-		processor: processor,
-		ranker:    adaptive,
+		index:      idx,
+		processor:  processor,
+		ranker:     adaptive,
+		vocabulary: vocabulary,
 	}
 
 	return engine, stats, nil
@@ -168,15 +181,32 @@ func (e *Engine) SearchContext(
 		)
 	}
 
+	expansion := e.vocabulary.Expand(terms)
+
+	if err := ctx.Err(); err != nil {
+		return SearchResponse{}, err
+	}
+
 	analysisDuration := time.Since(analysisStart)
 
 	retrievalStart := time.Now()
 
-	response, err := e.ranker.ExecuteContext(
-		ctx,
-		terms,
-		opts,
-	)
+	var response retrieval.AdaptiveSearchResponse
+	var err error
+
+	if expansion.Expanded {
+		response, err = e.ranker.ExecuteGroupedContext(
+			ctx,
+			expansion.Groups,
+			opts,
+		)
+	} else {
+		response, err = e.ranker.ExecuteContext(
+			ctx,
+			terms,
+			opts,
+		)
+	}
 
 	if err != nil {
 		return SearchResponse{}, err
@@ -220,6 +250,8 @@ func (e *Engine) SearchContext(
 	return SearchResponse{
 		Query:             query,
 		Terms:             terms,
+		Expanded:          expansion.Expanded,
+		QueryGroups:       expansion.Groups,
 		Results:           hits,
 		TotalMatches:      response.TotalMatches,
 		TotalMatchesExact: response.TotalMatchesExact,

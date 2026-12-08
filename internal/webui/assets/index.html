@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SearchGO</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/app.js" defer></script>
+</head>
+<body>
+    <main>
+        <h1>SearchGO</h1>
+
+        <form id="search-form">
+            <div class="search-container">
+                <div class="search-bar">
+                    <input
+                        id="query"
+                        name="q"
+                        type="search"
+                        placeholder="Search anything..."
+                        autocomplete="off"
+                        role="combobox"
+                        aria-label="Search query"
+                        aria-autocomplete="list"
+                        aria-controls="suggestions"
+                        aria-expanded="false"
+                        maxlength="256"
+                        required
+                    >
+                    <button type="submit">Search</button>
+                </div>
+
+                <div
+                    id="suggestions"
+                    role="listbox"
+                    aria-label="Search suggestions"
+                    hidden
+                ></div>
+            </div>
+
+            <details id="advanced">
+                <summary>Advanced search</summary>
+
+                <div class="controls">
+                    <label>
+                        Ranking
+                        <select id="rank">
+                            <option value="bm25">BM25</option>
+                            <option value="tfidf">TF-IDF</option>
+                            <option value="boolean">Boolean</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        Query mode
+                        <select id="mode">
+                            <option value="and">AND</option>
+                            <option value="or">OR</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        Retrieval strategy
+                        <select id="strategy">
+                            <option value="auto">Automatic</option>
+                            <option value="reference">Reference</option>
+                            <option value="daat">DAAT</option>
+                            <option value="maxscore">MaxScore</option>
+                            <option value="wand">WAND</option>
+                            <option value="blockmax">BlockMax</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        Results
+                        <select id="limit">
+                            <option value="10">10</option>
+                            <option value="20">20</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        <input
+                            id="exact-count"
+                            type="checkbox"
+                            checked
+                        >
+                        Exact match count
+                    </label>
+                </div>
+            </details>
+        </form>
+
+        <p id="status" role="status"></p>
+        <p id="expansion" hidden></p>
+        <section id="results"></section>
+
+        <details id="inspector" hidden>
+            <summary>Query execution inspector</summary>
+            <pre id="execution-plan"></pre>
+        </details>
+    </main>
+</body>
+</html>

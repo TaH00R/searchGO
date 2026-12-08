@@ -1,4 +1,4 @@
-# Benchmark ledger — Days 1–6
+# Benchmark ledger — Days 1–9
 
 Historical Day 1–6 measurements on Intel Core i5-13420H, Windows amd64. Values are medians where three runs are available. See the [matched refactor measurements](refactor.md) for the current package layout.
 
@@ -59,3 +59,7 @@ See [Day 7 storage benchmarks](day-07/benchmarks.md) and the [raw benchmark inve
 ## Day 8 — Persistent engine and network benchmarks
 
 74,038.31 successful HTTP RPS without errors at 100 clients and admission capacity 64; sustained 72,133.73 RPS for 120 seconds at 64 clients (P95 1.6812 ms, P99 2.5302 ms, zero errors). Localhost, eight repeated queries, shared hardware. See [full measurements and limitations](day-08/benchmarks.md).
+
+## Day 9 — Browser and prefix retrieval
+
+60,000 documents, 48,514 terms; 200 sequential warm localhost browser searches: mean 3.461 ms, P50 3.3 ms, P95 4.7 ms, P99 5.3 ms, max 6.6 ms, zero failures. All completed under 20 ms. Frequency-aware expansion restored top-ten overlap for `new yor` from 10% to 100% against `new york`. Ranked prefix median 1.239 µs; broad synthetic prefix 613.839 µs. See [methodology and limitations](day-09/benchmarks.md).

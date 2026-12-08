@@ -16,3 +16,7 @@ Build a lightweight UI for the existing HTTP API, query controls, result cards, 
 - [ ] Confirm corpus provenance/license, release reproducibility, demo and security boundaries.
 
 No external superiority claim is supported yet. These tasks are proposed, not completed. Avoid treating the ten-day schedule as evidence that every quality or scale objective has been reached.
+
+## Day 9 update
+
+The browser interface and preliminary latency target are now demonstrated. See [Day 9 progress](../day-09/progress.md) and [current Day 10 release checklist](../day-09/next-steps.md). The original Day 8 performance/comparison objectives above remain historical open items, not mandatory schedule extensions.

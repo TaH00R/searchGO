@@ -16,7 +16,8 @@ flowchart LR
     Snapshots --> Load[Index loading]
     Load --> Retrieve[Ranked and Boolean retrieval]
     Query[Query analysis] --> Retrieve
-    Retrieve --> Results[Search CLI results]
+    Retrieve --> Results[CLI and HTTP results]
+    Results --> Browser[Embedded browser UI]
 ```
 
 ## Package boundaries
@@ -54,3 +55,7 @@ See the [SGIDX v1 specification](day-07/sgidx-specification.md), [benchmark ledg
 ## Day 8 — Persistent serving
 
 The CLI and HTTP API share a persistent engine; the server atomically publishes immutable engine snapshots and supports authenticated reload, admission control and cooperative request deadlines. The standalone load tester uses the HTTP API only. See the [service architecture](day-08/architecture.md) and [operations runbook](day-08/operations.md).
+
+## Day 9 — Browser and query expansion
+
+`internal/query` owns an immutable sorted vocabulary and document-frequency-ranked prefix expansion. `internal/webui` serves embedded search assets independently of the crawl dashboard. The server exposes `/suggest` and explicit static routes; browser search uses the existing API. Expanded AND queries use grouped reference retrieval, while exact queries retain their planner. See [Day 9 architecture](day-09/architecture.md).
