@@ -1,6 +1,7 @@
 package retrieval
 
 import (
+	"context"
 	"fmt"
 	"math"
 )
@@ -49,7 +50,7 @@ func NewBlockMaxRanker(
 	r := &BlockMaxRanker{
 		ranker:    ranker,
 		blockSize: blockSize,
-		blocks:    make(map[string][]scoreBlock),
+		blocks:    make(map[string][]scoreBlock, ranker.index.VocabularySize()),
 		safe:      true,
 	}
 
@@ -58,6 +59,14 @@ func NewBlockMaxRanker(
 		return r, nil
 	}
 
+	totalBlocks := 0
+	for _, postings := range ranker.index.Terms() {
+		if postings.Len() != 0 {
+			totalBlocks += 1 + (postings.Len()-1)/blockSize
+		}
+	}
+	arena := make([]scoreBlock, totalBlocks)
+	offset := 0
 	for term, postings := range ranker.index.Terms() {
 		if postings.Len() == 0 {
 			continue
@@ -68,15 +77,14 @@ func NewBlockMaxRanker(
 			postings.Len(),
 		) * (ranker.config.K1 + 1)
 
-		if math.IsNaN(weight) ||
-			math.IsInf(weight, 0) ||
-			weight < 0 {
+		if !(weight >= 0 && weight <= math.MaxFloat64) {
 			r.safe = false
 			continue
 		}
 
 		count := 1 + (postings.Len()-1)/blockSize
-		blocks := make([]scoreBlock, 0, count)
+		blocks := arena[offset : offset : offset+count]
+		offset += count
 
 		for start := 0; start < postings.Len(); {
 			end := start + min(blockSize, postings.Len()-start)
@@ -89,9 +97,7 @@ func NewBlockMaxRanker(
 					weight,
 				)
 
-				if math.IsNaN(score) ||
-					math.IsInf(score, 0) ||
-					score < 0 {
+				if !(score >= 0 && score <= math.MaxFloat64) {
 					r.safe = false
 					continue
 				}
@@ -261,42 +267,36 @@ func (r *BlockMaxRanker) advance(
 	}
 }
 
-func (r *BlockMaxRanker) fallback(
-	terms []string,
-	limit int,
-) BlockMaxResponse {
-	response, err := r.ranker.ExecuteReference(
-		terms,
-		SearchOptions{
-			Mode:  "or",
-			Rank:  "bm25",
-			Limit: limit,
-		},
-	)
-
-	if err != nil {
-		return BlockMaxResponse{}
-	}
-
-	return BlockMaxResponse{
-		Results: response.Results,
-		Stats: BlockMaxStats{
-			DocumentsScored: response.TotalMatches,
-		},
-	}
+func (r *BlockMaxRanker) fallback(terms []string, limit int) BlockMaxResponse {
+	response, _ := r.fallbackContext(context.Background(), terms, limit)
+	return response
 }
-
-func (r *BlockMaxRanker) SearchTopK(
+func (r *BlockMaxRanker) fallbackContext(ctx context.Context, terms []string, limit int) (BlockMaxResponse, error) {
+	response, err := r.ranker.ExecuteReferenceContext(ctx, terms, SearchOptions{Mode: "or", Rank: "bm25", Limit: limit})
+	if err != nil {
+		return BlockMaxResponse{}, err
+	}
+	return BlockMaxResponse{Results: response.Results, Stats: BlockMaxStats{DocumentsScored: response.TotalMatches}}, nil
+}
+func (r *BlockMaxRanker) SearchTopK(terms []string, limit int) BlockMaxResponse {
+	response, _ := r.SearchTopKContext(context.Background(), terms, limit)
+	return response
+}
+func (r *BlockMaxRanker) SearchTopKContext(
+	ctx context.Context,
 	terms []string,
 	limit int,
-) BlockMaxResponse {
+) (BlockMaxResponse, error) {
+	if err := ctx.Err(); err != nil {
+		return BlockMaxResponse{}, err
+	}
 	if limit <= 0 ||
 		r.ranker.documentCount == 0 {
-		return BlockMaxResponse{}
+		return BlockMaxResponse{}, nil
 	}
 
 	if !r.safe {
-		return r.fallback(terms, limit)
+		return r.fallbackContext(ctx, terms, limit)
 	}
 
 	terms = uniqueQueryTerms(terms)
@@ -304,7 +304,7 @@ func (r *BlockMaxRanker) SearchTopK(
 	iterators, blocks := r.prepare(terms)
 
 	if len(iterators) == 0 {
-		return BlockMaxResponse{}
+		return BlockMaxResponse{}, nil
 	}
 
 	h := newResultHeap(
@@ -319,7 +319,11 @@ func (r *BlockMaxRanker) SearchTopK(
 
 	stats := BlockMaxStats{}
 
+	checkpoint := newCancellationCheckpoint(ctx)
 	for {
+		if err := checkpoint.Check(); err != nil {
+			return BlockMaxResponse{}, err
+		}
 		threshold, full := h.Threshold()
 
 		if full {
@@ -391,8 +395,11 @@ func (r *BlockMaxRanker) SearchTopK(
 		})
 	}
 
+	if err := ctx.Err(); err != nil {
+		return BlockMaxResponse{}, err
+	}
 	return BlockMaxResponse{
 		Results: h.Results(),
 		Stats:   stats,
-	}
+	}, nil
 }

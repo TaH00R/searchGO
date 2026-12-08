@@ -1,6 +1,7 @@
 package retrieval
 
 import (
+	"context"
 	"fmt"
 
 	"search-engine/internal/index"
@@ -78,32 +79,9 @@ func searchBoolean(
 	}
 }
 
-func (r *BM25Ranker) Execute(
-	terms []string,
-	opts SearchOptions,
-) (SearchResponse, error) {
-	if err := opts.Validate(); err != nil {
-		return SearchResponse{}, err
-	}
-
-	if opts.Rank != "bm25" || r.averageLength == 0 {
-		return r.ExecuteReference(terms, opts)
-	}
-
-	terms = uniqueQueryTerms(terms)
-
-	switch opts.Mode {
-	case "and":
-		return r.executeANDDAAT(terms, opts.Limit), nil
-
-	case "or":
-		return r.executeORDAAT(terms, opts.Limit), nil
-
-	default:
-		return r.ExecuteReference(terms, opts)
-	}
+func (r *BM25Ranker) Execute(terms []string, opts SearchOptions) (SearchResponse, error) {
+	return r.ExecuteContext(context.Background(), terms, opts)
 }
-
 func (r *BM25Ranker) ExecuteReference(
 	terms []string,
 	opts SearchOptions,

@@ -55,3 +55,7 @@ go vet ./...
 ```
 
 See [Day 7 storage benchmarks](day-07/benchmarks.md) and the [raw benchmark inventory](../benchmarks/README.md).
+
+## Day 8 — Persistent engine and network benchmarks
+
+74,038.31 successful HTTP RPS without errors at 100 clients and admission capacity 64; sustained 72,133.73 RPS for 120 seconds at 64 clients (P95 1.6812 ms, P99 2.5302 ms, zero errors). Localhost, eight repeated queries, shared hardware. See [full measurements and limitations](day-08/benchmarks.md).

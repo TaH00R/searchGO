@@ -1,6 +1,6 @@
 # Search Engine — 10-Day Engineering Roadmap
 
-The Day 1–7 journal records the completed milestones. The [refactor report](refactor.md) documents the package migration and its verification.
+The Day 1–8 journal records the completed milestones. The [refactor report](refactor.md) documents the package migration and its verification.
 
 ## Objective
 
@@ -13,7 +13,8 @@ Build a Go-first, single-machine web search engine from scratch: discover, downl
 - [x] Persistent inverted index and BM25 baseline.
 - [x] Functional search CLI.
 - [x] Adaptive BM25 retrieval with differential tests and profiling.
-- [ ] Browser interface and HTTP API.
+- [x] Persistent HTTP API.
+- [ ] Browser interface.
 - [ ] Relevance evaluation and fair external comparisons.
 - [ ] Final repository-wide verification, release and reproducibility audit.
 
@@ -29,11 +30,13 @@ Build a Go-first, single-machine web search engine from scratch: discover, downl
 | 6 | DAAT, MaxScore, WAND, block-max pruning, adaptive planner and CLI | [Progress](day-06/progress.md) · [Study](day-06/study.md) |
 | 7 | SGIDX v1 with compressed postings, checksums and atomic file publication | [Progress](day-07/progress.md) · [Benchmarks](day-07/benchmarks.md) |
 
-### Day 8 — Query language and relevance (proposed)
-Study positional indexing, phrase retrieval and IR evaluation (Stanford chapters 2, 8). Add phrase/query syntax and positional data where feasible; evaluate baseline BM25 with labeled queries and held-out metrics (MRR@10, nDCG@10, Recall@100). Tune only after baseline quality is established.
+| 8 | Persistent concurrent HTTP service, cancellation, deadlines, network benchmarking | [Progress](day-08/progress.md) · [Benchmarks](day-08/benchmarks.md) |
 
-### Day 9 — Search API and interface (proposed)
-Build persistent concurrent HTTP service, bounded inputs, cancellation, safe snippets, local browser UI, health checks and optional caching. Test API and UI, escaping, stable ordering, concurrency and latency percentiles. Avoid per-request index loading.
+### Day 8 — Persistent serving (completed engineering)
+Implemented ahead of the original plan. Query language and relevance evaluation were deferred. Initialization and 100-client P95 targets remain open.
+
+### Day 9 — Search interface (proposed)
+Build browser UI on the existing HTTP API, safe result rendering, accessible controls and error states. Evaluate phrase/query syntax and relevance as scope permits.
 
 ### Day 10 — Scale, compare and release (proposed)
 Run reproducible benchmarks against selected external baselines such as Bleve, Lucene or Tantivy, matching corpus, analyzer, scoring, K, count policy, hardware and measurement scope. Record cold/warm latency, p50/p95/p99, throughput, build time, size, memory and relevance. Verify clean build, corpus provenance, race tests and demo. No external superiority is established yet.
@@ -54,3 +57,5 @@ Run reproducible benchmarks against selected external baselines such as Bleve, L
 [Stanford IR book](https://nlp.stanford.edu/IR-book/) · [Go standard library](https://pkg.go.dev/std) · [Go blog](https://go.dev/blog/) · [RFC 9309](https://www.rfc-editor.org/rfc/rfc9309.html)
 
 See [architecture](architecture.md) and [benchmark record](benchmarks.md).
+
+See [Day 8 remaining work](day-08/next-steps.md) for specific unresolved performance objectives.

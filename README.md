@@ -1,71 +1,144 @@
 # SearchGO
 
-SearchGO crawls and indexes documents locally. The Day 7 SGIDX measurements include a roughly 13 ms local search on a 60,000-document index.
+a search engine built from scratch in go because apparently using an existing one wasn't complicated enough.
 
-The project goal is to search 50,000 documents from a browser in under 20 ms.
+the goal is to search over 50,000 documents from a browser in under 20 ms. somewhere along the way, this turned into a much bigger project than i originally planned.
 
-## Build and test
+**current progress:** the search engine now has a concurrent http server, atomic index reloading, admission control and cooperative cancellation.
 
-Run from the repository root with Go 1.26 or later. The race check requires cgo and a C compiler.
+## how fast is it?
+
+tested on my i5-13420h laptop with 60,000 ag news documents.
+
+| metric | result |
+|---|---:|
+| indexed documents | 60,000 |
+| unique terms | 48,514 |
+| peak in-process throughput | 187,262 queries/s |
+| peak error-free http throughput | 74,038 requests/s |
+| sustained http throughput | 72,133 requests/s |
+| sustained p95 latency | 1.681 ms |
+| sustained p99 latency | 2.530 ms |
+| concurrent clients tested | 256 |
+
+processed 8.65 million requests over two minutes without a single failed request. my laptop survived, somehow.
+
+these are localhost benchmarks with the server and load generator running on the same machine, using eight repeated queries. not claiming to have beaten google just yet.
+
+more numbers and methodology in the [benchmark report](docs/day-08/benchmarks.md).
+
+## what's implemented?
+
+- concurrent web crawler with robots.txt support, retries and resumable crawling.
+- interactive terminal controls and a live crawler dashboard.
+- document extraction, tokenization, stemming and deduplication.
+- inverted index with a custom binary storage format (sgidx).
+- bm25, tf-idf and boolean ranking.
+- daat, maxscore, wand and blockmax retrieval.
+- adaptive query planner that decides which retrieval strategy to use.
+- persistent http search service with atomic index replacement.
+- bounded concurrency, query cancellation and configurable deadlines.
+- custom load-testing tool written in go.
+
+no external search engine doing the heavy lifting.
+
+## getting started
+
+requires go 1.26 or later.
 
 ```powershell
 go build ./cmd/...
-go build -o bin/crawler.exe ./cmd/crawler
 go test ./... -count=1
-go test -race ./... -count=1
 go vet ./...
-& ./bin/crawler.exe -h
 ```
 
-## Run a crawl
-
-Use `-seed` once per starting URL or pass a file with `-seed-file`. Seed origins define crawl scope.
+for race detection, you'll also need cgo and a c compiler.
 
 ```powershell
-& ./bin/crawler.exe -seed https://example.com/ -output data/example-memory.jsonl
+go test -race ./... -count=1
 ```
 
-The memory backend is the default and overwrites its output. For a fresh SQLite crawl, choose unused paths for both the database and the corpus.
+### crawl something
 
 ```powershell
-& ./bin/crawler.exe -seed https://example.com/ -frontier sqlite -frontier-db data/example.db -output data/example.jsonl
+go run ./cmd/crawler -seed https://example.com/ -output data/documents.jsonl
 ```
 
-Resume with the same seed, database, output path, and crawl configuration.
+for persistent crawling with a sqlite frontier:
 
 ```powershell
-& ./bin/crawler.exe -seed https://example.com/ -frontier sqlite -frontier-db data/example.db -output data/example.jsonl -resume
+go run ./cmd/crawler -seed https://example.com/ -frontier sqlite -frontier-db data/crawl.db -output data/documents.jsonl
 ```
 
-See the [architecture](docs/architecture.md), [benchmark commands and results](docs/benchmarks.md), and [roadmap](docs/roadmap.md).
+add `-resume` to continue an existing crawl, or `-interactive -dashboard` to watch it work.
 
-## Interactive controls and dashboard
+please respect robots.txt and don't use someone else's website as a stress-testing playground.
 
-Both interfaces are optional and can run together. Use a permitted seed with enough discoverable pages to observe a running crawl. Choose unused corpus paths for a new SQLite session.
+### build an index
 
 ```powershell
-& ./bin/crawler.exe -seed https://example.com/ -frontier sqlite -frontier-db data/dashboard.db -output data/dashboard.jsonl -limit 100 -workers 8 -interactive -dashboard
+go run ./cmd/indexer -input data/documents.jsonl -output data/index/search.sgidx
 ```
 
-Open the dashboard URL printed by the crawler. The monitor shows corpus progress, session throughput, recent storage-rate samples, task outcomes, retries, policy rejections, sitemap counts, bytes and elapsed time. Pause, resume and stop are available from the browser or terminal. Type `help` for the terminal command list. Use `-dashboard-port 0` for a free port or select another port explicitly.
-
-Pause drains active page requests and synchronizes storage. Resume continues the same session; `-resume` restarts a stopped SQLite session using its existing corpus and frontier. Stop uses the existing cancellation and cleanup path. The dashboard closes when the crawl exits; the terminal prints the final report. A blocked terminal input read does not prevent the standalone process from exiting.
-
-On Linux, build with `go build -o bin/crawler ./cmd/crawler` and use `./bin/crawler` in place of `& ./bin/crawler.exe`.
-
-See [dashboard routes and controls](docs/architecture.md#dashboard).
-
-
-## Build and query an index
-
-Use the corpus checker to inspect complete JSONL records and confirm a minimum document count. The indexer defaults to `data/documents.jsonl` and writes `data/index/search.sgidx`. Choose unused output paths for trial runs.
+### search the index
 
 ```powershell
-go run ./cmd/corpuscheck -input data/example.jsonl -min 1
-go run ./cmd/indexer -input data/example.jsonl -output data/index/example.sgidx
-go run ./cmd/search -index data/index/example.sgidx -q 'search engine'
+go run ./cmd/search -index data/index/search.sgidx -q "search engine"
 ```
 
-Use `-format gob` or a `.gob` output extension to write a GOB index. Search detects either format when loading. Its default index path is `data/index/search.sgidx`.
+### start the server
 
-See the [repository move map and validation](docs/refactor.md) and [benchmark reproduction commands](benchmarks/README.md).
+```powershell
+go run ./cmd/server -index data/index/search.sgidx -addr 127.0.0.1:9090 -max-concurrent-searches 64
+```
+
+and from another terminal:
+
+```powershell
+curl.exe "http://127.0.0.1:9090/search?q=search+engine"
+```
+
+### benchmark it
+
+```powershell
+go run ./cmd/loadtest -workers 64 -duration 15s -warmup 3s
+```
+
+## project structure
+
+```text
+cmd/           executables
+internal/      crawler, indexing, retrieval and server internals
+benchmarks/    benchmark tools and results
+docs/          architecture, progress and study notes
+data/          crawled documents and indexes
+```
+
+## the 10-day build
+
+- [x] day 1 — build a crawler
+- [x] day 2 — make it concurrent and faster
+- [x] day 3 — retries, scheduling and resilience
+- [x] day 4 — document processing
+- [x] day 5 — inverted index and bm25
+- [x] day 6 — advanced retrieval algorithms
+- [x] day 7 — binary persistence and adaptive planning
+- [x] day 8 — concurrent search server and network benchmarks
+- [ ] day 9 — give the engine an actual face
+- [ ] day 10 — optimization, comparative benchmarks and release
+
+## documentation
+
+i'm documenting the entire process, including what worked, what didn't, and the occasional optimization that somehow made everything slower.
+
+- [architecture](docs/architecture.md)
+- [benchmarks](docs/benchmarks.md)
+- [roadmap](docs/roadmap.md)
+- [daily progress and study notes](docs/)
+- [search service and api](docs/day-08/operations.md)
+
+## what's next?
+
+a proper search interface, better query planning, larger datasets and fair comparisons against existing search engines.
+
+still a work in progress. there's plenty left to optimize, plenty left to learn, and probably a few bugs waiting to ruin my evening.

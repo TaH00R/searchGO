@@ -1,6 +1,7 @@
 package retrieval
 
 import (
+	"context"
 	"fmt"
 	"math"
 )
@@ -360,91 +361,6 @@ func (r *AdaptiveRanker) Plan(
 	)
 }
 
-func (r *AdaptiveRanker) Execute(
-	terms []string,
-	opts AdaptiveSearchOptions,
-) (AdaptiveSearchResponse, error) {
-	terms = uniqueQueryTerms(terms)
-
-	plan, err := r.plan(terms, opts)
-
-	if err != nil {
-		return AdaptiveSearchResponse{}, err
-	}
-
-	response := AdaptiveSearchResponse{
-		Plan:         plan,
-		TotalMatches: -1,
-	}
-
-	switch plan.Strategy {
-	case StrategyReference, StrategyDAAT:
-		var result SearchResponse
-		var err error
-
-		if plan.Strategy == StrategyReference {
-			result, err = r.ranker.ExecuteReference(
-				terms,
-				opts.SearchOptions,
-			)
-		} else {
-			result, err = r.ranker.Execute(
-				terms,
-				opts.SearchOptions,
-			)
-		}
-
-		if err != nil {
-			return AdaptiveSearchResponse{}, err
-		}
-
-		response.Results = result.Results
-		response.TotalMatches = result.TotalMatches
-		response.TotalMatchesExact = true
-
-		if opts.Rank == "bm25" &&
-			plan.Strategy == StrategyDAAT {
-			response.DocumentsScored = result.TotalMatches
-		} else {
-			response.DocumentsScored = -1
-		}
-
-	case StrategyMaxScore:
-		result := r.ranker.SearchTopKMaxScore(
-			terms,
-			opts.Limit,
-		)
-
-		response.Results = result.Results
-		response.DocumentsScored =
-			result.Stats.DocumentsScored
-
-	case StrategyWAND:
-		result := r.ranker.SearchTopKWAND(
-			terms,
-			opts.Limit,
-		)
-
-		response.Results = result.Results
-		response.DocumentsScored =
-			result.Stats.DocumentsScored
-
-	case StrategyBlockMax:
-		result := r.bmw.SearchTopK(
-			terms,
-			opts.Limit,
-		)
-
-		response.Results = result.Results
-		response.DocumentsScored =
-			result.Stats.DocumentsScored
-
-	default:
-		return AdaptiveSearchResponse{}, fmt.Errorf(
-			"unsupported retrieval strategy %q",
-			plan.Strategy,
-		)
-	}
-
-	return response, nil
+func (r *AdaptiveRanker) Execute(terms []string, opts AdaptiveSearchOptions) (AdaptiveSearchResponse, error) {
+	return r.ExecuteContext(context.Background(), terms, opts)
 }

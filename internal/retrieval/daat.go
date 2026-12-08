@@ -1,8 +1,12 @@
 package retrieval
 
 import (
+	"context"
+
 	"search-engine/internal/index"
 )
+
+const cancellationCheckMask = 255
 
 type weightedIterator struct {
 	iterator PostingIterator
@@ -65,17 +69,35 @@ func (r *BM25Ranker) executeANDDAAT(
 	terms []string,
 	limit int,
 ) SearchResponse {
+	response, _ := r.executeANDDAATContext(
+		context.Background(),
+		terms,
+		limit,
+	)
+
+	return response
+}
+
+func (r *BM25Ranker) executeANDDAATContext(
+	ctx context.Context,
+	terms []string,
+	limit int,
+) (SearchResponse, error) {
+	if err := ctx.Err(); err != nil {
+		return SearchResponse{}, err
+	}
+
 	if len(terms) == 0 ||
 		r.documentCount == 0 ||
 		r.averageLength == 0 ||
 		limit <= 0 {
-		return SearchResponse{}
+		return SearchResponse{}, nil
 	}
 
 	iterators := r.prepareIterators(terms, true)
 
 	if len(iterators) == 0 {
-		return SearchResponse{}
+		return SearchResponse{}, ctx.Err()
 	}
 
 	leadIndex := shortestIterator(iterators)
@@ -83,8 +105,19 @@ func (r *BM25Ranker) executeANDDAAT(
 
 	h := newResultHeap(min(limit, lead.Remaining()))
 	total := 0
+	iteration := 0
+	cancellable := ctx.Done() != nil
 
 	for lead.Valid() {
+		if cancellable &&
+			iteration&cancellationCheckMask == 0 {
+			if err := ctx.Err(); err != nil {
+				return SearchResponse{}, err
+			}
+		}
+
+		iteration++
+
 		candidate := lead.DocID()
 		matched := true
 
@@ -96,10 +129,14 @@ func (r *BM25Ranker) executeANDDAAT(
 			it := &iterators[i].iterator
 
 			if !it.Advance(candidate) {
+				if err := ctx.Err(); err != nil {
+					return SearchResponse{}, err
+				}
+
 				return SearchResponse{
 					TotalMatches: total,
 					Results:      h.Results(),
-				}
+				}, nil
 			}
 
 			if it.DocID() != candidate {
@@ -134,10 +171,14 @@ func (r *BM25Ranker) executeANDDAAT(
 		lead.Next()
 	}
 
+	if err := ctx.Err(); err != nil {
+		return SearchResponse{}, err
+	}
+
 	return SearchResponse{
 		TotalMatches: total,
 		Results:      h.Results(),
-	}
+	}, nil
 }
 
 func nextCandidate(iterators []weightedIterator) (uint32, bool) {
@@ -165,25 +206,53 @@ func nextCandidate(iterators []weightedIterator) (uint32, bool) {
 func (r *BM25Ranker) executeORDAAT(
 	terms []string,
 	limit int,
-
 ) SearchResponse {
+	response, _ := r.executeORDAATContext(
+		context.Background(),
+		terms,
+		limit,
+	)
+
+	return response
+}
+
+func (r *BM25Ranker) executeORDAATContext(
+	ctx context.Context,
+	terms []string,
+	limit int,
+) (SearchResponse, error) {
+	if err := ctx.Err(); err != nil {
+		return SearchResponse{}, err
+	}
+
 	if len(terms) == 0 ||
 		r.documentCount == 0 ||
 		r.averageLength == 0 ||
 		limit <= 0 {
-		return SearchResponse{}
+		return SearchResponse{}, nil
 	}
 
 	iterators := r.prepareIterators(terms, false)
 
 	if len(iterators) == 0 {
-		return SearchResponse{}
+		return SearchResponse{}, ctx.Err()
 	}
 
 	h := newResultHeap(min(limit, r.documentCount))
 	total := 0
+	iteration := 0
+	cancellable := ctx.Done() != nil
 
 	for {
+		if cancellable &&
+			iteration&cancellationCheckMask == 0 {
+			if err := ctx.Err(); err != nil {
+				return SearchResponse{}, err
+			}
+		}
+
+		iteration++
+
 		candidate, found := nextCandidate(iterators)
 
 		if !found {
@@ -216,8 +285,12 @@ func (r *BM25Ranker) executeORDAAT(
 		})
 	}
 
+	if err := ctx.Err(); err != nil {
+		return SearchResponse{}, err
+	}
+
 	return SearchResponse{
 		TotalMatches: total,
 		Results:      h.Results(),
-	}
+	}, nil
 }

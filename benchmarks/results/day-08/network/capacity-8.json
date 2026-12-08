@@ -1,0 +1,54 @@
+{
+  "config": {
+    "BaseURL": "http://127.0.0.1:9090",
+    "Workers": 100,
+    "Duration": 15000000000,
+    "Warmup": 3000000000,
+    "RequestTimeout": 5000000000,
+    "Queries": [
+      "new york",
+      "market",
+      "stock market",
+      "united states",
+      "technology",
+      "world news",
+      "oil prices",
+      "new york market technology"
+    ],
+    "Mode": "and",
+    "Rank": "bm25",
+    "Strategy": "auto",
+    "ExactCount": true,
+    "Limit": 10,
+    "KeepAlive": true
+  },
+  "started_at": "2026-12-08T18:56:29.3579593+05:30",
+  "elapsed_seconds": 15.0008986,
+  "requests": 1007958,
+  "successful": 848374,
+  "failed": 159584,
+  "transport_errors": 0,
+  "client_timeouts": 0,
+  "server_timeouts": 0,
+  "overloaded": 159584,
+  "requests_per_sec": 67193.17468088212,
+  "successful_per_sec": 56554.87865240287,
+  "error_rate_percent": 15.832405715317504,
+  "response_bytes": 1098277899,
+  "megabytes_per_sec": 73.21414058488469,
+  "status_codes": {
+    "200": 848374,
+    "503": 159584
+  },
+  "successful_latency": {
+    "samples": 848374,
+    "min_ms": 0,
+    "mean_ms": 1.4883196728096664,
+    "p50_ms": 1.3827,
+    "p90_ms": 2.51,
+    "p95_ms": 3.0967,
+    "p99_ms": 4.4634,
+    "p999_ms": 7.0085,
+    "max_ms": 15.9885
+  }
+}

@@ -1,6 +1,6 @@
 # SearchGO architecture
 
-SearchGO is a Go modular monolith. Four commands share the same internal packages and run as separate local processes. The crawl dashboard runs inside the crawler.
+SearchGO is a Go modular monolith. Six commands share the same internal packages and run as separate local processes. The crawl dashboard runs inside the crawler.
 
 ## Data flow
 
@@ -23,8 +23,8 @@ flowchart LR
 
 | Package | Responsibility |
 |---|---|
-| `cmd/{crawler,indexer,search,corpuscheck}` | Flags, process exit, signal handling and delegation |
-| `internal/app/{crawl,index,search,corpuscheck}` | Application wiring, operational validation and reporting. Crawl owns locks, resume setup, dashboard wiring and interactive controls |
+| `cmd/{crawler,indexer,search,corpuscheck,server,loadtest}` | Flags, process exit, signal handling and delegation |
+| `internal/app/{crawl,index,search,corpuscheck,server,loadtest}` | Application wiring, operational validation and reporting. Crawl owns locks, resume setup, dashboard wiring and interactive controls |
 | `internal/crawl/engine` | Scheduler, workers, lifecycle, retries, traps, redirects, sitemap discovery, group commits and metrics |
 | `internal/crawl/{frontier,fetcher,robots,sitemap,parser}` | Queue backends, bounded HTTP fetches, robots rules and pacing, sitemap parsing, and shared HTML parsing |
 | `internal/corpus` | JSONL storage, deduplication, exclusive creation, inspection and recovery |
@@ -50,3 +50,7 @@ Retrieval reads postings and document lengths through allocation-free accessors.
 The crawler binds the dashboard to loopback and prints its URL. `GET /`, `/style.css` and `/app.js` serve the embedded assets. `GET /api/status` returns telemetry. `POST /api/control` accepts pause, resume and stop with the page's control token and validates the request Host and Origin. The application keeps the final snapshot available for the configured hold interval.
 
 See the [SGIDX v1 specification](day-07/sgidx-specification.md), [benchmark ledger](benchmarks.md) and [refactor validation](refactor.md).
+
+## Day 8 — Persistent serving
+
+The CLI and HTTP API share a persistent engine; the server atomically publishes immutable engine snapshots and supports authenticated reload, admission control and cooperative request deadlines. The standalone load tester uses the HTTP API only. See the [service architecture](day-08/architecture.md) and [operations runbook](day-08/operations.md).

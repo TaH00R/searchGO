@@ -1,6 +1,9 @@
 package retrieval
 
-import "math"
+import (
+	"context"
+	"math"
+)
 
 type WANDStats struct {
 	CandidatesGenerated int
@@ -158,17 +161,26 @@ func (r *BM25Ranker) scoreWANDCandidate(
 	return score
 }
 
-func (r *BM25Ranker) SearchTopKWAND(
+func (r *BM25Ranker) SearchTopKWAND(terms []string, limit int) WANDResponse {
+	response, _ := r.SearchTopKWANDContext(context.Background(), terms, limit)
+	return response
+}
+func (r *BM25Ranker) SearchTopKWANDContext(
+	ctx context.Context,
 	terms []string,
 	limit int,
-) WANDResponse {
+) (WANDResponse, error) {
+	if err := ctx.Err(); err != nil {
+		return WANDResponse{}, err
+	}
 	if limit <= 0 ||
 		r.documentCount == 0 {
-		return WANDResponse{}
+		return WANDResponse{}, nil
 	}
 
 	if r.averageLength == 0 {
-		response, err := r.ExecuteReference(
+		response, err := r.ExecuteReferenceContext(
+			ctx,
 			terms,
 			SearchOptions{
 				Mode:  "or",
@@ -178,7 +190,7 @@ func (r *BM25Ranker) SearchTopKWAND(
 		)
 
 		if err != nil {
-			return WANDResponse{}
+			return WANDResponse{}, err
 		}
 
 		return WANDResponse{
@@ -187,7 +199,7 @@ func (r *BM25Ranker) SearchTopKWAND(
 				CandidatesGenerated: response.TotalMatches,
 				DocumentsScored:     response.TotalMatches,
 			},
-		}
+		}, nil
 	}
 
 	terms = uniqueQueryTerms(terms)
@@ -198,17 +210,20 @@ func (r *BM25Ranker) SearchTopKWAND(
 	)
 
 	if len(iterators) == 0 {
-		return WANDResponse{}
+		return WANDResponse{}, nil
 	}
 
 	for _, term := range iterators {
 		if math.IsNaN(term.weight) ||
 			math.IsInf(term.weight, 0) ||
 			term.weight < 0 {
-			response := r.executeORDAAT(
+			response, err := r.executeORDAATContext(ctx,
 				terms,
 				limit,
 			)
+			if err != nil {
+				return WANDResponse{}, err
+			}
 
 			return WANDResponse{
 				Results: response.Results,
@@ -216,15 +231,18 @@ func (r *BM25Ranker) SearchTopKWAND(
 					CandidatesGenerated: response.TotalMatches,
 					DocumentsScored:     response.TotalMatches,
 				},
-			}
+			}, nil
 		}
 	}
 
 	if len(iterators) == 1 {
-		response := r.executeORDAAT(
+		response, err := r.executeORDAATContext(ctx,
 			terms,
 			limit,
 		)
+		if err != nil {
+			return WANDResponse{}, err
+		}
 
 		return WANDResponse{
 			Results: response.Results,
@@ -232,7 +250,7 @@ func (r *BM25Ranker) SearchTopKWAND(
 				CandidatesGenerated: response.TotalMatches,
 				DocumentsScored:     response.TotalMatches,
 			},
-		}
+		}, nil
 	}
 
 	h := newResultHeap(
@@ -247,7 +265,11 @@ func (r *BM25Ranker) SearchTopKWAND(
 
 	stats := WANDStats{}
 
+	checkpoint := newCancellationCheckpoint(ctx)
 	for {
+		if err := checkpoint.Check(); err != nil {
+			return WANDResponse{}, err
+		}
 		cursors = collectWANDCursors(
 			iterators,
 			cursors,
@@ -297,8 +319,11 @@ func (r *BM25Ranker) SearchTopKWAND(
 		})
 	}
 
+	if err := ctx.Err(); err != nil {
+		return WANDResponse{}, err
+	}
 	return WANDResponse{
 		Results: h.Results(),
 		Stats:   stats,
-	}
+	}, nil
 }

@@ -1,0 +1,9 @@
+{
+    "capacity":  16,
+    "active":  0,
+    "peak":  16,
+    "admitted":  1249809,
+    "rejected":  258,
+    "completed":  1249809,
+    "cancelled":  0
+}
