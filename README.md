@@ -4,7 +4,9 @@ a search engine built from scratch in go because apparently using an existing on
 
 the goal was to search over 50,000 documents from a browser in under 20 ms. we ended up searching 60,000 in 3.3 ms (median), then indexed a million wikipedia articles just to see what would happen. surprisingly, something actually went according to plan.
 
-**current progress:** the ten-day build is complete; 
+| current progress | demo video |
+| --- | --- |
+| the ten-day build is complete | [![Animated SearchGO demo](demo/SearchGO-showcase.gif)](demo/SearchGO-showcase.mp4) |
 
 ## how fast is it?
 
