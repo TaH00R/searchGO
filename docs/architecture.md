@@ -59,3 +59,8 @@ The CLI and HTTP API share a persistent engine; the server atomically publishes 
 ## Day 9 — Browser and query expansion
 
 `internal/query` owns an immutable sorted vocabulary and document-frequency-ranked prefix expansion. `internal/webui` serves embedded search assets independently of the crawl dashboard. The server exposes `/suggest` and explicit static routes; browser search uses the existing API. Expanded AND queries use grouped reference retrieval, while exact queries retain their planner. See [Day 9 architecture](day-09/architecture.md).
+
+
+## Day 10 update — 9 December 2026
+
+The Windows Bleve comparison is recorded in [Day 10 benchmarks](day-10/benchmarks.md). The original 60k latency milestone is met; release cleanup and other competitors remain pending. See [progress](day-10/progress.md), [limitations](day-10/limitations.md) and [next steps](day-10/next-steps.md). Earlier sections are historical records.

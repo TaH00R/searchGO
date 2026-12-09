@@ -63,3 +63,8 @@ See [Day 7 storage benchmarks](day-07/benchmarks.md) and the [raw benchmark inve
 ## Day 9 — Browser and prefix retrieval
 
 60,000 documents, 48,514 terms; 200 sequential warm localhost browser searches: mean 3.461 ms, P50 3.3 ms, P95 4.7 ms, P99 5.3 ms, max 6.6 ms, zero failures. All completed under 20 ms. Frequency-aware expansion restored top-ten overlap for `new yor` from 10% to 100% against `new york`. Ranked prefix median 1.239 µs; broad synthetic prefix 613.839 µs. See [methodology and limitations](day-09/benchmarks.md).
+
+
+## Day 10 update — 9 December 2026
+
+The Windows Bleve comparison is recorded in [Day 10 benchmarks](day-10/benchmarks.md). The original 60k latency milestone is met; release cleanup and other competitors remain pending. See [progress](day-10/progress.md), [limitations](day-10/limitations.md) and [next steps](day-10/next-steps.md). Earlier sections are historical records.

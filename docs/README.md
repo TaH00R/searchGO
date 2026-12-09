@@ -1,6 +1,6 @@
 # Engineering journal
 
-Day 1–9 engineering records. Start with [architecture](architecture.md), [roadmap](roadmap.md) and [benchmark ledger](benchmarks.md).
+Day 1–10 engineering records. Start with [architecture](architecture.md), [roadmap](roadmap.md) and [benchmark ledger](benchmarks.md).
 
 | Day | Progress | Study |
 |---|---|---|
@@ -13,6 +13,9 @@ Day 1–9 engineering records. Start with [architecture](architecture.md), [road
 | 7 — SGIDX storage | [progress](day-07/progress.md) | [study](day-07/study.md) |
 | 8 — Persistent HTTP service | [progress](day-08/progress.md) | [study](day-08/study.md) |
 | 9 — Browser search and query expansion | [progress](day-09/progress.md) | [study](day-09/study.md) |
+| 10 — External benchmarking | [progress](day-10/progress.md) | [study](day-10/study.md) |
+
+Day 10: [Windows benchmarks](day-10/benchmarks.md) · [relevance](day-10/relevance.md) · [reproduction](day-10/reproduction.md) · [limitations](day-10/limitations.md) · [next steps](day-10/next-steps.md).
 
 Day 9: [benchmarks](day-09/benchmarks.md) · [architecture](day-09/architecture.md) · [operations](day-09/operations.md) · [final day](day-09/next-steps.md).
 
