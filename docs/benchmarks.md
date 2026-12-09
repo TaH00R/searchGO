@@ -68,3 +68,8 @@ See [Day 7 storage benchmarks](day-07/benchmarks.md) and the [raw benchmark inve
 ## Day 10 update — 9 December 2026
 
 The Windows Bleve comparison is recorded in [Day 10 benchmarks](day-10/benchmarks.md). The original 60k latency milestone is met; release cleanup and other competitors remain pending. See [progress](day-10/progress.md), [limitations](day-10/limitations.md) and [next steps](day-10/next-steps.md). Earlier sections are historical records.
+
+
+## Final benchmark extension
+
+See [Linux competitive results](day-10/linux-benchmarks.md), [Wikipedia scalability](day-10/scalability.md) and [release limitations](day-10/limitations.md). These are historical measurements; final release validation remains pending.

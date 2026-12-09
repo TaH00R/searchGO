@@ -1,0 +1,12 @@
+/sys/devices/system/cpu/cpufreq/policy0 powersave
+/sys/devices/system/cpu/cpufreq/policy1 powersave
+/sys/devices/system/cpu/cpufreq/policy10 powersave
+/sys/devices/system/cpu/cpufreq/policy11 powersave
+/sys/devices/system/cpu/cpufreq/policy2 powersave
+/sys/devices/system/cpu/cpufreq/policy3 powersave
+/sys/devices/system/cpu/cpufreq/policy4 powersave
+/sys/devices/system/cpu/cpufreq/policy5 powersave
+/sys/devices/system/cpu/cpufreq/policy6 powersave
+/sys/devices/system/cpu/cpufreq/policy7 powersave
+/sys/devices/system/cpu/cpufreq/policy8 powersave
+/sys/devices/system/cpu/cpufreq/policy9 powersave

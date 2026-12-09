@@ -1,0 +1,2 @@
+NAME       TYPE       SIZE USED PRIO
+/dev/zram0 partition 15.3G 1.1G  100

@@ -1,0 +1,19 @@
+=== RUN   TestLinuxMemory
+    memory_linux_test.go:44: phase=baseline go_heap_alloc_bytes=535688
+    memory_linux_test.go:44: phase=baseline Rss:               21804 kB
+    memory_linux_test.go:44: phase=baseline Pss:               19819 kB
+    memory_linux_test.go:44: phase=baseline Private_Clean:        52 kB
+    memory_linux_test.go:44: phase=baseline Private_Dirty:     19740 kB
+    memory_linux_test.go:66: phase=opened go_heap_alloc_bytes=671680
+    memory_linux_test.go:66: phase=opened Rss:               25820 kB
+    memory_linux_test.go:66: phase=opened Pss:               23835 kB
+    memory_linux_test.go:66: phase=opened Private_Clean:      3064 kB
+    memory_linux_test.go:66: phase=opened Private_Dirty:     20744 kB
+    memory_linux_test.go:73: phase=warmed go_heap_alloc_bytes=595464
+    memory_linux_test.go:73: phase=warmed Rss:               39176 kB
+    memory_linux_test.go:73: phase=warmed Pss:               37191 kB
+    memory_linux_test.go:73: phase=warmed Private_Clean:     13116 kB
+    memory_linux_test.go:73: phase=warmed Private_Dirty:     24048 kB
+--- PASS: TestLinuxMemory (0.09s)
+PASS
+ok  	search-engine/benchmarks/comparison/bleve	0.101s

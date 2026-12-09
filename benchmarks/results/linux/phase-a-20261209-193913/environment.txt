@@ -1,0 +1,110 @@
+2026-12-09T19:39:13+05:30
+Linux cachyos-nitrov15 7.3.8-1-cachyos #1 SMP PREEMPT_DYNAMIC Mon, 07 Dec 2026 10:17:12 +0000 x86_64 GNU/Linux
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           39 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  12
+On-line CPU(s) list:                     0-11
+Vendor ID:                               GenuineIntel
+Model name:                              13th Gen Intel(R) Core(TM) i5-13420H
+CPU family:                              6
+Model:                                   186
+Thread(s) per core:                      2
+Core(s) per socket:                      8
+Socket(s):                               1
+Stepping:                                2
+Microcode version:                       0x6136
+CPU(s) scaling MHz:                      63%
+CPU max MHz:                             4600.0000
+CPU min MHz:                             400.0000
+BogoMIPS:                                5222.40
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt clwb intel_pt sha_ni xsaveopt xsavec xgetbv1 xsaves split_lock_detect user_shstk avx_vnni dtherm ida arat pln pts hwp hwp_notify hwp_act_window hwp_epp hwp_pkg_req hfi vnmi umip pku ospke waitpkg gfni vaes vpclmulqdq rdpid movdiri movdir64b fsrm md_clear serialize arch_lbr ibt flush_l1d arch_capabilities
+Virtualization:                          VT-x
+L1d cache:                               320 KiB (8 instances)
+L1i cache:                               384 KiB (8 instances)
+L2 cache:                                7 MiB (5 instances)
+L3 cache:                                12 MiB (1 instance)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-11
+Vulnerability Gather data sampling:      Not affected
+Vulnerability Ghostwrite:                Not affected
+Vulnerability Indirect target selection: Not affected
+Vulnerability Itlb multihit:             Not affected
+Vulnerability L1tf:                      Not affected
+Vulnerability Mds:                       Not affected
+Vulnerability Meltdown:                  Not affected
+Vulnerability Mmio stale data:           Not affected
+Vulnerability Old microcode:             Not affected
+Vulnerability Reg file data sampling:    Mitigation; Clear Register File
+Vulnerability Retbleed:                  Not affected
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS SW sequence; BHI BHI_DIS_S
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Mitigation; IBPB before exit to userspace
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       5.2Gi       5.8Gi       687Mi       5.0Gi        10Gi
+Swap:           15Gi       706Mi        14Gi
+go version go1.27.4-X:nodwarf5 linux/amd64
+rustc 1.100.1 (20ddd0171 2026-11-25)
+openjdk version "21.0.13.1" 2026-11-17
+OpenJDK Runtime Environment (build 21.0.13.1+2)
+OpenJDK 64-Bit Server VM (build 21.0.13.1+2, mixed mode, sharing)
+32b2cec9d8b391a9d6dddcedcc817347866442e9
+M  .gitignore
+M  README.md
+M  benchmarks/README.md
+M  benchmarks/comparison/bleve/parallel_test.go
+M  benchmarks/results/day-08/network/capacity-12-metrics.json
+M  benchmarks/results/day-08/network/capacity-128-metrics.json
+M  benchmarks/results/day-08/network/capacity-16-metrics.json
+M  benchmarks/results/day-08/network/capacity-256-metrics.json
+M  benchmarks/results/day-08/network/capacity-32-metrics.json
+M  benchmarks/results/day-08/network/capacity-64-metrics.json
+M  benchmarks/results/day-08/network/capacity-8-metrics.json
+M  benchmarks/results/day-09/vocabulary-and-regression.txt
+A  benchmarks/results/linux/environment.txt
+M  data/benchmarks/scifact/qrels/test.tsv
+M  data/benchmarks/scifact/qrels/train.tsv
+M  docs/day-07/benchmarks.md
+M  docs/day-07/progress.md
+M  docs/day-07/sgidx-specification.md
+M  docs/day-07/study.md
+M  docs/refactor.md
+M  internal/webui/assets/app.js
+M  internal/webui/assets/index.html
+M  internal/webui/assets/style.css
+?? benchmarks/comparison/bleve/latency_linux_test.go
+?? benchmarks/comparison/bleve/memory_linux_test.go
+?? benchmarks/comparison/bleve/phase_a_test.go
+?? benchmarks/comparison/bleve/run-linux-bleve.sh
+?? benchmarks/comparison/lucene/
+?? benchmarks/comparison/run-phase-a.sh
+?? benchmarks/comparison/shared/
+?? benchmarks/comparison/tantivy/
+?? benchmarks/results/linux-results-20261209-190930.tar.gz
+?? benchmarks/results/linux/bleve-20261209-185805.tar.gz
+?? benchmarks/results/linux/bleve-20261209-185805/
+?? benchmarks/results/linux/bleve-sequential.txt
+?? benchmarks/results/linux/original-governors.txt
+?? benchmarks/results/linux/phase-a-20261209-193913/
+?? benchmarks/results/linux/tantivy-sequential.txt
+?? data/benchmarks/shared/
+7c6ea15d65e2bb967b464ab44929462d21751d7929c386cbdc533a5638bf97d9  /home/tahoor/projects/search_engine/data/benchmarks/shared/ag-news-tokens.jsonl
+a14020f3c14167637fbac181d8ca3b09409c2712b219bc71bc400d04be00b8f1  /home/tahoor/projects/search_engine/data/benchmarks/shared/queries.tsv
+performance
+performance
+performance
+performance
+performance
+performance
+performance
+performance
+performance
+performance
+performance
+performance

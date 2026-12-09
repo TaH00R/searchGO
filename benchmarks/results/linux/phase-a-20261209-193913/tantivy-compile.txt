@@ -1,0 +1,2 @@
+   Compiling tantivy-bench v0.1.0 (/home/tahoor/projects/search_engine/benchmarks/comparison/tantivy)
+    Finished `release` profile [optimized] target(s) in 0.91s

@@ -1,0 +1,56 @@
+{"engine": "searchgo", "ready_seconds": 0.5103010479997465}
+{"engine": "searchgo", "index_ingest_seconds": null}
+{"profile": "strict", "query": "new york", "expected": 3109, "observed": 3109, "exact_flag": true}
+{"profile": "strict", "query": "microsoft windows", "expected": 595, "observed": 595, "exact_flag": true}
+{"profile": "strict", "query": "oil prices", "expected": 1506, "observed": 1506, "exact_flag": true}
+{"profile": "strict", "query": "world cup", "expected": 511, "observed": 511, "exact_flag": true}
+{"profile": "strict", "query": "computer", "expected": 1259, "observed": 1259, "exact_flag": true}
+{"profile": "strict", "query": "the", "expected": 48661, "observed": 48661, "exact_flag": true}
+{"profile": "strict", "query": "international technology market", "expected": 4, "observed": 4, "exact_flag": true}
+{"profile": "strict", "query": "government economic policy", "expected": 2, "observed": 2, "exact_flag": true}
+{"profile": "strict", "query": "football championship results", "expected": 0, "observed": 0, "exact_flag": true}
+{"profile": "strict", "query": "zzznomatchzzz", "expected": 0, "observed": 0, "exact_flag": true}
+{"profile": "strict", "mismatches": 0}
+workers=1 round=1 requests=19816 errors=0 seconds=3.000301 successful_qps=6604.670 p50_ms=0.110792 p95_ms=0.538649 p99_ms=0.588194 p999_ms=0.742360 max_ms=1.389366 mean_response_bytes=1130.51
+workers=1 round=2 requests=15291 errors=0 seconds=3.000055 successful_qps=5096.906 p50_ms=0.134285 p95_ms=0.591947 p99_ms=0.884353 p999_ms=1.164937 max_ms=1.883674 mean_response_bytes=1130.75
+workers=1 round=3 requests=20840 errors=0 seconds=3.000005 successful_qps=6946.656 p50_ms=0.103950 p95_ms=0.536318 p99_ms=0.570607 p999_ms=0.949371 max_ms=1.733693 mean_response_bytes=1130.31
+workers=4 round=1 requests=100945 errors=0 seconds=3.000257 successful_qps=33645.455 p50_ms=0.087775 p95_ms=0.301203 p99_ms=0.557434 p999_ms=0.621742 max_ms=0.941148 mean_response_bytes=1129.94
+workers=4 round=2 requests=63105 errors=0 seconds=3.000053 successful_qps=21034.628 p50_ms=0.146148 p95_ms=0.482073 p99_ms=0.786275 p999_ms=0.979866 max_ms=1.875198 mean_response_bytes=1130.58
+workers=4 round=3 requests=57764 errors=0 seconds=3.000393 successful_qps=19252.145 p50_ms=0.158323 p95_ms=0.537934 p99_ms=0.800910 p999_ms=1.026313 max_ms=2.658661 mean_response_bytes=1130.67
+workers=12 round=1 requests=68545 errors=0 seconds=3.000901 successful_qps=22841.475 p50_ms=0.443094 p95_ms=1.146115 p99_ms=1.625707 p999_ms=2.437806 max_ms=4.076976 mean_response_bytes=1131.69
+workers=12 round=2 requests=66299 errors=0 seconds=3.000541 successful_qps=22095.683 p50_ms=0.443785 p95_ms=1.215993 p99_ms=1.851509 p999_ms=3.210300 max_ms=6.256083 mean_response_bytes=1131.74
+workers=12 round=3 requests=71353 errors=0 seconds=3.000905 successful_qps=23777.161 p50_ms=0.424888 p95_ms=1.114157 p99_ms=1.555155 p999_ms=2.158005 max_ms=2.870324 mean_response_bytes=1131.69
+workers=24 round=1 requests=86912 errors=0 seconds=3.000667 successful_qps=28964.224 p50_ms=0.731081 p95_ms=1.899382 p99_ms=2.905354 p999_ms=4.812711 max_ms=9.209808 mean_response_bytes=1131.52
+workers=24 round=2 requests=89448 errors=0 seconds=3.001287 successful_qps=29803.211 p50_ms=0.716706 p95_ms=1.818490 p99_ms=2.722148 p999_ms=3.977613 max_ms=11.349466 mean_response_bytes=1131.55
+workers=24 round=3 requests=91120 errors=0 seconds=3.000928 successful_qps=30363.943 p50_ms=0.700526 p95_ms=1.788481 p99_ms=2.729568 p999_ms=3.999518 max_ms=7.479815 mean_response_bytes=1131.51
+workers=48 round=1 requests=93416 errors=0 seconds=3.001065 successful_qps=31127.619 p50_ms=1.395730 p95_ms=3.585468 p99_ms=5.218692 p999_ms=7.523926 max_ms=12.931577 mean_response_bytes=1131.48
+workers=48 round=2 requests=100824 errors=0 seconds=3.002029 successful_qps=33585.284 p50_ms=1.301757 p95_ms=3.357122 p99_ms=4.759227 p999_ms=6.554243 max_ms=12.009432 mean_response_bytes=1131.45
+workers=48 round=3 requests=97431 errors=0 seconds=3.002287 successful_qps=32452.264 p50_ms=1.321569 p95_ms=3.448782 p99_ms=5.048624 p999_ms=8.504058 max_ms=16.503916 mean_response_bytes=1131.51
+{"profile": "native", "query": "new york", "expected": 3109, "observed": 3109, "exact_flag": true}
+{"profile": "native", "query": "microsoft windows", "expected": 595, "observed": 595, "exact_flag": true}
+{"profile": "native", "query": "oil prices", "expected": 1506, "observed": 1506, "exact_flag": true}
+{"profile": "native", "query": "world cup", "expected": 511, "observed": 511, "exact_flag": true}
+{"profile": "native", "query": "computer", "expected": 1259, "observed": 1259, "exact_flag": true}
+{"profile": "native", "query": "the", "expected": 48661, "observed": 48661, "exact_flag": true}
+{"profile": "native", "query": "international technology market", "expected": 4, "observed": 4, "exact_flag": true}
+{"profile": "native", "query": "government economic policy", "expected": 2, "observed": 2, "exact_flag": true}
+{"profile": "native", "query": "football championship results", "expected": 0, "observed": 0, "exact_flag": true}
+{"profile": "native", "query": "zzznomatchzzz", "expected": 0, "observed": 0, "exact_flag": true}
+{"profile": "native", "mismatches": 0}
+workers=1 round=1 requests=19353 errors=0 seconds=3.000075 successful_qps=6450.839 p50_ms=0.109501 p95_ms=0.543380 p99_ms=0.619829 p999_ms=0.974541 max_ms=1.304383 mean_response_bytes=1130.47
+workers=1 round=2 requests=21018 errors=0 seconds=3.000063 successful_qps=7005.853 p50_ms=0.104827 p95_ms=0.535118 p99_ms=0.565692 p999_ms=0.599877 max_ms=0.774367 mean_response_bytes=1130.39
+workers=1 round=3 requests=20637 errors=0 seconds=3.000025 successful_qps=6878.943 p50_ms=0.105983 p95_ms=0.539086 p99_ms=0.576478 p999_ms=0.627860 max_ms=0.799362 mean_response_bytes=1130.45
+workers=4 round=1 requests=66247 errors=0 seconds=3.000189 successful_qps=22080.944 p50_ms=0.139234 p95_ms=0.455448 p99_ms=0.758851 p999_ms=0.873128 max_ms=1.324921 mean_response_bytes=1130.50
+workers=4 round=2 requests=63448 errors=0 seconds=3.000443 successful_qps=21146.208 p50_ms=0.145058 p95_ms=0.475060 p99_ms=0.768913 p999_ms=0.894679 max_ms=1.518656 mean_response_bytes=1130.58
+workers=4 round=3 requests=62691 errors=0 seconds=3.000520 successful_qps=20893.381 p50_ms=0.147246 p95_ms=0.480762 p99_ms=0.775148 p999_ms=0.896087 max_ms=1.657118 mean_response_bytes=1130.59
+workers=12 round=1 requests=72554 errors=0 seconds=3.000336 successful_qps=24181.962 p50_ms=0.419894 p95_ms=1.101886 p99_ms=1.595297 p999_ms=2.311687 max_ms=3.273891 mean_response_bytes=1131.56
+workers=12 round=2 requests=72515 errors=0 seconds=3.000397 successful_qps=24168.469 p50_ms=0.419828 p95_ms=1.098206 p99_ms=1.540248 p999_ms=2.154405 max_ms=3.544944 mean_response_bytes=1131.58
+workers=12 round=3 requests=72928 errors=0 seconds=3.000500 successful_qps=24305.281 p50_ms=0.416377 p95_ms=1.085098 p99_ms=1.527971 p999_ms=2.226094 max_ms=3.784081 mean_response_bytes=1131.54
+workers=24 round=1 requests=92159 errors=0 seconds=3.000783 successful_qps=30711.653 p50_ms=0.700025 p95_ms=1.770531 p99_ms=2.640542 p999_ms=3.990659 max_ms=7.681918 mean_response_bytes=1131.53
+workers=24 round=2 requests=91779 errors=0 seconds=3.000931 successful_qps=30583.504 p50_ms=0.700097 p95_ms=1.778919 p99_ms=2.665481 p999_ms=4.064657 max_ms=7.578940 mean_response_bytes=1131.55
+workers=24 round=3 requests=87340 errors=0 seconds=3.000883 successful_qps=29104.764 p50_ms=0.722874 p95_ms=1.911819 p99_ms=2.932413 p999_ms=5.654898 max_ms=11.185963 mean_response_bytes=1131.62
+workers=48 round=1 requests=98995 errors=0 seconds=3.001539 successful_qps=32981.419 p50_ms=1.325601 p95_ms=3.352860 p99_ms=4.747359 p999_ms=6.501094 max_ms=12.215864 mean_response_bytes=1131.44
+workers=48 round=2 requests=97008 errors=0 seconds=3.001602 successful_qps=32318.744 p50_ms=1.345044 p95_ms=3.446255 p99_ms=4.997097 p999_ms=7.611502 max_ms=12.244287 mean_response_bytes=1131.53
+workers=48 round=3 requests=100994 errors=0 seconds=3.001545 successful_qps=33647.338 p50_ms=1.307533 p95_ms=3.295989 p99_ms=4.735500 p999_ms=6.436528 max_ms=11.110475 mean_response_bytes=1131.57
+{"index_bytes": 7608119}
+{"smaps_rollup": "00400000-7fff4650a000 ---p 00000000 00:00 0                              [rollup]\nRss:               90636 kB\nPss:               88598 kB\nPss_Dirty:         81696 kB\nPss_Anon:          81696 kB\nPss_File:           6902 kB\nPss_Shmem:             0 kB\nShared_Clean:       2064 kB\nShared_Dirty:          0 kB\nPrivate_Clean:      6876 kB\nPrivate_Dirty:     81696 kB\nReferenced:        90636 kB\nAnonymous:         81696 kB\nKSM:                   0 kB\nLazyFree:              0 kB\nAnonHugePages:     57344 kB\nShmemPmdMapped:        0 kB\nFilePmdMapped:         0 kB\nShared_Hugetlb:        0 kB\nPrivate_Hugetlb:       0 kB\nSwap:                  0 kB\nSwapPss:               0 kB\nLocked:                0 kB"}

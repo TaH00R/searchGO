@@ -24,3 +24,8 @@ Day 8: [benchmarks](day-08/benchmarks.md) · [service architecture](day-08/archi
 ## Blog use
 
 The progress files are factual engineering notes, not polished first-person articles. Study files distinguish original roadmap recommendations from additional references and known learning discussions. Confirm which sources you personally read before publishing. The Day 6 figures reflect the recorded runs. See [refactor validation](refactor.md) for the current checks and benchmark comparison.
+
+
+## Final benchmark extension
+
+See [Linux competitive results](day-10/linux-benchmarks.md), [Wikipedia scalability](day-10/scalability.md) and [release limitations](day-10/limitations.md). These are historical measurements; final release validation remains pending.

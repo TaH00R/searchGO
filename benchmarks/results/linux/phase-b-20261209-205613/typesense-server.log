@@ -1,0 +1,78 @@
+I20261209 15:55:23.511777     1 typesense_server_utils.cpp:362] Starting Typesense 29.0
+I20261209 15:55:23.511809     1 typesense_server_utils.cpp:365] Typesense is using jemalloc.
+I20261209 15:55:23.511952     1 typesense_server_utils.cpp:432] Thread pool size: 96
+I20261209 15:55:23.518338     1 store.cpp:39] Initializing DB by opening state dir: /data/db
+I20261209 15:55:23.525974     1 store.cpp:39] Initializing DB by opening state dir: /data/meta
+I20261209 15:55:23.534866     1 ratelimit_manager.cpp:546] Loaded 0 rate limit rules.
+I20261209 15:55:23.534880     1 ratelimit_manager.cpp:547] Loaded 0 rate limit bans.
+I20261209 15:55:23.534914     1 typesense_server_utils.cpp:536] Loaded 0 natural language search model(s).
+I20261209 15:55:23.534941     1 typesense_server_utils.cpp:608] Starting API service...
+I20261209 15:55:23.535092     1 http_server.cpp:180] Typesense has started listening on port 8108
+I20261209 15:55:23.535161   359 batched_indexer.cpp:196] Starting batch indexer with 96 threads.
+I20261209 15:55:23.535188   358 typesense_server_utils.cpp:261] Since no --nodes argument is provided, starting a single node Typesense cluster.
+I20261209 15:55:23.535210   361 typesense_server_utils.cpp:551] Conversation garbage collector thread started.
+I20261209 15:55:23.537546   359 batched_indexer.cpp:201] BatchedIndexer skip_index: -9999
+I20261209 15:55:23.537812   469 batched_indexer.cpp:353] Starting reference sequence thread.
+I20261209 15:55:23.538992   358 server.cpp:1181] Server[braft::RaftStatImpl+braft::FileServiceImpl+braft::RaftServiceImpl+braft::CliServiceImpl] is serving on port=8107.
+I20261209 15:55:23.539005   358 server.cpp:1184] Check out http://e81e86f6afe7:8107 in web browser.
+I20261209 15:55:23.539178   358 raft_server.cpp:75] Nodes configuration: 172.17.0.2:8107:8108
+I20261209 15:55:23.539554   358 raft_server.cpp:118] Snapshot does not exist. We will remove db dir and init db fresh.
+I20261209 15:55:23.539798   358 store.cpp:245] rm /data/db success
+I20261209 15:55:23.539813   358 store.cpp:39] Initializing DB by opening state dir: /data/db
+I20261209 15:55:23.546414   358 store.cpp:269] DB open success!
+I20261209 15:55:23.546423   358 raft_server.cpp:598] Loading collections from disk...
+I20261209 15:55:23.546430   358 collection_manager.cpp:385] CollectionManager::load()
+I20261209 15:55:23.546443   358 auth_manager.cpp:35] Indexing 0 API key(s) found on disk.
+I20261209 15:55:23.546448   358 collection_manager.cpp:421] Loading upto 48 collections in parallel, 1000 documents at a time.
+I20261209 15:55:23.546450   358 collection_manager.cpp:430] Found 0 collection(s) on disk.
+I20261209 15:55:23.547163   358 collection_manager.cpp:586] Loaded 0 collection(s).
+I20261209 15:55:23.547554   358 raft_server.cpp:605] Finished loading collections from disk.
+I20261209 15:55:23.547575   358 raft_server.cpp:616] Loaded 0conversation model(s).
+I20261209 15:55:23.547581   358 raft_server.cpp:620] Initializing batched indexer from snapshot state...
+I20261209 15:55:23.547592   358 raft_server.cpp:633] Loaded 0 personalization model(s).
+I20261209 15:55:23.547977   358 log.cpp:690] Use murmurhash32 as the checksum type of appending entries
+W20261209 15:55:23.548003   358 protobuf_file.cpp:91] open file failed, path: /data/state/log/log_meta: FILE_ERROR_NOT_FOUND
+W20261209 15:55:23.548010   358 log.cpp:698] /data/state/log is empty
+I20261209 15:55:23.548766   358 log.cpp:1150] log save_meta /data/state/log/log_meta first_log_index: 1 time: 738
+W20261209 15:55:23.548847   358 protobuf_file.cpp:91] open file failed, path: /data/state/meta/raft_meta: FILE_ERROR_NOT_FOUND
+I20261209 15:55:23.548869   358 raft_meta.cpp:521] Loaded single stable meta, path /data/state/meta term 1 votedfor 0.0.0.0:0:0 time: 18
+I20261209 15:55:23.548882   358 node.cpp:608] node default_group:172.17.0.2:8107:8108 init, term: 1 last_log_id: (index=0,term=0) conf: 172.17.0.2:8107:8108 old_conf: 
+I20261209 15:55:23.548918   358 node.cpp:1645] node default_group:172.17.0.2:8107:8108 term 1 start vote and grant vote self
+I20261209 15:55:23.549576   358 raft_meta.cpp:546] Saved single stable meta, path /data/state/meta term 2 votedfor 172.17.0.2:8107:8108 time: 641
+I20261209 15:55:23.549593   358 node.cpp:1899] node default_group:172.17.0.2:8107:8108 term 2 become leader of group 172.17.0.2:8107:8108 
+I20261209 15:55:23.549924   358 raft_server.cpp:141] Node last_index: 0
+I20261209 15:55:23.549934   358 typesense_server_utils.cpp:309] Typesense peering service is running on 172.17.0.2:8107
+I20261209 15:55:23.549940   358 typesense_server_utils.cpp:310] Snapshot interval configured as: 3600s
+I20261209 15:55:23.549945   358 typesense_server_utils.cpp:311] Snapshot max byte count configured as: 4194304
+W20261209 15:55:23.549952   358 controller.cpp:1550] SIGINT was installed with 1
+I20261209 15:55:23.549968   358 raft_server.cpp:692] Term: 2, pending_queue: 1, last_index: 0, committed: 0, known_applied: 0, applying: 0, pending_writes: 0, queued_writes: 0, local_sequence: 0
+I20261209 15:55:23.549975   385 log.cpp:114] Created new segment `/data/state/log/log_inprogress_00000000000000000001' with fd=23
+W20261209 15:55:23.549975   358 node.cpp:843] [default_group:172.17.0.2:8107:8108 ] Refusing concurrent configuration changing
+E20261209 15:55:23.549997   358 raft_server.cpp:748] Node not ready yet (known_applied_index is 0).
+E20261209 15:55:23.550028   472 raft_server.h:62] Peer refresh failed, error: Doing another configuration change
+I20261209 15:55:23.550633   385 raft_server.h:294] Configuration of this group is 172.17.0.2:8107:8108
+I20261209 15:55:23.550643   385 node.cpp:3298] node default_group:172.17.0.2:8107:8108 reset ConfigurationCtx, new_peers: 172.17.0.2:8107:8108, old_peers: 172.17.0.2:8107:8108
+I20261209 15:55:23.550649   385 raft_server.h:277] Node becomes leader, term: 2
+I20261209 15:55:27.904035   471 log.cpp:536] close a full segment. Current first_index: 1 last_index: 33 raft_sync_segments: 0 will_sync: 1 path: /data/state/log/log_00000000000000000001_00000000000000000033
+I20261209 15:55:27.904275   471 log.cpp:550] Renamed `/data/state/log/log_inprogress_00000000000000000001' to `/data/state/log/log_00000000000000000001_00000000000000000033'
+I20261209 15:55:27.904327   471 log.cpp:114] Created new segment `/data/state/log/log_inprogress_00000000000000000034' with fd=25
+I20261209 15:55:33.550819   358 raft_server.cpp:692] Term: 2, pending_queue: 0, last_index: 57, committed: 57, known_applied: 57, applying: 0, pending_writes: 0, queued_writes: 0, local_sequence: 180072
+I20261209 15:55:33.550873   471 raft_server.h:60] Peer refresh succeeded!
+I20261209 15:55:43.551505   358 raft_server.cpp:692] Term: 2, pending_queue: 0, last_index: 57, committed: 57, known_applied: 57, applying: 0, pending_writes: 0, queued_writes: 0, local_sequence: 180072
+I20261209 15:55:43.551554   390 raft_server.h:60] Peer refresh succeeded!
+I20261209 15:55:53.554142   358 raft_server.cpp:692] Term: 2, pending_queue: 0, last_index: 57, committed: 57, known_applied: 57, applying: 0, pending_writes: 0, queued_writes: 0, local_sequence: 180072
+I20261209 15:55:53.554706   385 raft_server.h:60] Peer refresh succeeded!
+I20261209 15:56:03.556931   358 raft_server.cpp:692] Term: 2, pending_queue: 0, last_index: 57, committed: 57, known_applied: 57, applying: 0, pending_writes: 0, queued_writes: 0, local_sequence: 180072
+I20261209 15:56:03.557853   472 raft_server.h:60] Peer refresh succeeded!
+I20261209 15:56:13.560666   358 raft_server.cpp:692] Term: 2, pending_queue: 0, last_index: 57, committed: 57, known_applied: 57, applying: 0, pending_writes: 0, queued_writes: 0, local_sequence: 180072
+I20261209 15:56:13.561085   385 raft_server.h:60] Peer refresh succeeded!
+I20261209 15:56:23.561664   358 raft_server.cpp:692] Term: 2, pending_queue: 0, last_index: 57, committed: 57, known_applied: 57, applying: 0, pending_writes: 0, queued_writes: 0, local_sequence: 180072
+I20261209 15:56:23.561698   471 raft_server.h:60] Peer refresh succeeded!
+I20261209 15:56:24.552546   359 batched_indexer.cpp:432] Running GC for aborted requests, req map size: 0, reference_q.size: 0
+I20261209 15:56:33.563596   358 raft_server.cpp:692] Term: 2, pending_queue: 0, last_index: 57, committed: 57, known_applied: 57, applying: 0, pending_writes: 0, queued_writes: 0, local_sequence: 180072
+I20261209 15:56:33.564183   390 raft_server.h:60] Peer refresh succeeded!
+I20261209 15:56:43.564944   358 raft_server.cpp:692] Term: 2, pending_queue: 0, last_index: 57, committed: 57, known_applied: 57, applying: 0, pending_writes: 0, queued_writes: 0, local_sequence: 180072
+I20261209 15:56:43.565093   471 raft_server.h:60] Peer refresh succeeded!
+I20261209 15:56:53.569962   358 raft_server.cpp:692] Term: 2, pending_queue: 0, last_index: 57, committed: 57, known_applied: 57, applying: 0, pending_writes: 0, queued_writes: 0, local_sequence: 180072
+I20261209 15:56:53.571110   390 raft_server.h:60] Peer refresh succeeded!
+searchgo-bench-typesense-158108

@@ -1,0 +1,1 @@
+engine=Tantivy docs=5183 build_ms=180.926341 index_bytes=1454727

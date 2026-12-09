@@ -17,6 +17,13 @@ The original ten-day engineering target is met: 60,000 imported AG News document
 
 SearchGO uses about 52 MiB resident memory versus Bleve's 21 MiB in the warm 60k test. It builds smaller indexes and searches faster, but opens more slowly. Memory optimization is deferred to the next version. Bleve scoring statistics differ and the cause is unresolved. No universal performance or relevance superiority claim.
 
-Windows experiments are complete for the configured Bleve comparison. Root go.mod cleanup, clean commit, release binaries, browser automation/security audit, Linux competitors and larger corpora are outstanding. No v1.0 tag is asserted.
+Windows experiments are complete for the configured Bleve comparison. Root go.mod cleanup, clean commit, release binaries, browser automation/security audit, Linux competitor and larger-corpus experiments were subsequently completed. No v1.0 tag is asserted.
 
 See [benchmarks](benchmarks.md), [study](study.md), [relevance](relevance.md), [limitations](limitations.md), [reproduction](reproduction.md), [next steps](next-steps.md).
+
+
+## Linux extension and recovery
+
+Linux extension: Bleve, Tantivy, Lucene and three HTTP services were evaluated. Wikipedia indexes from 60k through 1M were built and HTTP-tested. Recovery preserved 80 Linux result files; final source equivalence and regression checks remain pending.
+
+See [Linux results](linux-benchmarks.md) and [scalability](scalability.md).

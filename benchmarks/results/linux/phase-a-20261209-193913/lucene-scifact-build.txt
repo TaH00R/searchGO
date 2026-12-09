@@ -1,0 +1,1 @@
+engine=Lucene docs=5183 build_ms=685.902277 index_bytes=1255608

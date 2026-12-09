@@ -1,0 +1,54 @@
+=== RUN   TestPhaseAMixed
+mixed engine=SearchGO exact=true workers=1 round=1 samples=2000 qps=24223.123 p50_ns=22982 p95_ns=173128 p99_ns=174916 max_ns=204946 zeros=0
+mixed engine=SearchGO exact=true workers=1 round=2 samples=2000 qps=24064.947 p50_ns=23083 p95_ns=173218 p99_ns=175742 max_ns=209554 zeros=0
+mixed engine=SearchGO exact=true workers=1 round=3 samples=2000 qps=23990.566 p50_ns=22973 p95_ns=173229 p99_ns=178546 max_ns=212616 zeros=0
+mixed engine=SearchGO exact=true workers=1 round=4 samples=2000 qps=24069.270 p50_ns=23066 p95_ns=173218 p99_ns=176435 max_ns=210854 zeros=0
+mixed engine=SearchGO exact=true workers=1 round=5 samples=2000 qps=24022.217 p50_ns=23081 p95_ns=173162 p99_ns=177645 max_ns=212673 zeros=0
+mixed engine=SearchGO exact=true workers=4 round=1 samples=8000 qps=85719.839 p50_ns=23847 p95_ns=177437 p99_ns=182670 max_ns=531525 zeros=0
+mixed engine=SearchGO exact=true workers=4 round=2 samples=8000 qps=91445.575 p50_ns=23692 p95_ns=177808 p99_ns=182127 max_ns=476490 zeros=0
+mixed engine=SearchGO exact=true workers=4 round=3 samples=8000 qps=91721.706 p50_ns=23672 p95_ns=177773 p99_ns=181755 max_ns=426118 zeros=0
+mixed engine=SearchGO exact=true workers=4 round=4 samples=8000 qps=81573.863 p50_ns=24230 p95_ns=177532 p99_ns=235656 max_ns=681823 zeros=0
+mixed engine=SearchGO exact=true workers=4 round=5 samples=8000 qps=86548.970 p50_ns=23739 p95_ns=177188 p99_ns=183574 max_ns=468860 zeros=0
+mixed engine=SearchGO exact=true workers=12 round=1 samples=24000 qps=134307.228 p50_ns=36513 p95_ns=419284 p99_ns=457189 max_ns=2340044 zeros=0
+mixed engine=SearchGO exact=true workers=12 round=2 samples=24000 qps=112294.803 p50_ns=46359 p95_ns=517366 p99_ns=602233 max_ns=2478647 zeros=0
+mixed engine=SearchGO exact=true workers=12 round=3 samples=24000 qps=82080.346 p50_ns=59285 p95_ns=666308 p99_ns=748981 max_ns=3009763 zeros=0
+mixed engine=SearchGO exact=true workers=12 round=4 samples=24000 qps=64162.424 p50_ns=68975 p95_ns=774345 p99_ns=1650513 max_ns=4791838 zeros=0
+mixed engine=SearchGO exact=true workers=12 round=5 samples=24000 qps=68552.322 p50_ns=73794 p95_ns=837511 p99_ns=910244 max_ns=5115755 zeros=0
+mixed engine=SearchGO exact=true workers=24 round=1 samples=48000 qps=68773.626 p50_ns=75385 p95_ns=867714 p99_ns=960204 max_ns=46970026 zeros=0
+mixed engine=SearchGO exact=true workers=24 round=2 samples=48000 qps=65765.839 p50_ns=74842 p95_ns=871802 p99_ns=1964379 max_ns=48658832 zeros=0
+mixed engine=SearchGO exact=true workers=24 round=3 samples=48000 qps=69108.354 p50_ns=74837 p95_ns=863640 p99_ns=970597 max_ns=53311171 zeros=0
+mixed engine=SearchGO exact=true workers=24 round=4 samples=48000 qps=70343.459 p50_ns=74678 p95_ns=845775 p99_ns=929373 max_ns=46793277 zeros=0
+mixed engine=SearchGO exact=true workers=24 round=5 samples=48000 qps=70621.556 p50_ns=73445 p95_ns=843206 p99_ns=1081567 max_ns=42715211 zeros=0
+mixed engine=SearchGO exact=true workers=48 round=1 samples=96000 qps=70797.750 p50_ns=74545 p95_ns=845704 p99_ns=1144887 max_ns=156216859 zeros=0
+mixed engine=SearchGO exact=true workers=48 round=2 samples=96000 qps=71236.005 p50_ns=71282 p95_ns=835505 p99_ns=2470694 max_ns=125138384 zeros=0
+mixed engine=SearchGO exact=true workers=48 round=3 samples=96000 qps=67142.478 p50_ns=72789 p95_ns=837299 p99_ns=2523110 max_ns=135504742 zeros=0
+mixed engine=SearchGO exact=true workers=48 round=4 samples=96000 qps=72071.321 p50_ns=71911 p95_ns=834401 p99_ns=972552 max_ns=123432560 zeros=0
+mixed engine=SearchGO exact=true workers=48 round=5 samples=96000 qps=72982.148 p50_ns=71425 p95_ns=827319 p99_ns=995880 max_ns=164932074 zeros=0
+mixed engine=SearchGO exact=false workers=1 round=1 samples=2000 qps=17049.610 p50_ns=37930 p95_ns=257136 p99_ns=285807 max_ns=661953 zeros=0
+mixed engine=SearchGO exact=false workers=1 round=2 samples=2000 qps=19487.532 p50_ns=33042 p95_ns=146023 p99_ns=252974 max_ns=272852 zeros=0
+mixed engine=SearchGO exact=false workers=1 round=3 samples=2000 qps=20511.109 p50_ns=31221 p95_ns=215155 p99_ns=235168 max_ns=630699 zeros=0
+mixed engine=SearchGO exact=false workers=1 round=4 samples=2000 qps=22108.484 p50_ns=29413 p95_ns=122599 p99_ns=215717 max_ns=340160 zeros=0
+mixed engine=SearchGO exact=false workers=1 round=5 samples=2000 qps=23213.976 p50_ns=27304 p95_ns=114228 p99_ns=204845 max_ns=246870 zeros=0
+mixed engine=SearchGO exact=false workers=4 round=1 samples=8000 qps=80769.906 p50_ns=28215 p95_ns=187995 p99_ns=213224 max_ns=524051 zeros=0
+mixed engine=SearchGO exact=false workers=4 round=2 samples=8000 qps=81120.565 p50_ns=29688 p95_ns=212885 p99_ns=227464 max_ns=525114 zeros=0
+mixed engine=SearchGO exact=false workers=4 round=3 samples=8000 qps=77968.289 p50_ns=31175 p95_ns=224770 p99_ns=235822 max_ns=562124 zeros=0
+mixed engine=SearchGO exact=false workers=4 round=4 samples=8000 qps=69788.817 p50_ns=32941 p95_ns=224630 p99_ns=250136 max_ns=619931 zeros=0
+mixed engine=SearchGO exact=false workers=4 round=5 samples=8000 qps=64535.382 p50_ns=35365 p95_ns=248709 p99_ns=269710 max_ns=693477 zeros=0
+mixed engine=SearchGO exact=false workers=12 round=1 samples=24000 qps=79296.713 p50_ns=59603 p95_ns=603698 p99_ns=1396364 max_ns=10077217 zeros=0
+mixed engine=SearchGO exact=false workers=12 round=2 samples=24000 qps=94793.744 p50_ns=63958 p95_ns=565191 p99_ns=772630 max_ns=4748604 zeros=0
+mixed engine=SearchGO exact=false workers=12 round=3 samples=24000 qps=95240.353 p50_ns=67284 p95_ns=468308 p99_ns=814825 max_ns=2970281 zeros=0
+mixed engine=SearchGO exact=false workers=12 round=4 samples=24000 qps=80911.843 p50_ns=66092 p95_ns=342050 p99_ns=1203759 max_ns=3985700 zeros=0
+mixed engine=SearchGO exact=false workers=12 round=5 samples=24000 qps=91007.533 p50_ns=67478 p95_ns=419210 p99_ns=825305 max_ns=3886266 zeros=0
+mixed engine=SearchGO exact=false workers=24 round=1 samples=48000 qps=88318.357 p50_ns=68227 p95_ns=671946 p99_ns=836504 max_ns=62315274 zeros=0
+mixed engine=SearchGO exact=false workers=24 round=2 samples=48000 qps=89713.211 p50_ns=69981 p95_ns=750210 p99_ns=848832 max_ns=50660244 zeros=0
+mixed engine=SearchGO exact=false workers=24 round=3 samples=48000 qps=91298.967 p50_ns=70273 p95_ns=752158 p99_ns=861687 max_ns=45740795 zeros=0
+mixed engine=SearchGO exact=false workers=24 round=4 samples=48000 qps=88932.740 p50_ns=71545 p95_ns=765623 p99_ns=873755 max_ns=43776287 zeros=0
+mixed engine=SearchGO exact=false workers=24 round=5 samples=48000 qps=88848.617 p50_ns=70640 p95_ns=755338 p99_ns=870367 max_ns=64657960 zeros=0
+mixed engine=SearchGO exact=false workers=48 round=1 samples=96000 qps=90514.216 p50_ns=71420 p95_ns=759356 p99_ns=872358 max_ns=107139251 zeros=0
+mixed engine=SearchGO exact=false workers=48 round=2 samples=96000 qps=85031.739 p50_ns=71935 p95_ns=770855 p99_ns=1583448 max_ns=134557246 zeros=0
+mixed engine=SearchGO exact=false workers=48 round=3 samples=96000 qps=90465.385 p50_ns=71010 p95_ns=750094 p99_ns=873133 max_ns=167342673 zeros=0
+mixed engine=SearchGO exact=false workers=48 round=4 samples=96000 qps=90431.107 p50_ns=71110 p95_ns=754837 p99_ns=916221 max_ns=108848015 zeros=0
+mixed engine=SearchGO exact=false workers=48 round=5 samples=96000 qps=91152.836 p50_ns=70993 p95_ns=751475 p99_ns=872927 max_ns=123290916 zeros=0
+--- PASS: TestPhaseAMixed (25.35s)
+PASS
+ok  	search-engine/benchmarks/comparison/bleve	25.357s

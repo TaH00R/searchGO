@@ -1,0 +1,41 @@
+Indexed 100000 of 100000 documents
+Skipped 0 duplicates and 0 empty documents
+Saved data/benchmarks/scalability/wikipedia-100k.sgidx
+
+========== INDEX STATISTICS ==========
+Documents: 100000
+Vocabulary: 709818
+Total tokens: 48853125
+Total postings: 22818601
+Average document length: 488.53
+======================================
+
+========== STORAGE STATISTICS ==========
+Format: sgidx
+File size: 64457444 bytes
+File size: 61.471 MiB
+Bytes per document: 644.57
+========================================
+	Command being timed: "./bin/searchgo-indexer -input data/benchmarks/scalability/wikipedia-100k.jsonl -output data/benchmarks/scalability/wikipedia-100k.sgidx -format sgidx"
+	User time (seconds): 11.98
+	System time (seconds): 0.31
+	Percent of CPU this job got: 108%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:11.31
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1134740
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 1
+	Minor (reclaiming a frame) page faults: 81366
+	Voluntary context switches: 7671
+	Involuntary context switches: 1034
+	Swaps: 0
+	File system inputs: 19208
+	File system outputs: 126344
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

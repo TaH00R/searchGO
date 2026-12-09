@@ -20,12 +20,12 @@ type BinaryLoadLimits struct {
 
 func DefaultBinaryLoadLimits() BinaryLoadLimits {
 	return BinaryLoadLimits{
-		MaxFileSize:   256 << 20,
+		MaxFileSize:   1 << 30,
 		MaxDocuments:  2_000_000,
-		MaxTerms:      2_000_000,
-		MaxPostings:   32_000_000,
+		MaxTerms:      5_000_000,
+		MaxPostings:   250_000_000,
 		MaxTermLength: 64 << 10,
-		MaxTermBytes:  64 << 20,
+		MaxTermBytes:  128 << 20,
 	}
 }
 

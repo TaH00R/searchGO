@@ -1,0 +1,57 @@
+{"engine": "typesense", "ready_seconds": 3.6857716719987366}
+{"engine": "typesense", "index_ingest_seconds": 1.8267368849992636}
+{"profile": "strict", "query": "new york", "expected": 3109, "observed": 3109, "exact_flag": null}
+{"profile": "strict", "query": "microsoft windows", "expected": 595, "observed": 595, "exact_flag": null}
+{"profile": "strict", "query": "oil prices", "expected": 1506, "observed": 1506, "exact_flag": null}
+{"profile": "strict", "query": "world cup", "expected": 511, "observed": 511, "exact_flag": null}
+{"profile": "strict", "query": "computer", "expected": 1259, "observed": 1259, "exact_flag": null}
+{"profile": "strict", "query": "the", "expected": 48661, "observed": 48661, "exact_flag": null}
+{"profile": "strict", "query": "international technology market", "expected": 4, "observed": 4, "exact_flag": null}
+{"profile": "strict", "query": "government economic policy", "expected": 2, "observed": 2, "exact_flag": null}
+{"profile": "strict", "query": "football championship results", "expected": 0, "observed": 0, "exact_flag": null}
+{"profile": "strict", "query": "zzznomatchzzz", "expected": 0, "observed": 0, "exact_flag": null}
+{"profile": "strict", "mismatches": 0}
+workers=1 round=1 requests=2106 errors=0 seconds=3.005912 successful_qps=700.619 p50_ms=0.587199 p95_ms=8.161477 p99_ms=9.581434 p999_ms=11.750780 max_ms=12.223268 mean_response_bytes=2081.21
+workers=1 round=2 requests=1977 errors=0 seconds=3.000078 successful_qps=658.983 p50_ms=0.688801 p95_ms=8.216645 p99_ms=9.539964 p999_ms=11.336480 max_ms=11.766331 mean_response_bytes=2081.02
+workers=1 round=3 requests=2013 errors=0 seconds=3.000510 successful_qps=670.886 p50_ms=0.667333 p95_ms=8.195222 p99_ms=9.547157 p999_ms=10.955652 max_ms=12.309272 mean_response_bytes=2079.93
+workers=4 round=1 requests=7802 errors=0 seconds=3.006081 successful_qps=2595.406 p50_ms=0.585189 p95_ms=8.888327 p99_ms=11.738725 p999_ms=12.116907 max_ms=12.767239 mean_response_bytes=2079.98
+workers=4 round=2 requests=7726 errors=0 seconds=3.009973 successful_qps=2566.801 p50_ms=0.596837 p95_ms=8.979923 p99_ms=11.678129 p999_ms=12.833173 max_ms=17.836096 mean_response_bytes=2080.49
+workers=4 round=3 requests=7740 errors=0 seconds=3.008698 successful_qps=2572.541 p50_ms=0.594633 p95_ms=8.961021 p99_ms=11.654072 p999_ms=12.965052 max_ms=13.972364 mean_response_bytes=2080.11
+workers=12 round=1 requests=11679 errors=0 seconds=3.012664 successful_qps=3876.635 p50_ms=1.100218 p95_ms=14.647097 p99_ms=29.971399 p999_ms=44.331855 max_ms=65.588581 mean_response_bytes=2079.47
+workers=12 round=2 requests=7174 errors=0 seconds=3.020756 successful_qps=2374.902 p50_ms=2.116952 p95_ms=28.102223 p99_ms=33.303130 p999_ms=40.852963 max_ms=47.751684 mean_response_bytes=2082.30
+workers=12 round=3 requests=6992 errors=0 seconds=3.016494 successful_qps=2317.923 p50_ms=2.177382 p95_ms=28.338798 p99_ms=34.552633 p999_ms=44.282910 max_ms=51.388115 mean_response_bytes=2082.84
+workers=24 round=1 requests=7693 errors=0 seconds=3.024224 successful_qps=2543.793 p50_ms=4.688391 p95_ms=45.803655 p99_ms=59.600378 p999_ms=73.413336 max_ms=79.315904 mean_response_bytes=2083.82
+workers=24 round=2 requests=7509 errors=0 seconds=3.020390 successful_qps=2486.103 p50_ms=5.034595 p95_ms=45.544785 p99_ms=59.452186 p999_ms=72.020431 max_ms=79.397118 mean_response_bytes=2083.09
+workers=24 round=3 requests=7340 errors=0 seconds=3.024851 successful_qps=2426.566 p50_ms=5.170256 p95_ms=45.269550 p99_ms=60.399744 p999_ms=92.547292 max_ms=145.028727 mean_response_bytes=2083.16
+workers=48 round=1 requests=7613 errors=0 seconds=3.046132 successful_qps=2499.235 p50_ms=9.856006 p95_ms=87.348002 p99_ms=140.179583 p999_ms=182.549283 max_ms=194.306902 mean_response_bytes=2086.52
+workers=48 round=2 requests=7282 errors=0 seconds=3.033913 successful_qps=2400.200 p50_ms=10.985319 p95_ms=87.741487 p99_ms=139.977903 p999_ms=172.853105 max_ms=183.072861 mean_response_bytes=2084.77
+workers=48 round=3 requests=7826 errors=0 seconds=3.045255 successful_qps=2569.899 p50_ms=9.780546 p95_ms=85.433849 p99_ms=126.524072 p999_ms=163.508283 max_ms=167.723164 mean_response_bytes=2084.59
+{"profile": "native", "query": "new york", "expected": 3109, "observed": 3129, "exact_flag": null}
+{"profile": "native", "query": "microsoft windows", "expected": 595, "observed": 596, "exact_flag": null}
+{"profile": "native", "query": "oil prices", "expected": 1506, "observed": 1506, "exact_flag": null}
+{"profile": "native", "query": "world cup", "expected": 511, "observed": 512, "exact_flag": null}
+{"profile": "native", "query": "computer", "expected": 1259, "observed": 1687, "exact_flag": null}
+{"profile": "native", "query": "the", "expected": 48661, "observed": 49920, "exact_flag": null}
+{"profile": "native", "query": "international technology market", "expected": 4, "observed": 5, "exact_flag": null}
+{"profile": "native", "query": "government economic policy", "expected": 2, "observed": 2, "exact_flag": null}
+{"profile": "native", "query": "football championship results", "expected": 0, "observed": 12, "exact_flag": null}
+{"profile": "native", "query": "zzznomatchzzz", "expected": 0, "observed": 0, "exact_flag": null}
+{"profile": "native", "mismatches": 7}
+workers=1 round=1 requests=1413 errors=0 seconds=3.001081 successful_qps=470.830 p50_ms=0.934402 p95_ms=9.370897 p99_ms=13.236538 p999_ms=17.306914 max_ms=17.558637 mean_response_bytes=2390.90
+workers=1 round=2 requests=1482 errors=0 seconds=3.000608 successful_qps=493.900 p50_ms=0.936904 p95_ms=9.251747 p99_ms=10.043383 p999_ms=12.737350 max_ms=13.565498 mean_response_bytes=2390.38
+workers=1 round=3 requests=1506 errors=0 seconds=3.006370 successful_qps=500.936 p50_ms=0.933862 p95_ms=9.219694 p99_ms=9.579197 p999_ms=12.322161 max_ms=12.767205 mean_response_bytes=2392.04
+workers=4 round=1 requests=4112 errors=0 seconds=3.008795 successful_qps=1366.660 p50_ms=1.253346 p95_ms=14.211169 p99_ms=17.713736 p999_ms=18.653338 max_ms=20.568770 mean_response_bytes=2391.79
+workers=4 round=2 requests=4005 errors=0 seconds=3.010512 successful_qps=1330.339 p50_ms=1.242367 p95_ms=13.892374 p99_ms=17.233658 p999_ms=18.834581 max_ms=21.096642 mean_response_bytes=2391.98
+workers=4 round=3 requests=3930 errors=0 seconds=3.002721 successful_qps=1308.813 p50_ms=1.265474 p95_ms=14.299591 p99_ms=17.846263 p999_ms=19.282758 max_ms=21.250119 mean_response_bytes=2390.83
+workers=12 round=1 requests=5747 errors=0 seconds=3.024513 successful_qps=1900.140 p50_ms=2.719996 p95_ms=29.468369 p99_ms=36.456243 p999_ms=42.254687 max_ms=50.673556 mean_response_bytes=2392.24
+workers=12 round=2 requests=5813 errors=0 seconds=3.008832 successful_qps=1931.979 p50_ms=2.668035 p95_ms=29.418334 p99_ms=34.691110 p999_ms=41.430495 max_ms=43.477224 mean_response_bytes=2391.51
+workers=12 round=3 requests=5441 errors=0 seconds=3.024041 successful_qps=1799.248 p50_ms=2.922718 p95_ms=30.168846 p99_ms=36.173413 p999_ms=56.255856 max_ms=71.873835 mean_response_bytes=2392.99
+workers=24 round=1 requests=5891 errors=0 seconds=3.018846 successful_qps=1951.408 p50_ms=6.504979 p95_ms=51.482188 p99_ms=68.457037 p999_ms=86.621937 max_ms=101.624772 mean_response_bytes=2393.55
+workers=24 round=2 requests=5902 errors=0 seconds=3.025719 successful_qps=1950.611 p50_ms=6.671557 p95_ms=51.828392 p99_ms=67.460287 p999_ms=84.844569 max_ms=104.582771 mean_response_bytes=2392.44
+workers=24 round=3 requests=5676 errors=0 seconds=3.030118 successful_qps=1873.194 p50_ms=6.946004 p95_ms=51.461213 p99_ms=69.476223 p999_ms=88.967447 max_ms=104.283293 mean_response_bytes=2393.13
+workers=48 round=1 requests=5991 errors=0 seconds=3.041330 successful_qps=1969.862 p50_ms=12.716275 p95_ms=101.897730 p99_ms=159.418814 p999_ms=200.622328 max_ms=206.261186 mean_response_bytes=2394.03
+workers=48 round=2 requests=5677 errors=0 seconds=3.050671 successful_qps=1860.902 p50_ms=14.043403 p95_ms=103.762353 p99_ms=161.387501 p999_ms=206.627730 max_ms=263.940023 mean_response_bytes=2396.30
+workers=48 round=3 requests=5945 errors=0 seconds=3.046567 successful_qps=1951.376 p50_ms=13.079282 p95_ms=103.559702 p99_ms=158.827475 p999_ms=186.339477 max_ms=203.124186 mean_response_bytes=2393.76
+{"container_stats": "{\"BlockIO\":\"46.1MB / 63MB\",\"CPUPerc\":\"0.27%\",\"Container\":\"searchgo-bench-typesense-158108\",\"ID\":\"e81e86f6afe7\",\"MemPerc\":\"2.03%\",\"MemUsage\":\"317.8MiB / 15.32GiB\",\"Name\":\"searchgo-bench-typesense-158108\",\"NetIO\":\"88.8MB / 415MB\",\"PIDs\":\"435\"}"}
+{"container_rootfs": "0"}
+{"smaps_rollup": "555ff833d000-7fffd4105000 ---p 00000000 00:00 0                          [rollup]\nRss:              316156 kB\nPss:              316144 kB\nPss_Dirty:        270704 kB\nPss_Anon:         270704 kB\nPss_File:          45440 kB\nPss_Shmem:             0 kB\nShared_Clean:         12 kB\nShared_Dirty:          0 kB\nPrivate_Clean:     45440 kB\nPrivate_Dirty:    270704 kB\nReferenced:       308864 kB\nAnonymous:        270704 kB\nKSM:                   0 kB\nLazyFree:              0 kB\nAnonHugePages:     61440 kB\nShmemPmdMapped:        0 kB\nFilePmdMapped:         0 kB\nShared_Hugetlb:        0 kB\nPrivate_Hugetlb:       0 kB\nSwap:                  0 kB\nSwapPss:               0 kB\nLocked:                0 kB"}

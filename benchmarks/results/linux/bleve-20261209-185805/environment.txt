@@ -1,0 +1,167 @@
+2026-12-09T18:58:05+05:30
+Linux cachyos-nitrov15 7.3.8-1-cachyos #1 SMP PREEMPT_DYNAMIC Mon, 07 Dec 2026 10:17:12 +0000 x86_64 GNU/Linux
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           39 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  12
+On-line CPU(s) list:                     0-11
+Vendor ID:                               GenuineIntel
+Model name:                              13th Gen Intel(R) Core(TM) i5-13420H
+CPU family:                              6
+Model:                                   186
+Thread(s) per core:                      2
+Core(s) per socket:                      8
+Socket(s):                               1
+Stepping:                                2
+Microcode version:                       0x6136
+CPU(s) scaling MHz:                      66%
+CPU max MHz:                             4600.0000
+CPU min MHz:                             400.0000
+BogoMIPS:                                5222.40
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt clwb intel_pt sha_ni xsaveopt xsavec xgetbv1 xsaves split_lock_detect user_shstk avx_vnni dtherm ida arat pln pts hwp hwp_notify hwp_act_window hwp_epp hwp_pkg_req hfi vnmi umip pku ospke waitpkg gfni vaes vpclmulqdq rdpid movdiri movdir64b fsrm md_clear serialize arch_lbr ibt flush_l1d arch_capabilities
+Virtualization:                          VT-x
+L1d cache:                               320 KiB (8 instances)
+L1i cache:                               384 KiB (8 instances)
+L2 cache:                                7 MiB (5 instances)
+L3 cache:                                12 MiB (1 instance)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-11
+Vulnerability Gather data sampling:      Not affected
+Vulnerability Ghostwrite:                Not affected
+Vulnerability Indirect target selection: Not affected
+Vulnerability Itlb multihit:             Not affected
+Vulnerability L1tf:                      Not affected
+Vulnerability Mds:                       Not affected
+Vulnerability Meltdown:                  Not affected
+Vulnerability Mmio stale data:           Not affected
+Vulnerability Old microcode:             Not affected
+Vulnerability Reg file data sampling:    Mitigation; Clear Register File
+Vulnerability Retbleed:                  Not affected
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS SW sequence; BHI BHI_DIS_S
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Mitigation; IBPB before exit to userspace
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       3.5Gi       6.9Gi       541Mi       5.5Gi        11Gi
+Swap:           15Gi       550Mi        14Gi
+TARGET SOURCE                 FSTYPE OPTIONS
+/home  /dev/nvme1n1p2[/@home] btrfs  rw,noatime,compress=zstd:1,ssd,discard=async,space_cache=v2,subvolid=257,subvol=/@home
+go version go1.27.4-X:nodwarf5 linux/amd64
+v1
+1
+
+32b2cec9d8b391a9d6dddcedcc817347866442e9
+M  ../../../.gitignore
+M  ../../../README.md
+M  ../../README.md
+M  parallel_test.go
+M  ../../results/day-08/network/capacity-12-metrics.json
+M  ../../results/day-08/network/capacity-128-metrics.json
+M  ../../results/day-08/network/capacity-16-metrics.json
+M  ../../results/day-08/network/capacity-256-metrics.json
+M  ../../results/day-08/network/capacity-32-metrics.json
+M  ../../results/day-08/network/capacity-64-metrics.json
+M  ../../results/day-08/network/capacity-8-metrics.json
+M  ../../results/day-09/vocabulary-and-regression.txt
+A  ../../results/linux/environment.txt
+M  ../../../data/benchmarks/scifact/qrels/test.tsv
+M  ../../../data/benchmarks/scifact/qrels/train.tsv
+M  ../../../docs/day-07/benchmarks.md
+M  ../../../docs/day-07/progress.md
+M  ../../../docs/day-07/sgidx-specification.md
+M  ../../../docs/day-07/study.md
+M  ../../../docs/refactor.md
+M  ../../../internal/webui/assets/app.js
+M  ../../../internal/webui/assets/index.html
+M  ../../../internal/webui/assets/style.css
+?? latency_linux_test.go
+?? memory_linux_test.go
+?? run-linux-bleve.sh
+?? ../../results/linux/bleve-20261209-185805/
+?? ../../results/linux/bleve-sequential.txt
+?? ../../results/linux/original-governors.txt
+search-engine/benchmarks/comparison/bleve
+github.com/RoaringBitmap/roaring/v2 v2.14.5
+github.com/bits-and-blooms/bitset v1.24.2
+github.com/blevesearch/bleve/v2 v2.6.4
+github.com/blevesearch/bleve_index_api v1.4.1
+github.com/blevesearch/geo v0.2.8
+github.com/blevesearch/go-faiss v1.1.5
+github.com/blevesearch/go-metrics v0.0.0-20201227073835-cf1acfcdf475
+github.com/blevesearch/go-porterstemmer v1.0.3
+github.com/blevesearch/goleveldb v1.0.1
+github.com/blevesearch/gtreap v0.1.1
+github.com/blevesearch/mmap-go v1.2.0
+github.com/blevesearch/scorch_segment_api/v2 v2.4.11
+github.com/blevesearch/segment v0.9.1
+github.com/blevesearch/snowball v0.6.1
+github.com/blevesearch/snowballstem v0.9.0
+github.com/blevesearch/stempel v0.2.0
+github.com/blevesearch/upsidedown_store_api v1.0.2
+github.com/blevesearch/vellum v1.2.1
+github.com/blevesearch/zapx/v11 v11.4.3
+github.com/blevesearch/zapx/v12 v12.4.3
+github.com/blevesearch/zapx/v13 v13.4.3
+github.com/blevesearch/zapx/v14 v14.4.3
+github.com/blevesearch/zapx/v15 v15.4.3
+github.com/blevesearch/zapx/v16 v16.3.4
+github.com/blevesearch/zapx/v17 v17.2.5
+github.com/couchbase/ghistogram v0.1.0
+github.com/couchbase/moss v0.2.0
+github.com/davecgh/go-spew v1.1.1
+github.com/dustin/go-humanize v1.1.0
+github.com/gofrs/flock v0.13.2
+github.com/golang/protobuf v1.5.0
+github.com/golang/snappy v1.0.0
+github.com/google/go-cmp v0.7.0
+github.com/google/gofuzz v1.2.0
+github.com/google/uuid v1.6.0
+github.com/inconshreveable/mousetrap v1.1.0
+github.com/json-iterator/go v0.0.0-20171115153421-f7279a603ede
+github.com/kljensen/snowball v0.10.0
+github.com/mattn/go-isatty v0.0.24
+github.com/mdempsky/unconvert v0.0.0-20250216222326-4a038b3d31f5
+github.com/mschoch/smat v0.2.0
+github.com/ncruces/go-strftime v1.1.0
+github.com/pmezard/go-difflib v1.0.0
+github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+github.com/spf13/cobra v1.10.2
+github.com/spf13/pflag v1.0.9
+github.com/stretchr/testify v1.11.1
+github.com/temoto/robotstxt v1.1.2
+go.etcd.io/bbolt v1.4.0
+go.etcd.io/gofail v0.2.0
+golang.org/x/crypto v0.59.0
+golang.org/x/mod v0.42.0
+golang.org/x/net v0.63.0
+golang.org/x/sync v0.25.0
+golang.org/x/sys v0.50.0
+golang.org/x/term v0.48.0
+golang.org/x/text v0.44.0
+golang.org/x/tools v0.52.0
+golang.org/x/xerrors v0.0.0-20191204190536-9bdfabe68543
+google.golang.org/protobuf v1.36.6
+gopkg.in/yaml.v3 v3.0.1
+modernc.org/libc v1.80.1
+modernc.org/mathutil v1.7.1
+modernc.org/memory v1.12.1
+modernc.org/sqlite v1.64.0
+search-engine v0.0.0 => ../../..
+8b74f01b8497cc297908e9660de42c22b385a15d489816535e2205cb89421328  /home/tahoor/projects/search_engine/data/ag-news.jsonl
+performance
+performance
+performance
+performance
+performance
+performance
+performance
+performance
+performance
+performance
+performance
+performance

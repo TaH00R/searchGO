@@ -1,0 +1,224 @@
+engine=Tantivy documents=60000
+build_ms=254.853345
+index_bytes=4069582
+open_ms=0.241646
+correctness mode=and query="new york" matches=3109
+correctness mode=and query="microsoft windows" matches=595
+correctness mode=and query="oil prices" matches=1506
+correctness mode=and query="world cup" matches=511
+correctness mode=and query="computer" matches=1259
+correctness mode=and query="the" matches=48661
+correctness mode=and query="international technology market" matches=4
+correctness mode=and query="government economic policy" matches=2
+correctness mode=and query="football championship results" matches=0
+correctness mode=and query="zzznomatchzzz" matches=0
+correctness mode=or query="new york" matches=9079
+correctness mode=or query="microsoft windows" matches=2101
+correctness mode=or query="oil prices" matches=3057
+correctness mode=or query="world cup" matches=4347
+correctness mode=or query="computer" matches=1259
+correctness mode=or query="the" matches=48661
+correctness mode=or query="international technology market" matches=4585
+correctness mode=or query="government economic policy" matches=3242
+correctness mode=or query="football championship results" matches=1573
+correctness mode=or query="zzznomatchzzz" matches=0
+benchmark engine=Tantivy exact=true mode=and query="new york" round=1 operations=44160 ns_op=45304.569 qps=22072.829
+benchmark engine=Tantivy exact=true mode=and query="new york" round=2 operations=44800 ns_op=44670.863 qps=22385.957
+benchmark engine=Tantivy exact=true mode=and query="new york" round=3 operations=45504 ns_op=43981.845 qps=22736.654
+benchmark engine=Tantivy exact=true mode=and query="new york" round=4 operations=44480 ns_op=44993.960 qps=22225.205
+benchmark engine=Tantivy exact=true mode=and query="new york" round=5 operations=41088 ns_op=48705.007 qps=20531.770
+benchmark engine=Tantivy exact=true mode=and query="microsoft windows" round=1 operations=132032 ns_op=15154.147 qps=65988.538
+benchmark engine=Tantivy exact=true mode=and query="microsoft windows" round=2 operations=131264 ns_op=15237.112 qps=65629.233
+benchmark engine=Tantivy exact=true mode=and query="microsoft windows" round=3 operations=131904 ns_op=15166.509 qps=65934.751
+benchmark engine=Tantivy exact=true mode=and query="microsoft windows" round=4 operations=130112 ns_op=15373.810 qps=65045.686
+benchmark engine=Tantivy exact=true mode=and query="microsoft windows" round=5 operations=130560 ns_op=15319.815 qps=65274.939
+benchmark engine=Tantivy exact=true mode=and query="oil prices" round=1 operations=64384 ns_op=31067.576 qps=32187.900
+benchmark engine=Tantivy exact=true mode=and query="oil prices" round=2 operations=61888 ns_op=32331.928 qps=30929.179
+benchmark engine=Tantivy exact=true mode=and query="oil prices" round=3 operations=64192 ns_op=31165.594 qps=32086.666
+benchmark engine=Tantivy exact=true mode=and query="oil prices" round=4 operations=64256 ns_op=31143.670 qps=32109.253
+benchmark engine=Tantivy exact=true mode=and query="oil prices" round=5 operations=64384 ns_op=31084.514 qps=32170.360
+benchmark engine=Tantivy exact=true mode=and query="world cup" round=1 operations=100096 ns_op=19993.080 qps=50017.305
+benchmark engine=Tantivy exact=true mode=and query="world cup" round=2 operations=99392 ns_op=20124.406 qps=49690.908
+benchmark engine=Tantivy exact=true mode=and query="world cup" round=3 operations=99648 ns_op=20072.874 qps=49818.476
+benchmark engine=Tantivy exact=true mode=and query="world cup" round=4 operations=99520 ns_op=20102.517 qps=49745.015
+benchmark engine=Tantivy exact=true mode=and query="world cup" round=5 operations=99712 ns_op=20062.116 qps=49845.190
+benchmark engine=Tantivy exact=true mode=and query="computer" round=1 operations=244544 ns_op=8180.113 qps=122247.700
+benchmark engine=Tantivy exact=true mode=and query="computer" round=2 operations=243648 ns_op=8208.947 qps=121818.311
+benchmark engine=Tantivy exact=true mode=and query="computer" round=3 operations=244544 ns_op=8180.060 qps=122248.490
+benchmark engine=Tantivy exact=true mode=and query="computer" round=4 operations=244032 ns_op=8195.911 qps=122012.067
+benchmark engine=Tantivy exact=true mode=and query="computer" round=5 operations=244032 ns_op=8197.207 qps=121992.771
+benchmark engine=Tantivy exact=true mode=and query="the" round=1 operations=9088 ns_op=221452.920 qps=4515.632
+benchmark engine=Tantivy exact=true mode=and query="the" round=2 operations=9024 ns_op=221979.165 qps=4504.927
+benchmark engine=Tantivy exact=true mode=and query="the" round=3 operations=9024 ns_op=223032.280 qps=4483.656
+benchmark engine=Tantivy exact=true mode=and query="the" round=4 operations=8896 ns_op=226395.198 qps=4417.055
+benchmark engine=Tantivy exact=true mode=and query="the" round=5 operations=9024 ns_op=222180.112 qps=4500.853
+benchmark engine=Tantivy exact=true mode=and query="international technology market" round=1 operations=92096 ns_op=21721.887 qps=46036.517
+benchmark engine=Tantivy exact=true mode=and query="international technology market" round=2 operations=91456 ns_op=21873.100 qps=45718.258
+benchmark engine=Tantivy exact=true mode=and query="international technology market" round=3 operations=91904 ns_op=21768.448 qps=45938.047
+benchmark engine=Tantivy exact=true mode=and query="international technology market" round=4 operations=92096 ns_op=21728.262 qps=46023.009
+benchmark engine=Tantivy exact=true mode=and query="international technology market" round=5 operations=92224 ns_op=21696.847 qps=46089.645
+benchmark engine=Tantivy exact=true mode=and query="government economic policy" round=1 operations=228864 ns_op=8739.090 qps=114428.393
+benchmark engine=Tantivy exact=true mode=and query="government economic policy" round=2 operations=227008 ns_op=8811.462 qps=113488.545
+benchmark engine=Tantivy exact=true mode=and query="government economic policy" round=3 operations=227328 ns_op=8799.892 qps=113637.760
+benchmark engine=Tantivy exact=true mode=and query="government economic policy" round=4 operations=227584 ns_op=8788.975 qps=113778.913
+benchmark engine=Tantivy exact=true mode=and query="government economic policy" round=5 operations=228928 ns_op=8737.433 qps=114450.088
+benchmark engine=Tantivy exact=true mode=and query="football championship results" round=1 operations=219904 ns_op=9097.356 qps=109922.050
+benchmark engine=Tantivy exact=true mode=and query="football championship results" round=2 operations=219904 ns_op=9096.994 qps=109926.416
+benchmark engine=Tantivy exact=true mode=and query="football championship results" round=3 operations=219968 ns_op=9092.302 qps=109983.146
+benchmark engine=Tantivy exact=true mode=and query="football championship results" round=4 operations=219072 ns_op=9129.574 qps=109534.134
+benchmark engine=Tantivy exact=true mode=and query="football championship results" round=5 operations=220096 ns_op=9087.297 qps=110043.718
+benchmark engine=Tantivy exact=true mode=and query="zzznomatchzzz" round=1 operations=2531008 ns_op=790.204 qps=1265495.900
+benchmark engine=Tantivy exact=true mode=and query="zzznomatchzzz" round=2 operations=2550144 ns_op=784.273 qps=1275065.732
+benchmark engine=Tantivy exact=true mode=and query="zzznomatchzzz" round=3 operations=2551872 ns_op=783.741 qps=1275932.047
+benchmark engine=Tantivy exact=true mode=and query="zzznomatchzzz" round=4 operations=2555200 ns_op=782.721 qps=1277593.754
+benchmark engine=Tantivy exact=true mode=and query="zzznomatchzzz" round=5 operations=2552640 ns_op=783.504 qps=1276317.576
+benchmark engine=Tantivy exact=true mode=or query="new york" round=1 operations=32768 ns_op=61080.657 qps=16371.795
+benchmark engine=Tantivy exact=true mode=or query="new york" round=2 operations=32640 ns_op=61307.211 qps=16311.295
+benchmark engine=Tantivy exact=true mode=or query="new york" round=3 operations=32704 ns_op=61219.079 qps=16334.777
+benchmark engine=Tantivy exact=true mode=or query="new york" round=4 operations=32320 ns_op=61971.508 qps=16136.448
+benchmark engine=Tantivy exact=true mode=or query="new york" round=5 operations=32448 ns_op=61731.601 qps=16199.159
+benchmark engine=Tantivy exact=true mode=or query="microsoft windows" round=1 operations=106496 ns_op=18783.517 qps=53238.167
+benchmark engine=Tantivy exact=true mode=or query="microsoft windows" round=2 operations=98240 ns_op=20365.398 qps=49102.896
+benchmark engine=Tantivy exact=true mode=or query="microsoft windows" round=3 operations=89664 ns_op=22309.397 qps=44824.160
+benchmark engine=Tantivy exact=true mode=or query="microsoft windows" round=4 operations=93312 ns_op=21437.960 qps=46646.229
+benchmark engine=Tantivy exact=true mode=or query="microsoft windows" round=5 operations=94144 ns_op=21248.972 qps=47061.099
+benchmark engine=Tantivy exact=true mode=or query="oil prices" round=1 operations=66560 ns_op=30048.961 qps=33279.020
+benchmark engine=Tantivy exact=true mode=or query="oil prices" round=2 operations=69824 ns_op=28658.854 qps=34893.230
+benchmark engine=Tantivy exact=true mode=or query="oil prices" round=3 operations=70208 ns_op=28508.501 qps=35077.257
+benchmark engine=Tantivy exact=true mode=or query="oil prices" round=4 operations=69120 ns_op=28947.723 qps=34545.031
+benchmark engine=Tantivy exact=true mode=or query="oil prices" round=5 operations=73408 ns_op=27260.285 qps=36683.402
+benchmark engine=Tantivy exact=true mode=or query="world cup" round=1 operations=59904 ns_op=33406.093 qps=29934.659
+benchmark engine=Tantivy exact=true mode=or query="world cup" round=2 operations=60224 ns_op=33237.832 qps=30086.198
+benchmark engine=Tantivy exact=true mode=or query="world cup" round=3 operations=60032 ns_op=33338.693 qps=29995.177
+benchmark engine=Tantivy exact=true mode=or query="world cup" round=4 operations=60992 ns_op=32796.516 qps=30491.044
+benchmark engine=Tantivy exact=true mode=or query="world cup" round=5 operations=62208 ns_op=32159.372 qps=31095.134
+benchmark engine=Tantivy exact=true mode=or query="computer" round=1 operations=232704 ns_op=8596.685 qps=116323.909
+benchmark engine=Tantivy exact=true mode=or query="computer" round=2 operations=236160 ns_op=8470.348 qps=118058.899
+benchmark engine=Tantivy exact=true mode=or query="computer" round=3 operations=231040 ns_op=8657.885 qps=115501.653
+benchmark engine=Tantivy exact=true mode=or query="computer" round=4 operations=236224 ns_op=8467.561 qps=118097.756
+benchmark engine=Tantivy exact=true mode=or query="computer" round=5 operations=237888 ns_op=8408.116 qps=118932.704
+benchmark engine=Tantivy exact=true mode=or query="the" round=1 operations=8768 ns_op=228468.603 qps=4376.969
+benchmark engine=Tantivy exact=true mode=or query="the" round=2 operations=8896 ns_op=225211.218 qps=4440.276
+benchmark engine=Tantivy exact=true mode=or query="the" round=3 operations=8832 ns_op=226884.503 qps=4407.529
+benchmark engine=Tantivy exact=true mode=or query="the" round=4 operations=8960 ns_op=223964.912 qps=4464.985
+benchmark engine=Tantivy exact=true mode=or query="the" round=5 operations=8960 ns_op=224022.989 qps=4463.828
+benchmark engine=Tantivy exact=true mode=or query="international technology market" round=1 operations=57088 ns_op=35037.109 qps=28541.168
+benchmark engine=Tantivy exact=true mode=or query="international technology market" round=2 operations=57984 ns_op=34513.993 qps=28973.756
+benchmark engine=Tantivy exact=true mode=or query="international technology market" round=3 operations=55872 ns_op=35808.593 qps=27926.258
+benchmark engine=Tantivy exact=true mode=or query="international technology market" round=4 operations=57472 ns_op=34820.845 qps=28718.430
+benchmark engine=Tantivy exact=true mode=or query="international technology market" round=5 operations=58048 ns_op=34490.334 qps=28993.630
+benchmark engine=Tantivy exact=true mode=or query="government economic policy" round=1 operations=72448 ns_op=27617.875 qps=36208.434
+benchmark engine=Tantivy exact=true mode=or query="government economic policy" round=2 operations=74880 ns_op=26725.482 qps=37417.473
+benchmark engine=Tantivy exact=true mode=or query="government economic policy" round=3 operations=74048 ns_op=27027.528 qps=36999.315
+benchmark engine=Tantivy exact=true mode=or query="government economic policy" round=4 operations=75136 ns_op=26620.016 qps=37565.717
+benchmark engine=Tantivy exact=true mode=or query="government economic policy" round=5 operations=74368 ns_op=26904.295 qps=37168.786
+benchmark engine=Tantivy exact=true mode=or query="football championship results" round=1 operations=127104 ns_op=15738.071 qps=63540.188
+benchmark engine=Tantivy exact=true mode=or query="football championship results" round=2 operations=129472 ns_op=15453.864 qps=64708.737
+benchmark engine=Tantivy exact=true mode=or query="football championship results" round=3 operations=124864 ns_op=16023.787 qps=62407.219
+benchmark engine=Tantivy exact=true mode=or query="football championship results" round=4 operations=128832 ns_op=15524.895 qps=64412.675
+benchmark engine=Tantivy exact=true mode=or query="football championship results" round=5 operations=129856 ns_op=15407.135 qps=64904.995
+benchmark engine=Tantivy exact=true mode=or query="zzznomatchzzz" round=1 operations=2550336 ns_op=784.216 qps=1275159.320
+benchmark engine=Tantivy exact=true mode=or query="zzznomatchzzz" round=2 operations=2483136 ns_op=805.441 qps=1241556.625
+benchmark engine=Tantivy exact=true mode=or query="zzznomatchzzz" round=3 operations=2508096 ns_op=797.434 qps=1254021.552
+benchmark engine=Tantivy exact=true mode=or query="zzznomatchzzz" round=4 operations=2521856 ns_op=793.082 qps=1260903.401
+benchmark engine=Tantivy exact=true mode=or query="zzznomatchzzz" round=5 operations=2476608 ns_op=807.561 qps=1238296.468
+benchmark engine=Tantivy exact=false mode=and query="new york" round=1 operations=48768 ns_op=41053.741 qps=24358.316
+benchmark engine=Tantivy exact=false mode=and query="new york" round=2 operations=48384 ns_op=41350.907 qps=24183.267
+benchmark engine=Tantivy exact=false mode=and query="new york" round=3 operations=45248 ns_op=44209.514 qps=22619.565
+benchmark engine=Tantivy exact=false mode=and query="new york" round=4 operations=48064 ns_op=41611.244 qps=24031.966
+benchmark engine=Tantivy exact=false mode=and query="new york" round=5 operations=47616 ns_op=42049.313 qps=23781.601
+benchmark engine=Tantivy exact=false mode=and query="microsoft windows" round=1 operations=144960 ns_op=13799.114 qps=72468.418
+benchmark engine=Tantivy exact=false mode=and query="microsoft windows" round=2 operations=140416 ns_op=14246.733 qps=70191.529
+benchmark engine=Tantivy exact=false mode=and query="microsoft windows" round=3 operations=141120 ns_op=14177.958 qps=70532.018
+benchmark engine=Tantivy exact=false mode=and query="microsoft windows" round=4 operations=143360 ns_op=13952.898 qps=71669.700
+benchmark engine=Tantivy exact=false mode=and query="microsoft windows" round=5 operations=140672 ns_op=14221.572 qps=70315.715
+benchmark engine=Tantivy exact=false mode=and query="oil prices" round=1 operations=68608 ns_op=29169.101 qps=34282.853
+benchmark engine=Tantivy exact=false mode=and query="oil prices" round=2 operations=68992 ns_op=28996.019 qps=34487.493
+benchmark engine=Tantivy exact=false mode=and query="oil prices" round=3 operations=67264 ns_op=29739.487 qps=33625.328
+benchmark engine=Tantivy exact=false mode=and query="oil prices" round=4 operations=68928 ns_op=29018.442 qps=34460.844
+benchmark engine=Tantivy exact=false mode=and query="oil prices" round=5 operations=67776 ns_op=29520.905 qps=33874.300
+benchmark engine=Tantivy exact=false mode=and query="world cup" round=1 operations=105088 ns_op=19040.151 qps=52520.593
+benchmark engine=Tantivy exact=false mode=and query="world cup" round=2 operations=105472 ns_op=18969.121 qps=52717.257
+benchmark engine=Tantivy exact=false mode=and query="world cup" round=3 operations=105472 ns_op=18966.958 qps=52723.268
+benchmark engine=Tantivy exact=false mode=and query="world cup" round=4 operations=105728 ns_op=18918.879 qps=52857.255
+benchmark engine=Tantivy exact=false mode=and query="world cup" round=5 operations=103424 ns_op=19347.195 qps=51687.078
+benchmark engine=Tantivy exact=false mode=and query="computer" round=1 operations=251008 ns_op=7968.384 qps=125495.967
+benchmark engine=Tantivy exact=false mode=and query="computer" round=2 operations=248448 ns_op=8050.043 qps=124222.937
+benchmark engine=Tantivy exact=false mode=and query="computer" round=3 operations=248832 ns_op=8037.803 qps=124412.109
+benchmark engine=Tantivy exact=false mode=and query="computer" round=4 operations=250496 ns_op=7984.712 qps=125239.335
+benchmark engine=Tantivy exact=false mode=and query="computer" round=5 operations=244672 ns_op=8176.012 qps=122309.018
+benchmark engine=Tantivy exact=false mode=and query="the" round=1 operations=9216 ns_op=217513.746 qps=4597.411
+benchmark engine=Tantivy exact=false mode=and query="the" round=2 operations=9152 ns_op=219488.940 qps=4556.038
+benchmark engine=Tantivy exact=false mode=and query="the" round=3 operations=9216 ns_op=217286.826 qps=4602.212
+benchmark engine=Tantivy exact=false mode=and query="the" round=4 operations=9216 ns_op=217548.052 qps=4596.686
+benchmark engine=Tantivy exact=false mode=and query="the" round=5 operations=9216 ns_op=217649.371 qps=4594.546
+benchmark engine=Tantivy exact=false mode=and query="international technology market" round=1 operations=92288 ns_op=21679.781 qps=46125.927
+benchmark engine=Tantivy exact=false mode=and query="international technology market" round=2 operations=92160 ns_op=21715.690 qps=46049.653
+benchmark engine=Tantivy exact=false mode=and query="international technology market" round=3 operations=92096 ns_op=21722.985 qps=46034.188
+benchmark engine=Tantivy exact=false mode=and query="international technology market" round=4 operations=92160 ns_op=21713.924 qps=46053.398
+benchmark engine=Tantivy exact=false mode=and query="international technology market" round=5 operations=90688 ns_op=22061.044 qps=45328.771
+benchmark engine=Tantivy exact=false mode=and query="government economic policy" round=1 operations=227072 ns_op=8808.736 qps=113523.661
+benchmark engine=Tantivy exact=false mode=and query="government economic policy" round=2 operations=229248 ns_op=8724.767 qps=114616.243
+benchmark engine=Tantivy exact=false mode=and query="government economic policy" round=3 operations=229376 ns_op=8721.019 qps=114665.501
+benchmark engine=Tantivy exact=false mode=and query="government economic policy" round=4 operations=227968 ns_op=8773.379 qps=113981.174
+benchmark engine=Tantivy exact=false mode=and query="government economic policy" round=5 operations=227968 ns_op=8774.564 qps=113965.777
+benchmark engine=Tantivy exact=false mode=and query="football championship results" round=1 operations=219008 ns_op=9134.452 qps=109475.643
+benchmark engine=Tantivy exact=false mode=and query="football championship results" round=2 operations=217792 ns_op=9184.263 qps=108881.901
+benchmark engine=Tantivy exact=false mode=and query="football championship results" round=3 operations=211712 ns_op=9448.907 qps=105832.350
+benchmark engine=Tantivy exact=false mode=and query="football championship results" round=4 operations=217664 ns_op=9189.804 qps=108816.253
+benchmark engine=Tantivy exact=false mode=and query="football championship results" round=5 operations=217472 ns_op=9198.738 qps=108710.563
+benchmark engine=Tantivy exact=false mode=and query="zzznomatchzzz" round=1 operations=2642880 ns_op=756.766 qps=1321411.806
+benchmark engine=Tantivy exact=false mode=and query="zzznomatchzzz" round=2 operations=2646848 ns_op=755.627 qps=1323404.395
+benchmark engine=Tantivy exact=false mode=and query="zzznomatchzzz" round=3 operations=2648192 ns_op=755.245 qps=1324073.665
+benchmark engine=Tantivy exact=false mode=and query="zzznomatchzzz" round=4 operations=2632192 ns_op=759.838 qps=1316070.119
+benchmark engine=Tantivy exact=false mode=and query="zzznomatchzzz" round=5 operations=2610304 ns_op=766.197 qps=1305146.526
+benchmark engine=Tantivy exact=false mode=or query="new york" round=1 operations=26944 ns_op=74302.562 qps=13458.486
+benchmark engine=Tantivy exact=false mode=or query="new york" round=2 operations=25920 ns_op=77285.071 qps=12939.109
+benchmark engine=Tantivy exact=false mode=or query="new york" round=3 operations=26688 ns_op=74942.216 qps=13343.614
+benchmark engine=Tantivy exact=false mode=or query="new york" round=4 operations=26112 ns_op=76635.858 qps=13048.722
+benchmark engine=Tantivy exact=false mode=or query="new york" round=5 operations=26688 ns_op=75031.894 qps=13327.666
+benchmark engine=Tantivy exact=false mode=or query="microsoft windows" round=1 operations=83904 ns_op=23846.377 qps=41935.091
+benchmark engine=Tantivy exact=false mode=or query="microsoft windows" round=2 operations=82432 ns_op=24274.991 qps=41194.661
+benchmark engine=Tantivy exact=false mode=or query="microsoft windows" round=3 operations=82688 ns_op=24201.309 qps=41320.078
+benchmark engine=Tantivy exact=false mode=or query="microsoft windows" round=4 operations=79616 ns_op=25140.296 qps=39776.779
+benchmark engine=Tantivy exact=false mode=or query="microsoft windows" round=5 operations=82752 ns_op=24171.579 qps=41370.901
+benchmark engine=Tantivy exact=false mode=or query="oil prices" round=1 operations=41088 ns_op=48720.227 qps=20525.356
+benchmark engine=Tantivy exact=false mode=or query="oil prices" round=2 operations=41472 ns_op=48254.696 qps=20723.372
+benchmark engine=Tantivy exact=false mode=or query="oil prices" round=3 operations=42176 ns_op=47483.392 qps=21059.995
+benchmark engine=Tantivy exact=false mode=or query="oil prices" round=4 operations=41088 ns_op=48677.033 qps=20543.569
+benchmark engine=Tantivy exact=false mode=or query="oil prices" round=5 operations=41920 ns_op=47781.754 qps=20928.491
+benchmark engine=Tantivy exact=false mode=or query="world cup" round=1 operations=60352 ns_op=33169.649 qps=30148.043
+benchmark engine=Tantivy exact=false mode=or query="world cup" round=2 operations=59072 ns_op=33867.728 qps=29526.633
+benchmark engine=Tantivy exact=false mode=or query="world cup" round=3 operations=60736 ns_op=32944.510 qps=30354.071
+benchmark engine=Tantivy exact=false mode=or query="world cup" round=4 operations=60352 ns_op=33146.139 qps=30169.427
+benchmark engine=Tantivy exact=false mode=or query="world cup" round=5 operations=61056 ns_op=32778.179 qps=30508.101
+benchmark engine=Tantivy exact=false mode=or query="computer" round=1 operations=249792 ns_op=8008.132 qps=124873.059
+benchmark engine=Tantivy exact=false mode=or query="computer" round=2 operations=250112 ns_op=7996.755 qps=125050.718
+benchmark engine=Tantivy exact=false mode=or query="computer" round=3 operations=251264 ns_op=7961.444 qps=125605.352
+benchmark engine=Tantivy exact=false mode=or query="computer" round=4 operations=249280 ns_op=8023.895 qps=124627.753
+benchmark engine=Tantivy exact=false mode=or query="computer" round=5 operations=250688 ns_op=7979.191 qps=125325.990
+benchmark engine=Tantivy exact=false mode=or query="the" round=1 operations=9152 ns_op=218655.014 qps=4573.414
+benchmark engine=Tantivy exact=false mode=or query="the" round=2 operations=9024 ns_op=222395.898 qps=4496.486
+benchmark engine=Tantivy exact=false mode=or query="the" round=3 operations=9088 ns_op=220722.453 qps=4530.577
+benchmark engine=Tantivy exact=false mode=or query="the" round=4 operations=9152 ns_op=219412.511 qps=4557.625
+benchmark engine=Tantivy exact=false mode=or query="the" round=5 operations=9152 ns_op=219818.847 qps=4549.200
+benchmark engine=Tantivy exact=false mode=or query="international technology market" round=1 operations=32832 ns_op=60971.351 qps=16401.146
+benchmark engine=Tantivy exact=false mode=or query="international technology market" round=2 operations=31744 ns_op=63101.440 qps=15847.499
+benchmark engine=Tantivy exact=false mode=or query="international technology market" round=3 operations=31360 ns_op=63791.861 qps=15675.981
+benchmark engine=Tantivy exact=false mode=or query="international technology market" round=4 operations=31936 ns_op=62680.431 qps=15953.943
+benchmark engine=Tantivy exact=false mode=or query="international technology market" round=5 operations=33024 ns_op=60585.000 qps=16505.736
+benchmark engine=Tantivy exact=false mode=or query="government economic policy" round=1 operations=64192 ns_op=31176.519 qps=32075.422
+benchmark engine=Tantivy exact=false mode=or query="government economic policy" round=2 operations=66048 ns_op=30303.386 qps=32999.613
+benchmark engine=Tantivy exact=false mode=or query="government economic policy" round=3 operations=65728 ns_op=30456.311 qps=32833.918
+benchmark engine=Tantivy exact=false mode=or query="government economic policy" round=4 operations=64256 ns_op=31149.620 qps=32103.120
+benchmark engine=Tantivy exact=false mode=or query="government economic policy" round=5 operations=65408 ns_op=30602.668 qps=32676.889
+benchmark engine=Tantivy exact=false mode=or query="football championship results" round=1 operations=68608 ns_op=29152.695 qps=34302.146
+benchmark engine=Tantivy exact=false mode=or query="football championship results" round=2 operations=70720 ns_op=28295.583 qps=35341.206
+benchmark engine=Tantivy exact=false mode=or query="football championship results" round=3 operations=70656 ns_op=28315.040 qps=35316.919
+benchmark engine=Tantivy exact=false mode=or query="football championship results" round=4 operations=67648 ns_op=29581.935 qps=33804.414
+benchmark engine=Tantivy exact=false mode=or query="football championship results" round=5 operations=70080 ns_op=28551.460 qps=35024.479
+benchmark engine=Tantivy exact=false mode=or query="zzznomatchzzz" round=1 operations=2429888 ns_op=823.101 qps=1214917.289
+benchmark engine=Tantivy exact=false mode=or query="zzznomatchzzz" round=2 operations=2532416 ns_op=789.763 qps=1266201.959
+benchmark engine=Tantivy exact=false mode=or query="zzznomatchzzz" round=3 operations=2500288 ns_op=799.946 qps=1250084.143
+benchmark engine=Tantivy exact=false mode=or query="zzznomatchzzz" round=4 operations=2467072 ns_op=810.683 qps=1233527.660
+benchmark engine=Tantivy exact=false mode=or query="zzznomatchzzz" round=5 operations=2580032 ns_op=775.189 qps=1290008.495

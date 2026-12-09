@@ -20,3 +20,10 @@ Measurement: QPC provides high-resolution ticks on Windows; compare clock resolu
 - [Stanford IR book](https://nlp.stanford.edu/IR-book/)
 - [BEIR](https://github.com/beir-cellar/beir)
 - [Microsoft high-resolution timestamps](https://learn.microsoft.com/en-us/windows/win32/sysinfo/acquiring-high-resolution-time-stamps)
+
+
+## Linux extension and recovery
+
+Additional study topics: closed-loop versus open-loop load, percentile aggregation, resident memory versus allocation counters, shared tokenization and scoring comparability, and reproducible corpus preparation. These are suggested study topics, not claims of readings completed.
+
+See [Linux results](linux-benchmarks.md) and [scalability](scalability.md).

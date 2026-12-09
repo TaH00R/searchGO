@@ -1,0 +1,10 @@
+2026/12/09 20:56:17 Loading index: data/index/ag-news.sgidx
+2026/12/09 20:56:17 Documents: 60000
+2026/12/09 20:56:17 Vocabulary: 48514
+2026/12/09 20:56:17 Index load: 14.802451ms
+2026/12/09 20:56:17 Initialization: 21.351634ms
+2026/12/09 20:56:17 Maximum concurrent searches: 64
+2026/12/09 20:56:17 Query timeout: 250ms
+2026/12/09 20:56:17 Administrative reload disabled
+2026/12/09 20:56:17 SearchGO listening on http://127.0.0.1:18080
+2026/12/09 20:57:48 SearchGO stopped

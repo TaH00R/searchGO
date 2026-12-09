@@ -1,0 +1,301 @@
+engine=Lucene open_ms=445.928915 docs=60000
+memory engine=Lucene exact=true
+80000000-7ffd8f038000 ---p 00000000 00:00 0                              [rollup]
+Rss:              545016 kB
+Pss:              540653 kB
+Pss_Dirty:        518588 kB
+Pss_Anon:         518556 kB
+Pss_File:          22065 kB
+Pss_Shmem:            32 kB
+Shared_Clean:       4424 kB
+Shared_Dirty:          0 kB
+Private_Clean:     22004 kB
+Private_Dirty:    518588 kB
+Referenced:       545016 kB
+Anonymous:        518556 kB
+KSM:                   0 kB
+LazyFree:              0 kB
+AnonHugePages:    356352 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+
+benchmark engine=Lucene exact=true mode=and query="new york" round=1 operations=29824 ns_op=67150.166 qps=14891.996
+benchmark engine=Lucene exact=true mode=and query="new york" round=2 operations=30144 ns_op=66401.599 qps=15059.878
+benchmark engine=Lucene exact=true mode=and query="new york" round=3 operations=30272 ns_op=66204.083 qps=15104.808
+benchmark engine=Lucene exact=true mode=and query="new york" round=4 operations=28800 ns_op=69515.452 qps=14385.291
+benchmark engine=Lucene exact=true mode=and query="new york" round=5 operations=30208 ns_op=66331.352 qps=15075.827
+benchmark engine=Lucene exact=true mode=and query="microsoft windows" round=1 operations=106752 ns_op=18736.941 qps=53370.505
+benchmark engine=Lucene exact=true mode=and query="microsoft windows" round=2 operations=107136 ns_op=18670.897 qps=53559.290
+benchmark engine=Lucene exact=true mode=and query="microsoft windows" round=3 operations=106944 ns_op=18706.111 qps=53458.465
+benchmark engine=Lucene exact=true mode=and query="microsoft windows" round=4 operations=103936 ns_op=19244.379 qps=51963.225
+benchmark engine=Lucene exact=true mode=and query="microsoft windows" round=5 operations=107456 ns_op=18623.096 qps=53696.764
+benchmark engine=Lucene exact=true mode=and query="oil prices" round=1 operations=59008 ns_op=33894.590 qps=29503.233
+benchmark engine=Lucene exact=true mode=and query="oil prices" round=2 operations=59648 ns_op=33540.658 qps=29814.561
+benchmark engine=Lucene exact=true mode=and query="oil prices" round=3 operations=59840 ns_op=33455.560 qps=29890.398
+benchmark engine=Lucene exact=true mode=and query="oil prices" round=4 operations=57600 ns_op=34736.392 qps=28788.251
+benchmark engine=Lucene exact=true mode=and query="oil prices" round=5 operations=59840 ns_op=33445.905 qps=29899.026
+benchmark engine=Lucene exact=true mode=and query="world cup" round=1 operations=94976 ns_op=21068.252 qps=47464.783
+benchmark engine=Lucene exact=true mode=and query="world cup" round=2 operations=94784 ns_op=21111.647 qps=47367.218
+benchmark engine=Lucene exact=true mode=and query="world cup" round=3 operations=95424 ns_op=20970.734 qps=47685.503
+benchmark engine=Lucene exact=true mode=and query="world cup" round=4 operations=90944 ns_op=22000.205 qps=45454.122
+benchmark engine=Lucene exact=true mode=and query="world cup" round=5 operations=93056 ns_op=21506.566 qps=46497.428
+benchmark engine=Lucene exact=true mode=and query="computer" round=1 operations=200640 ns_op=9968.362 qps=100317.386
+benchmark engine=Lucene exact=true mode=and query="computer" round=2 operations=206016 ns_op=9710.149 qps=102985.033
+benchmark engine=Lucene exact=true mode=and query="computer" round=3 operations=214784 ns_op=9311.699 qps=107391.784
+benchmark engine=Lucene exact=true mode=and query="computer" round=4 operations=191744 ns_op=10433.281 qps=95847.130
+benchmark engine=Lucene exact=true mode=and query="computer" round=5 operations=186240 ns_op=10741.906 qps=93093.344
+benchmark engine=Lucene exact=true mode=and query="the" round=1 operations=7552 ns_op=266112.616 qps=3757.808
+benchmark engine=Lucene exact=true mode=and query="the" round=2 operations=7296 ns_op=274828.949 qps=3638.627
+benchmark engine=Lucene exact=true mode=and query="the" round=3 operations=7296 ns_op=274920.023 qps=3637.421
+benchmark engine=Lucene exact=true mode=and query="the" round=4 operations=8192 ns_op=244996.460 qps=4081.692
+benchmark engine=Lucene exact=true mode=and query="the" round=5 operations=8384 ns_op=239865.949 qps=4168.995
+benchmark engine=Lucene exact=true mode=and query="international technology market" round=1 operations=127872 ns_op=15646.451 qps=63912.257
+benchmark engine=Lucene exact=true mode=and query="international technology market" round=2 operations=125504 ns_op=15936.378 qps=62749.515
+benchmark engine=Lucene exact=true mode=and query="international technology market" round=3 operations=129088 ns_op=15495.566 qps=64534.590
+benchmark engine=Lucene exact=true mode=and query="international technology market" round=4 operations=125632 ns_op=15919.884 qps=62814.530
+benchmark engine=Lucene exact=true mode=and query="international technology market" round=5 operations=128256 ns_op=15594.171 qps=64126.524
+benchmark engine=Lucene exact=true mode=and query="government economic policy" round=1 operations=174592 ns_op=11458.467 qps=87271.713
+benchmark engine=Lucene exact=true mode=and query="government economic policy" round=2 operations=179520 ns_op=11143.390 qps=89739.302
+benchmark engine=Lucene exact=true mode=and query="government economic policy" round=3 operations=179072 ns_op=11172.439 qps=89505.973
+benchmark engine=Lucene exact=true mode=and query="government economic policy" round=4 operations=164544 ns_op=12155.319 qps=82268.510
+benchmark engine=Lucene exact=true mode=and query="government economic policy" round=5 operations=178816 ns_op=11185.293 qps=89403.114
+benchmark engine=Lucene exact=true mode=and query="football championship results" round=1 operations=194496 ns_op=10284.768 qps=97231.163
+benchmark engine=Lucene exact=true mode=and query="football championship results" round=2 operations=197888 ns_op=10108.795 qps=98923.759
+benchmark engine=Lucene exact=true mode=and query="football championship results" round=3 operations=199744 ns_op=10014.513 qps=99855.077
+benchmark engine=Lucene exact=true mode=and query="football championship results" round=4 operations=195008 ns_op=10258.326 qps=97481.788
+benchmark engine=Lucene exact=true mode=and query="football championship results" round=5 operations=198400 ns_op=10081.802 qps=99188.614
+benchmark engine=Lucene exact=true mode=and query="zzznomatchzzz" round=1 operations=1599808 ns_op=1250.188 qps=799879.713
+benchmark engine=Lucene exact=true mode=and query="zzznomatchzzz" round=2 operations=1552128 ns_op=1288.601 qps=776035.568
+benchmark engine=Lucene exact=true mode=and query="zzznomatchzzz" round=3 operations=1600128 ns_op=1249.914 qps=800054.729
+benchmark engine=Lucene exact=true mode=and query="zzznomatchzzz" round=4 operations=1566400 ns_op=1276.819 qps=783196.527
+benchmark engine=Lucene exact=true mode=and query="zzznomatchzzz" round=5 operations=1576960 ns_op=1268.277 qps=788471.470
+benchmark engine=Lucene exact=true mode=or query="new york" round=1 operations=17664 ns_op=113547.028 qps=8806.924
+benchmark engine=Lucene exact=true mode=or query="new york" round=2 operations=18304 ns_op=109341.654 qps=9145.645
+benchmark engine=Lucene exact=true mode=or query="new york" round=3 operations=19008 ns_op=105460.525 qps=9482.221
+benchmark engine=Lucene exact=true mode=or query="new york" round=4 operations=18624 ns_op=107565.821 qps=9296.633
+benchmark engine=Lucene exact=true mode=or query="new york" round=5 operations=18816 ns_op=106397.182 qps=9398.745
+benchmark engine=Lucene exact=true mode=or query="microsoft windows" round=1 operations=50432 ns_op=39657.469 qps=25215.931
+benchmark engine=Lucene exact=true mode=or query="microsoft windows" round=2 operations=50304 ns_op=39803.589 qps=25123.363
+benchmark engine=Lucene exact=true mode=or query="microsoft windows" round=3 operations=51136 ns_op=39116.509 qps=25564.653
+benchmark engine=Lucene exact=true mode=or query="microsoft windows" round=4 operations=48000 ns_op=41691.242 qps=23985.853
+benchmark engine=Lucene exact=true mode=or query="microsoft windows" round=5 operations=50944 ns_op=39276.168 qps=25460.732
+benchmark engine=Lucene exact=true mode=or query="oil prices" round=1 operations=39232 ns_op=51036.083 qps=19593.980
+benchmark engine=Lucene exact=true mode=or query="oil prices" round=2 operations=37824 ns_op=52931.453 qps=18892.359
+benchmark engine=Lucene exact=true mode=or query="oil prices" round=3 operations=39360 ns_op=50879.406 qps=19654.317
+benchmark engine=Lucene exact=true mode=or query="oil prices" round=4 operations=38592 ns_op=51834.114 qps=19292.314
+benchmark engine=Lucene exact=true mode=or query="oil prices" round=5 operations=39168 ns_op=51124.600 qps=19560.055
+benchmark engine=Lucene exact=true mode=or query="world cup" round=1 operations=33792 ns_op=59265.748 qps=16873.152
+benchmark engine=Lucene exact=true mode=or query="world cup" round=2 operations=34880 ns_op=57421.291 qps=17415.143
+benchmark engine=Lucene exact=true mode=or query="world cup" round=3 operations=34944 ns_op=57284.005 qps=17456.880
+benchmark engine=Lucene exact=true mode=or query="world cup" round=4 operations=32640 ns_op=61373.254 qps=16293.743
+benchmark engine=Lucene exact=true mode=or query="world cup" round=5 operations=30016 ns_op=66672.382 qps=14998.714
+benchmark engine=Lucene exact=true mode=or query="computer" round=1 operations=176384 ns_op=11341.223 qps=88173.916
+benchmark engine=Lucene exact=true mode=or query="computer" round=2 operations=185280 ns_op=10797.794 qps=92611.511
+benchmark engine=Lucene exact=true mode=or query="computer" round=3 operations=186368 ns_op=10734.703 qps=93155.816
+benchmark engine=Lucene exact=true mode=or query="computer" round=4 operations=187968 ns_op=10640.644 qps=93979.274
+benchmark engine=Lucene exact=true mode=or query="computer" round=5 operations=192448 ns_op=10395.199 qps=96198.255
+benchmark engine=Lucene exact=true mode=or query="the" round=1 operations=8448 ns_op=237199.839 qps=4215.854
+benchmark engine=Lucene exact=true mode=or query="the" round=2 operations=8448 ns_op=236887.179 qps=4221.419
+benchmark engine=Lucene exact=true mode=or query="the" round=3 operations=8448 ns_op=236783.416 qps=4223.269
+benchmark engine=Lucene exact=true mode=or query="the" round=4 operations=8448 ns_op=237286.805 qps=4214.309
+benchmark engine=Lucene exact=true mode=or query="the" round=5 operations=8384 ns_op=239784.599 qps=4170.410
+benchmark engine=Lucene exact=true mode=or query="international technology market" round=1 operations=33472 ns_op=59789.681 qps=16725.294
+benchmark engine=Lucene exact=true mode=or query="international technology market" round=2 operations=31936 ns_op=62695.697 qps=15950.058
+benchmark engine=Lucene exact=true mode=or query="international technology market" round=3 operations=33472 ns_op=59830.638 qps=16713.845
+benchmark engine=Lucene exact=true mode=or query="international technology market" round=4 operations=33472 ns_op=59767.024 qps=16731.635
+benchmark engine=Lucene exact=true mode=or query="international technology market" round=5 operations=32576 ns_op=61443.369 qps=16275.149
+benchmark engine=Lucene exact=true mode=or query="government economic policy" round=1 operations=40960 ns_op=48851.478 qps=20470.210
+benchmark engine=Lucene exact=true mode=or query="government economic policy" round=2 operations=40320 ns_op=49629.744 qps=20149.207
+benchmark engine=Lucene exact=true mode=or query="government economic policy" round=3 operations=40768 ns_op=49060.697 qps=20382.915
+benchmark engine=Lucene exact=true mode=or query="government economic policy" round=4 operations=41088 ns_op=48699.993 qps=20533.884
+benchmark engine=Lucene exact=true mode=or query="government economic policy" round=5 operations=39488 ns_op=50676.167 qps=19733.142
+benchmark engine=Lucene exact=true mode=or query="football championship results" round=1 operations=57664 ns_op=34719.027 qps=28802.651
+benchmark engine=Lucene exact=true mode=or query="football championship results" round=2 operations=56896 ns_op=35153.866 qps=28446.374
+benchmark engine=Lucene exact=true mode=or query="football championship results" round=3 operations=57472 ns_op=34810.893 qps=28726.640
+benchmark engine=Lucene exact=true mode=or query="football championship results" round=4 operations=57920 ns_op=34534.154 qps=28956.841
+benchmark engine=Lucene exact=true mode=or query="football championship results" round=5 operations=56320 ns_op=35548.199 qps=28130.820
+benchmark engine=Lucene exact=true mode=or query="zzznomatchzzz" round=1 operations=1667008 ns_op=1199.783 qps=833483.748
+benchmark engine=Lucene exact=true mode=or query="zzznomatchzzz" round=2 operations=1644224 ns_op=1216.386 qps=822107.788
+benchmark engine=Lucene exact=true mode=or query="zzznomatchzzz" round=3 operations=1607296 ns_op=1244.343 qps=803636.835
+benchmark engine=Lucene exact=true mode=or query="zzznomatchzzz" round=4 operations=1665024 ns_op=1201.227 qps=832481.954
+benchmark engine=Lucene exact=true mode=or query="zzznomatchzzz" round=5 operations=1550656 ns_op=1289.811 qps=775307.473
+mixed engine=Lucene exact=true workers=1 round=1 samples=2000 qps=15527.830 p50_ns=49278 p95_ns=244327 p99_ns=247803 max_ns=1050164 zeros=0
+mixed engine=Lucene exact=true workers=1 round=2 samples=2000 qps=14729.093 p50_ns=51941 p95_ns=260243 p99_ns=264579 max_ns=517958 zeros=0
+mixed engine=Lucene exact=true workers=1 round=3 samples=2000 qps=14624.283 p50_ns=52011 p95_ns=259896 p99_ns=266625 max_ns=684333 zeros=0
+mixed engine=Lucene exact=true workers=1 round=4 samples=2000 qps=15056.004 p50_ns=50617 p95_ns=250684 p99_ns=258341 max_ns=1063245 zeros=0
+mixed engine=Lucene exact=true workers=1 round=5 samples=2000 qps=14663.544 p50_ns=51046 p95_ns=249635 p99_ns=254211 max_ns=467690 zeros=0
+mixed engine=Lucene exact=true workers=4 round=1 samples=8000 qps=52140.137 p50_ns=55295 p95_ns=274346 p99_ns=293896 max_ns=1205964 zeros=0
+mixed engine=Lucene exact=true workers=4 round=2 samples=8000 qps=43965.375 p50_ns=64875 p95_ns=320990 p99_ns=339352 max_ns=1895647 zeros=0
+mixed engine=Lucene exact=true workers=4 round=3 samples=8000 qps=41024.624 p50_ns=71184 p95_ns=344286 p99_ns=361401 max_ns=1901122 zeros=0
+mixed engine=Lucene exact=true workers=4 round=4 samples=8000 qps=36423.864 p50_ns=76348 p95_ns=362835 p99_ns=377263 max_ns=2123478 zeros=0
+mixed engine=Lucene exact=true workers=4 round=5 samples=8000 qps=36869.970 p50_ns=78572 p95_ns=372083 p99_ns=441342 max_ns=2228731 zeros=0
+mixed engine=Lucene exact=true workers=12 round=1 samples=24000 qps=50930.912 p50_ns=135027 p95_ns=757213 p99_ns=1274245 max_ns=15985591 zeros=0
+mixed engine=Lucene exact=true workers=12 round=2 samples=24000 qps=48827.460 p50_ns=154787 p95_ns=850605 p99_ns=1163607 max_ns=4670181 zeros=0
+mixed engine=Lucene exact=true workers=12 round=3 samples=24000 qps=48837.699 p50_ns=157768 p95_ns=877657 p99_ns=1010427 max_ns=5761468 zeros=0
+mixed engine=Lucene exact=true workers=12 round=4 samples=24000 qps=45103.054 p50_ns=162159 p95_ns=894322 p99_ns=1807568 max_ns=4642651 zeros=0
+mixed engine=Lucene exact=true workers=12 round=5 samples=24000 qps=45449.259 p50_ns=149396 p95_ns=889337 p99_ns=1528561 max_ns=6245996 zeros=0
+mixed engine=Lucene exact=true workers=24 round=1 samples=48000 qps=48251.333 p50_ns=165753 p95_ns=2097545 p99_ns=4463569 max_ns=14110726 zeros=0
+mixed engine=Lucene exact=true workers=24 round=2 samples=48000 qps=49277.673 p50_ns=165844 p95_ns=2123822 p99_ns=4298032 max_ns=13849164 zeros=0
+mixed engine=Lucene exact=true workers=24 round=3 samples=48000 qps=48141.643 p50_ns=168340 p95_ns=2269238 p99_ns=4186471 max_ns=14132138 zeros=0
+mixed engine=Lucene exact=true workers=24 round=4 samples=48000 qps=48442.025 p50_ns=165832 p95_ns=2220839 p99_ns=4211093 max_ns=14545933 zeros=0
+mixed engine=Lucene exact=true workers=24 round=5 samples=48000 qps=42103.161 p50_ns=167399 p95_ns=2537115 p99_ns=5352499 max_ns=25686654 zeros=0
+mixed engine=Lucene exact=true workers=48 round=1 samples=96000 qps=48458.102 p50_ns=170646 p95_ns=5782317 p99_ns=9554590 max_ns=32968527 zeros=0
+mixed engine=Lucene exact=true workers=48 round=2 samples=96000 qps=48692.129 p50_ns=170678 p95_ns=5802829 p99_ns=9337184 max_ns=27055004 zeros=0
+mixed engine=Lucene exact=true workers=48 round=3 samples=96000 qps=47656.131 p50_ns=171652 p95_ns=5877378 p99_ns=10002204 max_ns=38690781 zeros=0
+mixed engine=Lucene exact=true workers=48 round=4 samples=96000 qps=48923.408 p50_ns=170925 p95_ns=5792208 p99_ns=9122717 max_ns=27296363 zeros=0
+mixed engine=Lucene exact=true workers=48 round=5 samples=96000 qps=49116.050 p50_ns=170283 p95_ns=5785197 p99_ns=9292504 max_ns=27421068 zeros=0
+memory engine=Lucene exact=false
+80000000-7ffd8f038000 ---p 00000000 00:00 0                              [rollup]
+Rss:              671072 kB
+Pss:              666709 kB
+Pss_Dirty:        644644 kB
+Pss_Anon:         644612 kB
+Pss_File:          22065 kB
+Pss_Shmem:            32 kB
+Shared_Clean:       4424 kB
+Shared_Dirty:          0 kB
+Private_Clean:     22004 kB
+Private_Dirty:    644644 kB
+Referenced:       438808 kB
+Anonymous:        644612 kB
+KSM:                   0 kB
+LazyFree:              0 kB
+AnonHugePages:    430080 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+
+benchmark engine=Lucene exact=false mode=and query="new york" round=1 operations=46400 ns_op=43155.935 qps=23171.784
+benchmark engine=Lucene exact=false mode=and query="new york" round=2 operations=47168 ns_op=42435.268 qps=23565.304
+benchmark engine=Lucene exact=false mode=and query="new york" round=3 operations=47296 ns_op=42309.938 qps=23635.109
+benchmark engine=Lucene exact=false mode=and query="new york" round=4 operations=45696 ns_op=43819.782 qps=22820.744
+benchmark engine=Lucene exact=false mode=and query="new york" round=5 operations=46272 ns_op=43228.083 qps=23133.110
+benchmark engine=Lucene exact=false mode=and query="microsoft windows" round=1 operations=98432 ns_op=20330.794 qps=49186.470
+benchmark engine=Lucene exact=false mode=and query="microsoft windows" round=2 operations=100288 ns_op=19948.796 qps=50128.339
+benchmark engine=Lucene exact=false mode=and query="microsoft windows" round=3 operations=99840 ns_op=20037.776 qps=49905.737
+benchmark engine=Lucene exact=false mode=and query="microsoft windows" round=4 operations=96192 ns_op=20802.579 qps=48070.964
+benchmark engine=Lucene exact=false mode=and query="microsoft windows" round=5 operations=99136 ns_op=20176.831 qps=49561.798
+benchmark engine=Lucene exact=false mode=and query="oil prices" round=1 operations=58432 ns_op=34238.670 qps=29206.742
+benchmark engine=Lucene exact=false mode=and query="oil prices" round=2 operations=59200 ns_op=33799.383 qps=29586.339
+benchmark engine=Lucene exact=false mode=and query="oil prices" round=3 operations=59136 ns_op=33853.394 qps=29539.136
+benchmark engine=Lucene exact=false mode=and query="oil prices" round=4 operations=57344 ns_op=34902.282 qps=28651.421
+benchmark engine=Lucene exact=false mode=and query="oil prices" round=5 operations=58944 ns_op=33960.773 qps=29445.737
+benchmark engine=Lucene exact=false mode=and query="world cup" round=1 operations=89216 ns_op=22427.817 qps=44587.488
+benchmark engine=Lucene exact=false mode=and query="world cup" round=2 operations=90048 ns_op=22219.423 qps=45005.670
+benchmark engine=Lucene exact=false mode=and query="world cup" round=3 operations=89728 ns_op=22291.988 qps=44859.167
+benchmark engine=Lucene exact=false mode=and query="world cup" round=4 operations=89408 ns_op=22377.731 qps=44687.284
+benchmark engine=Lucene exact=false mode=and query="world cup" round=5 operations=89216 ns_op=22418.762 qps=44605.497
+benchmark engine=Lucene exact=false mode=and query="computer" round=1 operations=218688 ns_op=9146.907 qps=109326.572
+benchmark engine=Lucene exact=false mode=and query="computer" round=2 operations=212544 ns_op=9412.024 qps=106247.074
+benchmark engine=Lucene exact=false mode=and query="computer" round=3 operations=219968 ns_op=9092.445 qps=109981.418
+benchmark engine=Lucene exact=false mode=and query="computer" round=4 operations=215872 ns_op=9266.062 qps=107920.712
+benchmark engine=Lucene exact=false mode=and query="computer" round=5 operations=219520 ns_op=9112.713 qps=109736.803
+benchmark engine=Lucene exact=false mode=and query="the" round=1 operations=53952 ns_op=37079.139 qps=26969.342
+benchmark engine=Lucene exact=false mode=and query="the" round=2 operations=55360 ns_op=36137.484 qps=27672.098
+benchmark engine=Lucene exact=false mode=and query="the" round=3 operations=55872 ns_op=35833.916 qps=27906.523
+benchmark engine=Lucene exact=false mode=and query="the" round=4 operations=55488 ns_op=36051.751 qps=27737.904
+benchmark engine=Lucene exact=false mode=and query="the" round=5 operations=55744 ns_op=35888.694 qps=27863.929
+benchmark engine=Lucene exact=false mode=and query="international technology market" round=1 operations=126016 ns_op=15874.427 qps=62994.400
+benchmark engine=Lucene exact=false mode=and query="international technology market" round=2 operations=126144 ns_op=15857.594 qps=63061.269
+benchmark engine=Lucene exact=false mode=and query="international technology market" round=3 operations=126912 ns_op=15766.330 qps=63426.302
+benchmark engine=Lucene exact=false mode=and query="international technology market" round=4 operations=122048 ns_op=16391.207 qps=61008.318
+benchmark engine=Lucene exact=false mode=and query="international technology market" round=5 operations=126848 ns_op=15769.106 qps=63415.138
+benchmark engine=Lucene exact=false mode=and query="government economic policy" round=1 operations=176832 ns_op=11314.081 qps=88385.441
+benchmark engine=Lucene exact=false mode=and query="government economic policy" round=2 operations=177920 ns_op=11242.988 qps=88944.330
+benchmark engine=Lucene exact=false mode=and query="government economic policy" round=3 operations=174400 ns_op=11471.025 qps=87176.165
+benchmark engine=Lucene exact=false mode=and query="government economic policy" round=4 operations=170624 ns_op=11722.655 qps=85304.910
+benchmark engine=Lucene exact=false mode=and query="government economic policy" round=5 operations=177088 ns_op=11295.598 qps=88530.066
+benchmark engine=Lucene exact=false mode=and query="football championship results" round=1 operations=194304 ns_op=10294.046 qps=97143.531
+benchmark engine=Lucene exact=false mode=and query="football championship results" round=2 operations=198144 ns_op=10094.055 qps=99068.210
+benchmark engine=Lucene exact=false mode=and query="football championship results" round=3 operations=200448 ns_op=9979.878 qps=100201.629
+benchmark engine=Lucene exact=false mode=and query="football championship results" round=4 operations=191616 ns_op=10438.451 qps=95799.658
+benchmark engine=Lucene exact=false mode=and query="football championship results" round=5 operations=199424 ns_op=10031.357 qps=99687.407
+benchmark engine=Lucene exact=false mode=and query="zzznomatchzzz" round=1 operations=1654272 ns_op=1209.030 qps=827109.041
+benchmark engine=Lucene exact=false mode=and query="zzznomatchzzz" round=2 operations=1611200 ns_op=1241.319 qps=805594.762
+benchmark engine=Lucene exact=false mode=and query="zzznomatchzzz" round=3 operations=1635520 ns_op=1222.867 qps=817750.091
+benchmark engine=Lucene exact=false mode=and query="zzznomatchzzz" round=4 operations=1630336 ns_op=1226.756 qps=815158.358
+benchmark engine=Lucene exact=false mode=and query="zzznomatchzzz" round=5 operations=1663232 ns_op=1202.487 qps=831609.672
+benchmark engine=Lucene exact=false mode=or query="new york" round=1 operations=48896 ns_op=40958.839 qps=24414.755
+benchmark engine=Lucene exact=false mode=or query="new york" round=2 operations=49280 ns_op=40603.676 qps=24628.312
+benchmark engine=Lucene exact=false mode=or query="new york" round=3 operations=50048 ns_op=40007.741 qps=24995.163
+benchmark engine=Lucene exact=false mode=or query="new york" round=4 operations=48448 ns_op=41329.741 qps=24195.651
+benchmark engine=Lucene exact=false mode=or query="new york" round=5 operations=49856 ns_op=40137.274 qps=24914.497
+benchmark engine=Lucene exact=false mode=or query="microsoft windows" round=1 operations=81088 ns_op=24667.414 qps=40539.312
+benchmark engine=Lucene exact=false mode=or query="microsoft windows" round=2 operations=78464 ns_op=25498.292 qps=39218.313
+benchmark engine=Lucene exact=false mode=or query="microsoft windows" round=3 operations=81664 ns_op=24497.282 qps=40820.854
+benchmark engine=Lucene exact=false mode=or query="microsoft windows" round=4 operations=80768 ns_op=24776.341 qps=40361.085
+benchmark engine=Lucene exact=false mode=or query="microsoft windows" round=5 operations=79744 ns_op=25087.009 qps=39861.268
+benchmark engine=Lucene exact=false mode=or query="oil prices" round=1 operations=65216 ns_op=30681.341 qps=32593.099
+benchmark engine=Lucene exact=false mode=or query="oil prices" round=2 operations=64384 ns_op=31066.673 qps=32188.835
+benchmark engine=Lucene exact=false mode=or query="oil prices" round=3 operations=65152 ns_op=30706.860 qps=32566.013
+benchmark engine=Lucene exact=false mode=or query="oil prices" round=4 operations=63296 ns_op=31606.176 qps=31639.386
+benchmark engine=Lucene exact=false mode=or query="oil prices" round=5 operations=65280 ns_op=30643.309 qps=32633.552
+benchmark engine=Lucene exact=false mode=or query="world cup" round=1 operations=67648 ns_op=29581.022 qps=33805.459
+benchmark engine=Lucene exact=false mode=or query="world cup" round=2 operations=67264 ns_op=29746.915 qps=33616.932
+benchmark engine=Lucene exact=false mode=or query="world cup" round=3 operations=67840 ns_op=29484.522 qps=33916.100
+benchmark engine=Lucene exact=false mode=or query="world cup" round=4 operations=67328 ns_op=29706.252 qps=33662.948
+benchmark engine=Lucene exact=false mode=or query="world cup" round=5 operations=67520 ns_op=29632.479 qps=33746.754
+benchmark engine=Lucene exact=false mode=or query="computer" round=1 operations=221696 ns_op=9022.430 qps=110834.892
+benchmark engine=Lucene exact=false mode=or query="computer" round=2 operations=217664 ns_op=9190.324 qps=108810.093
+benchmark engine=Lucene exact=false mode=or query="computer" round=3 operations=222464 ns_op=8992.204 qps=111207.437
+benchmark engine=Lucene exact=false mode=or query="computer" round=4 operations=204736 ns_op=9770.061 qps=102353.510
+benchmark engine=Lucene exact=false mode=or query="computer" round=5 operations=221696 ns_op=9022.443 qps=110834.721
+benchmark engine=Lucene exact=false mode=or query="the" round=1 operations=55872 ns_op=35804.283 qps=27929.620
+benchmark engine=Lucene exact=false mode=or query="the" round=2 operations=54656 ns_op=36620.791 qps=27306.892
+benchmark engine=Lucene exact=false mode=or query="the" round=3 operations=54912 ns_op=36447.812 qps=27436.489
+benchmark engine=Lucene exact=false mode=or query="the" round=4 operations=55744 ns_op=35899.791 qps=27855.316
+benchmark engine=Lucene exact=false mode=or query="the" round=5 operations=55808 ns_op=35863.918 qps=27883.177
+benchmark engine=Lucene exact=false mode=or query="international technology market" round=1 operations=32064 ns_op=62382.090 qps=16030.242
+benchmark engine=Lucene exact=false mode=or query="international technology market" round=2 operations=31360 ns_op=63814.620 qps=15670.390
+benchmark engine=Lucene exact=false mode=or query="international technology market" round=3 operations=32000 ns_op=62503.252 qps=15999.168
+benchmark engine=Lucene exact=false mode=or query="international technology market" round=4 operations=31360 ns_op=63884.967 qps=15653.135
+benchmark engine=Lucene exact=false mode=or query="international technology market" round=5 operations=32064 ns_op=62411.795 qps=16022.612
+benchmark engine=Lucene exact=false mode=or query="government economic policy" round=1 operations=60416 ns_op=33125.259 qps=30188.444
+benchmark engine=Lucene exact=false mode=or query="government economic policy" round=2 operations=58880 ns_op=33974.057 qps=29434.224
+benchmark engine=Lucene exact=false mode=or query="government economic policy" round=3 operations=58688 ns_op=34110.455 qps=29316.525
+benchmark engine=Lucene exact=false mode=or query="government economic policy" round=4 operations=58432 ns_op=34251.887 qps=29195.471
+benchmark engine=Lucene exact=false mode=or query="government economic policy" round=5 operations=59776 ns_op=33488.649 qps=29860.864
+benchmark engine=Lucene exact=false mode=or query="football championship results" round=1 operations=74432 ns_op=26876.275 qps=37207.537
+benchmark engine=Lucene exact=false mode=or query="football championship results" round=2 operations=69568 ns_op=28748.950 qps=34783.879
+benchmark engine=Lucene exact=false mode=or query="football championship results" round=3 operations=73344 ns_op=27280.863 qps=36655.732
+benchmark engine=Lucene exact=false mode=or query="football championship results" round=4 operations=71552 ns_op=27951.897 qps=35775.748
+benchmark engine=Lucene exact=false mode=or query="football championship results" round=5 operations=73984 ns_op=27055.195 qps=36961.478
+benchmark engine=Lucene exact=false mode=or query="zzznomatchzzz" round=1 operations=1671744 ns_op=1196.364 qps=835866.147
+benchmark engine=Lucene exact=false mode=or query="zzznomatchzzz" round=2 operations=1651456 ns_op=1211.065 qps=825719.240
+benchmark engine=Lucene exact=false mode=or query="zzznomatchzzz" round=3 operations=1673856 ns_op=1194.886 qps=836899.913
+benchmark engine=Lucene exact=false mode=or query="zzznomatchzzz" round=4 operations=1645760 ns_op=1215.251 qps=822875.041
+benchmark engine=Lucene exact=false mode=or query="zzznomatchzzz" round=5 operations=1616896 ns_op=1236.949 qps=808440.891
+mixed engine=Lucene exact=false workers=1 round=1 samples=2000 qps=24716.972 p50_ns=45674 p95_ns=86891 p99_ns=97426 max_ns=156074 zeros=0
+mixed engine=Lucene exact=false workers=1 round=2 samples=2000 qps=25801.701 p50_ns=44778 p95_ns=83890 p99_ns=90839 max_ns=106290 zeros=0
+mixed engine=Lucene exact=false workers=1 round=3 samples=2000 qps=25435.034 p50_ns=44467 p95_ns=84746 p99_ns=91487 max_ns=709047 zeros=0
+mixed engine=Lucene exact=false workers=1 round=4 samples=2000 qps=25691.118 p50_ns=44393 p95_ns=85171 p99_ns=90620 max_ns=221311 zeros=0
+mixed engine=Lucene exact=false workers=1 round=5 samples=2000 qps=25703.742 p50_ns=44230 p95_ns=84065 p99_ns=90961 max_ns=387593 zeros=0
+mixed engine=Lucene exact=false workers=4 round=1 samples=8000 qps=87121.706 p50_ns=47707 p95_ns=91953 p99_ns=106812 max_ns=1136544 zeros=0
+mixed engine=Lucene exact=false workers=4 round=2 samples=8000 qps=80679.397 p50_ns=52877 p95_ns=100001 p99_ns=109731 max_ns=1160638 zeros=0
+mixed engine=Lucene exact=false workers=4 round=3 samples=8000 qps=75244.562 p50_ns=57926 p95_ns=109363 p99_ns=121003 max_ns=1255068 zeros=0
+mixed engine=Lucene exact=false workers=4 round=4 samples=8000 qps=60670.077 p50_ns=62801 p95_ns=119610 p99_ns=133262 max_ns=1526365 zeros=0
+mixed engine=Lucene exact=false workers=4 round=5 samples=8000 qps=70708.084 p50_ns=63242 p95_ns=119881 p99_ns=130969 max_ns=1062969 zeros=0
+mixed engine=Lucene exact=false workers=12 round=1 samples=24000 qps=98782.211 p50_ns=110462 p95_ns=206081 p99_ns=258769 max_ns=3117192 zeros=0
+mixed engine=Lucene exact=false workers=12 round=2 samples=24000 qps=89428.037 p50_ns=120701 p95_ns=233275 p99_ns=286563 max_ns=4408461 zeros=0
+mixed engine=Lucene exact=false workers=12 round=3 samples=24000 qps=86577.951 p50_ns=137256 p95_ns=256505 p99_ns=297432 max_ns=5200044 zeros=0
+mixed engine=Lucene exact=false workers=12 round=4 samples=24000 qps=83509.200 p50_ns=137984 p95_ns=262265 p99_ns=358601 max_ns=3821890 zeros=0
+mixed engine=Lucene exact=false workers=12 round=5 samples=24000 qps=80875.952 p50_ns=143865 p95_ns=266390 p99_ns=315295 max_ns=5044338 zeros=0
+mixed engine=Lucene exact=false workers=24 round=1 samples=48000 qps=80275.289 p50_ns=147718 p95_ns=1322694 p99_ns=3487967 max_ns=12096275 zeros=0
+mixed engine=Lucene exact=false workers=24 round=2 samples=48000 qps=82413.841 p50_ns=150043 p95_ns=1204752 p99_ns=3447075 max_ns=14946989 zeros=0
+mixed engine=Lucene exact=false workers=24 round=3 samples=48000 qps=72657.077 p50_ns=149995 p95_ns=1562719 p99_ns=3933402 max_ns=19184703 zeros=0
+mixed engine=Lucene exact=false workers=24 round=4 samples=48000 qps=84840.996 p50_ns=146664 p95_ns=1163236 p99_ns=3425684 max_ns=16791405 zeros=0
+mixed engine=Lucene exact=false workers=24 round=5 samples=48000 qps=85920.566 p50_ns=149331 p95_ns=1180067 p99_ns=3440459 max_ns=13412113 zeros=0
+mixed engine=Lucene exact=false workers=48 round=1 samples=96000 qps=84031.349 p50_ns=154288 p95_ns=3446505 p99_ns=7137028 max_ns=23707171 zeros=0
+mixed engine=Lucene exact=false workers=48 round=2 samples=96000 qps=84274.928 p50_ns=154578 p95_ns=3502755 p99_ns=7958215 max_ns=23259654 zeros=0
+mixed engine=Lucene exact=false workers=48 round=3 samples=96000 qps=67885.628 p50_ns=155201 p95_ns=4530967 p99_ns=9544472 max_ns=56499997 zeros=0
+mixed engine=Lucene exact=false workers=48 round=4 samples=96000 qps=85436.873 p50_ns=150359 p95_ns=3435759 p99_ns=7667986 max_ns=30424267 zeros=0
+mixed engine=Lucene exact=false workers=48 round=5 samples=96000 qps=78033.099 p50_ns=155124 p95_ns=3941626 p99_ns=8341720 max_ns=28254812 zeros=0

@@ -22,3 +22,10 @@ powershell -ExecutionPolicy Bypass -File .\run-final-fixes.ps1
 ```
 
 Create the results directory before coverage if missing. Stop on failures. Keep the nested module replacement `search-engine => ../../..`; remove the accidental replacement from root only after checking git diff. Commit benchmark source and preserve raw logs. Re-run the final fixes after the main suite; use QPC output instead of old latency output. The scripts and benchmark source are separate from this documentation package.
+
+
+## Linux extension and recovery
+
+Linux entry points are under `benchmarks/comparison/` (run-phase-a.sh, http/run.py and scalability/). Inspect their current usage and prerequisites before execution. Reconstructed scripts and lockfiles must be validated; historical archives and raw logs are evidence, not a guarantee of exact reruns. Keep the AG News and Wikipedia checksums separate. Do not overwrite historical results.
+
+See [Linux results](linux-benchmarks.md) and [scalability](scalability.md).

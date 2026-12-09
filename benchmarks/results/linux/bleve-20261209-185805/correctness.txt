@@ -1,0 +1,65 @@
+=== RUN   TestComparisonCorrectness
+    comparison_test.go:273: indexed documents: 60000
+=== RUN   TestComparisonCorrectness/and/new_york
+    comparison_test.go:354: terms=[new york] matches=3109 top10_overlap=3/10 overlap=30.00%
+=== RUN   TestComparisonCorrectness/and/microsoft_windows
+    comparison_test.go:354: terms=[microsoft windows] matches=595 top10_overlap=2/10 overlap=20.00%
+=== RUN   TestComparisonCorrectness/and/oil_prices
+    comparison_test.go:354: terms=[oil prices] matches=1506 top10_overlap=4/10 overlap=40.00%
+=== RUN   TestComparisonCorrectness/and/world_cup
+    comparison_test.go:354: terms=[world cup] matches=511 top10_overlap=7/10 overlap=70.00%
+=== RUN   TestComparisonCorrectness/and/computer
+    comparison_test.go:354: terms=[computer] matches=1259 top10_overlap=3/10 overlap=30.00%
+=== RUN   TestComparisonCorrectness/and/the
+    comparison_test.go:354: terms=[the] matches=48661 top10_overlap=1/10 overlap=10.00%
+=== RUN   TestComparisonCorrectness/and/international_technology_market
+    comparison_test.go:354: terms=[international technology market] matches=4 top10_overlap=4/4 overlap=100.00%
+=== RUN   TestComparisonCorrectness/and/government_economic_policy
+    comparison_test.go:354: terms=[government economic policy] matches=2 top10_overlap=2/2 overlap=100.00%
+=== RUN   TestComparisonCorrectness/and/football_championship_results
+    comparison_test.go:354: terms=[football championship results] matches=0 top10_overlap=0/0 overlap=100.00%
+=== RUN   TestComparisonCorrectness/and/zzznomatchzzz
+    comparison_test.go:354: terms=[zzznomatchzzz] matches=0 top10_overlap=0/0 overlap=100.00%
+=== RUN   TestComparisonCorrectness/or/new_york
+    comparison_test.go:354: terms=[new york] matches=9079 top10_overlap=3/10 overlap=30.00%
+=== RUN   TestComparisonCorrectness/or/microsoft_windows
+    comparison_test.go:354: terms=[microsoft windows] matches=2101 top10_overlap=2/10 overlap=20.00%
+=== RUN   TestComparisonCorrectness/or/oil_prices
+    comparison_test.go:354: terms=[oil prices] matches=3057 top10_overlap=4/10 overlap=40.00%
+=== RUN   TestComparisonCorrectness/or/world_cup
+    comparison_test.go:354: terms=[world cup] matches=4347 top10_overlap=7/10 overlap=70.00%
+=== RUN   TestComparisonCorrectness/or/computer
+    comparison_test.go:354: terms=[computer] matches=1259 top10_overlap=3/10 overlap=30.00%
+=== RUN   TestComparisonCorrectness/or/the
+    comparison_test.go:354: terms=[the] matches=48661 top10_overlap=1/10 overlap=10.00%
+=== RUN   TestComparisonCorrectness/or/international_technology_market
+    comparison_test.go:354: terms=[international technology market] matches=4585 top10_overlap=7/10 overlap=70.00%
+=== RUN   TestComparisonCorrectness/or/government_economic_policy
+    comparison_test.go:354: terms=[government economic policy] matches=3242 top10_overlap=8/10 overlap=80.00%
+=== RUN   TestComparisonCorrectness/or/football_championship_results
+    comparison_test.go:354: terms=[football championship results] matches=1573 top10_overlap=9/10 overlap=90.00%
+=== RUN   TestComparisonCorrectness/or/zzznomatchzzz
+    comparison_test.go:354: terms=[zzznomatchzzz] matches=0 top10_overlap=0/0 overlap=100.00%
+--- PASS: TestComparisonCorrectness (2.47s)
+    --- PASS: TestComparisonCorrectness/and/new_york (0.00s)
+    --- PASS: TestComparisonCorrectness/and/microsoft_windows (0.00s)
+    --- PASS: TestComparisonCorrectness/and/oil_prices (0.00s)
+    --- PASS: TestComparisonCorrectness/and/world_cup (0.00s)
+    --- PASS: TestComparisonCorrectness/and/computer (0.00s)
+    --- PASS: TestComparisonCorrectness/and/the (0.00s)
+    --- PASS: TestComparisonCorrectness/and/international_technology_market (0.00s)
+    --- PASS: TestComparisonCorrectness/and/government_economic_policy (0.00s)
+    --- PASS: TestComparisonCorrectness/and/football_championship_results (0.00s)
+    --- PASS: TestComparisonCorrectness/and/zzznomatchzzz (0.00s)
+    --- PASS: TestComparisonCorrectness/or/new_york (0.00s)
+    --- PASS: TestComparisonCorrectness/or/microsoft_windows (0.00s)
+    --- PASS: TestComparisonCorrectness/or/oil_prices (0.00s)
+    --- PASS: TestComparisonCorrectness/or/world_cup (0.00s)
+    --- PASS: TestComparisonCorrectness/or/computer (0.00s)
+    --- PASS: TestComparisonCorrectness/or/the (0.00s)
+    --- PASS: TestComparisonCorrectness/or/international_technology_market (0.00s)
+    --- PASS: TestComparisonCorrectness/or/government_economic_policy (0.00s)
+    --- PASS: TestComparisonCorrectness/or/football_championship_results (0.00s)
+    --- PASS: TestComparisonCorrectness/or/zzznomatchzzz (0.00s)
+PASS
+ok  	search-engine/benchmarks/comparison/bleve	2.480s

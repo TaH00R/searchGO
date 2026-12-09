@@ -1,0 +1,4 @@
+=== RUN   TestLinuxMemoryBuild
+--- PASS: TestLinuxMemoryBuild (0.60s)
+PASS
+ok  	search-engine/benchmarks/comparison/bleve	0.604s

@@ -1,0 +1,14 @@
+=== RUN   TestWindowsLifecycle
+    suite_test.go:295: engine=SearchGO round=1 docs=60000 build_ms=126.350 docs_sec=474872.83 bytes=7608119 warm_open_ms=21.359
+    suite_test.go:306: engine=Bleve round=1 docs=60000 build_ms=1286.072 docs_sec=46653.67 bytes=15128163 warm_open_ms=0.361
+    suite_test.go:306: engine=Bleve round=2 docs=60000 build_ms=1335.587 docs_sec=44924.06 bytes=15128152 warm_open_ms=0.386
+    suite_test.go:295: engine=SearchGO round=2 docs=60000 build_ms=142.521 docs_sec=420989.80 bytes=7608119 warm_open_ms=24.565
+    suite_test.go:295: engine=SearchGO round=3 docs=60000 build_ms=138.580 docs_sec=432962.27 bytes=7608119 warm_open_ms=27.206
+    suite_test.go:306: engine=Bleve round=3 docs=60000 build_ms=1279.408 docs_sec=46896.68 bytes=15128022 warm_open_ms=0.349
+    suite_test.go:306: engine=Bleve round=4 docs=60000 build_ms=1311.589 docs_sec=45746.03 bytes=15128067 warm_open_ms=0.325
+    suite_test.go:295: engine=SearchGO round=4 docs=60000 build_ms=144.928 docs_sec=413998.26 bytes=7608119 warm_open_ms=25.555
+    suite_test.go:295: engine=SearchGO round=5 docs=60000 build_ms=135.494 docs_sec=442824.75 bytes=7608119 warm_open_ms=25.312
+    suite_test.go:306: engine=Bleve round=5 docs=60000 build_ms=1257.806 docs_sec=47702.12 bytes=15128359 warm_open_ms=0.307
+--- PASS: TestWindowsLifecycle (7.94s)
+PASS
+ok  	search-engine/benchmarks/comparison/bleve	7.956s

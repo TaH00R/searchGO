@@ -1,0 +1,10 @@
+Running as unit: run-p220835-i250139.scope; invocation ID: 9c7f90e59a8140b89871d1c24ae9ab3a
+2026/12/09 22:13:33 Loading index: data/benchmarks/scalability/wikipedia-1m.sgidx
+2026/12/09 22:13:36 Documents: 1000000
+2026/12/09 22:13:36 Vocabulary: 2781109
+2026/12/09 22:13:36 Index load: 649.765711ms
+2026/12/09 22:13:36 Initialization: 2.151828032s
+2026/12/09 22:13:36 Maximum concurrent searches: 64
+2026/12/09 22:13:36 Query timeout: 250ms
+2026/12/09 22:13:36 Administrative reload disabled
+2026/12/09 22:13:36 SearchGO listening on http://127.0.0.1:18080

@@ -2,9 +2,9 @@
 
 a search engine built from scratch in go because apparently using an existing one wasn't complicated enough.
 
-the goal was to search over 50,000 documents from a browser in under 20 ms. we ended up searching 60,000 in 3.3 ms (median). surprisingly, something actually went according to plan.
+the goal was to search over 50,000 documents from a browser in under 20 ms. we ended up searching 60,000 in 3.3 ms (median), then indexed a million wikipedia articles just to see what would happen. surprisingly, something actually went according to plan.
 
-**current progress:** the search engine has a working browser interface, prefix matching, frequency-aware query expansion, autocomplete and a query execution inspector.
+**current progress:** the ten-day build is complete; 
 
 ## how fast is it?
 
@@ -44,6 +44,24 @@ the browser benchmark measures query-to-dom latency over 200 sequential searches
 not claiming to have beaten google just yet.
 
 more numbers and methodology in the [benchmark reports](docs/benchmarks.md).
+
+## what happened at a million documents?
+
+| metric | result |
+|---|---:|
+| documents | 1,000,000 |
+| index build | 90.05 s |
+| index size | 519.60 MiB |
+| server resident memory | 2.90 GiB |
+| best median http throughput | 4,205 requests/s |
+| single-client p99 (or, nonexact) | 4.692 ms |
+| p99 at 48 clients (or, nonexact) | 47.210 ms |
+
+all four tested retrieval configurations stayed below 20 ms median round p99 at 12 clients. at 48 clients, none did. apparently memory bandwidth and cpu time aren't unlimited (the actual bottleneck still needs profiling).
+
+we also compared against bleve, tantivy, lucene, meilisearch, typesense and elasticsearch on 60k ag news documents. searchgo did well on these workloads, but tantivy and lucene won some configurations. different engines, different trade-offs.
+
+[linux comparisons](docs/day-10/linux-benchmarks.md) · [scalability results](docs/day-10/scalability.md) · [limitations](docs/day-10/limitations.md)
 
 ## what's implemented?
 
@@ -174,9 +192,9 @@ data/          crawled documents and indexes
 - [x] day 7 — binary persistence and adaptive planning
 - [x] day 8 — concurrent search server and network benchmarks
 - [x] day 9 — give the engine an actual face
-- [ ] day 10 — final optimization, validation and release
+- [x] day 10 — external benchmarking and scalability (release checks pending)
 
-nine days in, the original performance goal has been met. somehow we even managed to stay on schedule.
+the original performance goal has been met. the release is still a separate step.
 
 ## documentation
 
@@ -191,8 +209,6 @@ i'm documenting the entire process, including what worked, what didn't, and the 
 
 ## what's next?
 
-polish the interface, crawl some real websites, run the final benchmarks and ship v1.0.0.
+less ram, better scaling under concurrency, incremental indexing and broader relevance evaluation. the million-document reference-ranking check and final release validation are still pending. the recovered benchmark scripts aren't guaranteed to be identical to the original linux versions.
 
-the current large-corpus benchmarks use ag news, not a live index of the internet. fuzzy search, phrase matching and fair comparisons against established search engines are still things i'd like to explore later.
-
-one day left. let's try not to break everything.
+not a replacement for a distributed search platform. just a single-machine search engine that turned into a slightly bigger project than planned.

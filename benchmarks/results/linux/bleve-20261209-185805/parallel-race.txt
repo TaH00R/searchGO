@@ -1,0 +1,12 @@
+goos: linux
+goarch: amd64
+pkg: search-engine/benchmarks/comparison/bleve
+cpu: 13th Gen Intel(R) Core(TM) i5-13420H
+BenchmarkWindowsParallel/workers_x1/SearchGO-12         	     100	    300632 ns/op	      3326 queries/sec	    6335 B/op	      93 allocs/op
+BenchmarkWindowsParallel/workers_x1/Bleve-12            	     100	   1427657 ns/op	       700.4 queries/sec	   66878 B/op	     862 allocs/op
+BenchmarkWindowsParallel/workers_x2/SearchGO-12         	     100	    317245 ns/op	      3152 queries/sec	    7337 B/op	     129 allocs/op
+BenchmarkWindowsParallel/workers_x2/Bleve-12            	     100	   1422320 ns/op	       703.1 queries/sec	   66989 B/op	     877 allocs/op
+BenchmarkWindowsParallel/workers_x4/SearchGO-12         	     100	    261817 ns/op	      3819 queries/sec	   15661 B/op	      91 allocs/op
+BenchmarkWindowsParallel/workers_x4/Bleve-12            	     100	   1447644 ns/op	       690.8 queries/sec	   69986 B/op	     910 allocs/op
+PASS
+ok  	search-engine/benchmarks/comparison/bleve	13.352s

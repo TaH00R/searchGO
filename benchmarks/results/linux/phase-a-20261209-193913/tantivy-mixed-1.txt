@@ -1,0 +1,101 @@
+engine=Tantivy open_ms=0.284429 docs=60000
+memory engine=Tantivy exact=true
+55bfd7916000-7fff8d218000 ---p 00000000 00:00 0                          [rollup]
+Rss:                8068 kB
+Pss:                5500 kB
+Pss_Dirty:           676 kB
+Pss_Anon:            676 kB
+Pss_File:           4824 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       2608 kB
+Shared_Dirty:          0 kB
+Private_Clean:      4784 kB
+Private_Dirty:       676 kB
+Referenced:         8068 kB
+Anonymous:           676 kB
+KSM:                   0 kB
+LazyFree:              0 kB
+AnonHugePages:         0 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+
+mixed engine=Tantivy exact=true workers=1 round=1 samples=2000 qps=19302.327 p50_ns=29747 p95_ns=249099 p99_ns=257138 max_ns=343580 zeros=0
+mixed engine=Tantivy exact=true workers=1 round=2 samples=2000 qps=20177.976 p50_ns=28490 p95_ns=234879 p99_ns=245253 max_ns=405571 zeros=0
+mixed engine=Tantivy exact=true workers=1 round=3 samples=2000 qps=20908.502 p50_ns=27674 p95_ns=226740 p99_ns=233908 max_ns=404483 zeros=0
+mixed engine=Tantivy exact=true workers=1 round=4 samples=2000 qps=21561.584 p50_ns=26662 p95_ns=220654 p99_ns=227313 max_ns=324993 zeros=0
+mixed engine=Tantivy exact=true workers=1 round=5 samples=2000 qps=22311.729 p50_ns=25971 p95_ns=215431 p99_ns=221514 max_ns=413610 zeros=0
+mixed engine=Tantivy exact=true workers=4 round=1 samples=8000 qps=82898.208 p50_ns=28124 p95_ns=226917 p99_ns=244654 max_ns=440937 zeros=0
+mixed engine=Tantivy exact=true workers=4 round=2 samples=8000 qps=73551.594 p50_ns=31232 p95_ns=255346 p99_ns=268449 max_ns=381995 zeros=0
+mixed engine=Tantivy exact=true workers=4 round=3 samples=8000 qps=65399.725 p50_ns=34163 p95_ns=275511 p99_ns=310960 max_ns=401815 zeros=0
+mixed engine=Tantivy exact=true workers=4 round=4 samples=8000 qps=60784.839 p50_ns=35964 p95_ns=289411 p99_ns=307936 max_ns=464874 zeros=0
+mixed engine=Tantivy exact=true workers=4 round=5 samples=8000 qps=60330.348 p50_ns=36746 p95_ns=296939 p99_ns=309334 max_ns=624015 zeros=0
+mixed engine=Tantivy exact=true workers=12 round=1 samples=24000 qps=101255.894 p50_ns=66606 p95_ns=488431 p99_ns=555005 max_ns=2966760 zeros=0
+mixed engine=Tantivy exact=true workers=12 round=2 samples=24000 qps=88287.477 p50_ns=74120 p95_ns=558643 p99_ns=613670 max_ns=3771130 zeros=0
+mixed engine=Tantivy exact=true workers=12 round=3 samples=24000 qps=55493.380 p50_ns=78364 p95_ns=602982 p99_ns=660779 max_ns=3056541 zeros=0
+mixed engine=Tantivy exact=true workers=12 round=4 samples=24000 qps=85094.781 p50_ns=65773 p95_ns=509398 p99_ns=567513 max_ns=3715711 zeros=0
+mixed engine=Tantivy exact=true workers=12 round=5 samples=24000 qps=86750.471 p50_ns=74261 p95_ns=547236 p99_ns=612205 max_ns=3434958 zeros=0
+mixed engine=Tantivy exact=true workers=24 round=1 samples=48000 qps=82603.890 p50_ns=83388 p95_ns=1480399 p99_ns=2667183 max_ns=10610078 zeros=0
+mixed engine=Tantivy exact=true workers=24 round=2 samples=48000 qps=74724.811 p50_ns=87006 p95_ns=1570750 p99_ns=3594798 max_ns=11798520 zeros=0
+mixed engine=Tantivy exact=true workers=24 round=3 samples=48000 qps=81371.484 p50_ns=85903 p95_ns=1661540 p99_ns=2531684 max_ns=7169287 zeros=0
+mixed engine=Tantivy exact=true workers=24 round=4 samples=48000 qps=81337.169 p50_ns=84839 p95_ns=1510146 p99_ns=2950302 max_ns=7072880 zeros=0
+mixed engine=Tantivy exact=true workers=24 round=5 samples=48000 qps=82339.236 p50_ns=86561 p95_ns=1591654 p99_ns=2806614 max_ns=6067054 zeros=0
+mixed engine=Tantivy exact=true workers=48 round=1 samples=96000 qps=81565.322 p50_ns=89355 p95_ns=4374341 p99_ns=6634653 max_ns=21446937 zeros=0
+mixed engine=Tantivy exact=true workers=48 round=2 samples=96000 qps=75429.247 p50_ns=89014 p95_ns=4938133 p99_ns=7135474 max_ns=18596648 zeros=0
+mixed engine=Tantivy exact=true workers=48 round=3 samples=96000 qps=78087.916 p50_ns=89332 p95_ns=4735740 p99_ns=6950178 max_ns=16984320 zeros=0
+mixed engine=Tantivy exact=true workers=48 round=4 samples=96000 qps=81694.580 p50_ns=88126 p95_ns=3889423 p99_ns=6880379 max_ns=17802508 zeros=0
+mixed engine=Tantivy exact=true workers=48 round=5 samples=96000 qps=81502.169 p50_ns=88615 p95_ns=4395487 p99_ns=6786335 max_ns=18041146 zeros=0
+memory engine=Tantivy exact=false
+55bfd7916000-7fff8d218000 ---p 00000000 00:00 0                          [rollup]
+Rss:               12032 kB
+Pss:                9463 kB
+Pss_Dirty:          4640 kB
+Pss_Anon:           4640 kB
+Pss_File:           4823 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       2608 kB
+Shared_Dirty:          0 kB
+Private_Clean:      4784 kB
+Private_Dirty:      4640 kB
+Referenced:        12032 kB
+Anonymous:          4640 kB
+KSM:                   0 kB
+LazyFree:              0 kB
+AnonHugePages:         0 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+
+mixed engine=Tantivy exact=false workers=1 round=1 samples=2000 qps=11440.524 p50_ns=55102 p95_ns=358597 p99_ns=471789 max_ns=552730 zeros=0
+mixed engine=Tantivy exact=false workers=1 round=2 samples=2000 qps=13464.852 p50_ns=49281 p95_ns=330239 p99_ns=339602 max_ns=388356 zeros=0
+mixed engine=Tantivy exact=false workers=1 round=3 samples=2000 qps=14975.017 p50_ns=43922 p95_ns=300239 p99_ns=314457 max_ns=439870 zeros=0
+mixed engine=Tantivy exact=false workers=1 round=4 samples=2000 qps=16590.436 p50_ns=39921 p95_ns=271170 p99_ns=283684 max_ns=318770 zeros=0
+mixed engine=Tantivy exact=false workers=1 round=5 samples=2000 qps=17744.958 p50_ns=37764 p95_ns=253882 p99_ns=262333 max_ns=364818 zeros=0
+mixed engine=Tantivy exact=false workers=4 round=1 samples=8000 qps=64698.496 p50_ns=38942 p95_ns=260385 p99_ns=269816 max_ns=403344 zeros=0
+mixed engine=Tantivy exact=false workers=4 round=2 samples=8000 qps=61395.140 p50_ns=42323 p95_ns=282821 p99_ns=289029 max_ns=437728 zeros=0
+mixed engine=Tantivy exact=false workers=4 round=3 samples=8000 qps=59412.727 p50_ns=45015 p95_ns=300067 p99_ns=303348 max_ns=462673 zeros=0
+mixed engine=Tantivy exact=false workers=4 round=4 samples=8000 qps=55326.687 p50_ns=47207 p95_ns=309964 p99_ns=314882 max_ns=432813 zeros=0
+mixed engine=Tantivy exact=false workers=4 round=5 samples=8000 qps=53813.221 p50_ns=48349 p95_ns=319559 p99_ns=324278 max_ns=687261 zeros=0
+mixed engine=Tantivy exact=false workers=12 round=1 samples=24000 qps=86489.667 p50_ns=77480 p95_ns=424220 p99_ns=507175 max_ns=3014940 zeros=0
+mixed engine=Tantivy exact=false workers=12 round=2 samples=24000 qps=88135.148 p50_ns=84830 p95_ns=459280 p99_ns=548381 max_ns=2994726 zeros=0
+mixed engine=Tantivy exact=false workers=12 round=3 samples=24000 qps=84166.586 p50_ns=92660 p95_ns=491969 p99_ns=576636 max_ns=3267157 zeros=0
+mixed engine=Tantivy exact=false workers=12 round=4 samples=24000 qps=68219.703 p50_ns=86683 p95_ns=513134 p99_ns=595001 max_ns=3551652 zeros=0
+mixed engine=Tantivy exact=false workers=12 round=5 samples=24000 qps=80374.941 p50_ns=92336 p95_ns=480749 p99_ns=575578 max_ns=3171108 zeros=0
+mixed engine=Tantivy exact=false workers=24 round=1 samples=48000 qps=83389.218 p50_ns=98793 p95_ns=1271005 p99_ns=2664315 max_ns=6461059 zeros=0
+mixed engine=Tantivy exact=false workers=24 round=2 samples=48000 qps=80165.140 p50_ns=103979 p95_ns=1649194 p99_ns=2509651 max_ns=7971480 zeros=0
+mixed engine=Tantivy exact=false workers=24 round=3 samples=48000 qps=77550.560 p50_ns=105814 p95_ns=1534422 p99_ns=2536538 max_ns=6983682 zeros=0
+mixed engine=Tantivy exact=false workers=24 round=4 samples=48000 qps=83553.391 p50_ns=100233 p95_ns=1520241 p99_ns=2506646 max_ns=7634974 zeros=0
+mixed engine=Tantivy exact=false workers=24 round=5 samples=48000 qps=79536.123 p50_ns=104488 p95_ns=1653123 p99_ns=2437947 max_ns=6139977 zeros=0
+mixed engine=Tantivy exact=false workers=48 round=1 samples=96000 qps=82812.369 p50_ns=106001 p95_ns=4528566 p99_ns=6300478 max_ns=20894809 zeros=0
+mixed engine=Tantivy exact=false workers=48 round=2 samples=96000 qps=73422.900 p50_ns=108112 p95_ns=4970550 p99_ns=7188138 max_ns=33652349 zeros=0
+mixed engine=Tantivy exact=false workers=48 round=3 samples=96000 qps=82080.260 p50_ns=106418 p95_ns=4411856 p99_ns=6515257 max_ns=16837224 zeros=0
+mixed engine=Tantivy exact=false workers=48 round=4 samples=96000 qps=82696.714 p50_ns=106476 p95_ns=4843578 p99_ns=6514150 max_ns=19050837 zeros=0
+mixed engine=Tantivy exact=false workers=48 round=5 samples=96000 qps=80892.840 p50_ns=106732 p95_ns=4030762 p99_ns=6686268 max_ns=15230202 zeros=0

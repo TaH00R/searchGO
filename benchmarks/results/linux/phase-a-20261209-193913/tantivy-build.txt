@@ -1,0 +1,5 @@
+engine=Tantivy docs=60000 build_ms=336.990440 index_bytes=4069582
+engine=Tantivy docs=60000 build_ms=318.189130 index_bytes=4069582
+engine=Tantivy docs=60000 build_ms=295.584283 index_bytes=4069582
+engine=Tantivy docs=60000 build_ms=287.458092 index_bytes=4069582
+engine=Tantivy docs=60000 build_ms=296.289431 index_bytes=4069582

@@ -1,0 +1,42 @@
+Running as unit: run-p214787-i181389.scope; invocation ID: cd57c8814c294873ab8386fb3c8cfb7a
+Indexed 500000 of 500000 documents
+Skipped 0 duplicates and 0 empty documents
+Saved data/benchmarks/scalability/wikipedia-500k.sgidx
+
+========== INDEX STATISTICS ==========
+Documents: 500000
+Vocabulary: 1877538
+Total tokens: 223700431
+Total postings: 105589221
+Average document length: 447.40
+======================================
+
+========== STORAGE STATISTICS ==========
+Format: sgidx
+File size: 292608692 bytes
+File size: 279.053 MiB
+Bytes per document: 585.22
+========================================
+	Command being timed: "./bin/searchgo-indexer -input data/benchmarks/scalability/wikipedia-500k.jsonl -output data/benchmarks/scalability/wikipedia-500k.sgidx -format sgidx"
+	User time (seconds): 50.47
+	System time (seconds): 1.18
+	Percent of CPU this job got: 110%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:46.82
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 4535648
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 435630
+	Voluntary context switches: 21691
+	Involuntary context switches: 1320
+	Swaps: 0
+	File system inputs: 783080
+	File system outputs: 572656
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

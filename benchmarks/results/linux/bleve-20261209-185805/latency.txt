@@ -1,0 +1,104 @@
+=== RUN   TestLinuxLatency
+    latency_linux_test.go:71: zero_samples=0/2000
+    latency_linux_test.go:73: engine=SearchGO workers=1 round=1 requests=2000 qps=21686.95 p50_us=25.592 p95_us=194.046 p99_us=198.991 max_us=218.064
+    latency_linux_test.go:71: zero_samples=0/2000
+    latency_linux_test.go:73: engine=Bleve workers=1 round=1 requests=2000 qps=2453.81 p50_us=178.901 p95_us=2253.790 p99_us=2380.905 max_us=2887.154
+    latency_linux_test.go:71: zero_samples=0/2000
+    latency_linux_test.go:73: engine=Bleve workers=1 round=2 requests=2000 qps=2503.15 p50_us=178.892 p95_us=2229.602 p99_us=2260.940 max_us=2438.483
+    latency_linux_test.go:71: zero_samples=0/2000
+    latency_linux_test.go:73: engine=SearchGO workers=1 round=2 requests=2000 qps=23853.55 p50_us=23.357 p95_us=175.309 p99_us=179.601 max_us=194.348
+    latency_linux_test.go:71: zero_samples=0/2000
+    latency_linux_test.go:73: engine=SearchGO workers=1 round=3 requests=2000 qps=23853.71 p50_us=23.086 p95_us=175.220 p99_us=180.027 max_us=218.089
+    latency_linux_test.go:71: zero_samples=0/2000
+    latency_linux_test.go:73: engine=Bleve workers=1 round=3 requests=2000 qps=2503.56 p50_us=180.086 p95_us=2234.471 p99_us=2273.261 max_us=3250.764
+    latency_linux_test.go:71: zero_samples=0/2000
+    latency_linux_test.go:73: engine=Bleve workers=1 round=4 requests=2000 qps=2504.72 p50_us=157.984 p95_us=2228.161 p99_us=2261.918 max_us=3009.812
+    latency_linux_test.go:71: zero_samples=0/2000
+    latency_linux_test.go:73: engine=SearchGO workers=1 round=4 requests=2000 qps=24181.51 p50_us=22.879 p95_us=173.054 p99_us=175.161 max_us=188.355
+    latency_linux_test.go:71: zero_samples=0/2000
+    latency_linux_test.go:73: engine=SearchGO workers=1 round=5 requests=2000 qps=24143.16 p50_us=23.034 p95_us=173.078 p99_us=175.060 max_us=286.395
+    latency_linux_test.go:71: zero_samples=0/2000
+    latency_linux_test.go:73: engine=Bleve workers=1 round=5 requests=2000 qps=2498.01 p50_us=179.927 p95_us=2228.778 p99_us=2261.000 max_us=3537.591
+    latency_linux_test.go:71: zero_samples=0/8000
+    latency_linux_test.go:73: engine=SearchGO workers=4 round=1 requests=8000 qps=85541.04 p50_us=23.669 p95_us=177.065 p99_us=183.366 max_us=453.785
+    latency_linux_test.go:71: zero_samples=0/8000
+    latency_linux_test.go:73: engine=Bleve workers=4 round=1 requests=8000 qps=6781.45 p50_us=230.090 p95_us=3365.613 p99_us=3620.000 max_us=7038.224
+    latency_linux_test.go:71: zero_samples=0/8000
+    latency_linux_test.go:73: engine=Bleve workers=4 round=2 requests=8000 qps=5920.95 p50_us=288.508 p95_us=3590.965 p99_us=3745.221 max_us=8501.928
+    latency_linux_test.go:71: zero_samples=0/8000
+    latency_linux_test.go:73: engine=SearchGO workers=4 round=2 requests=8000 qps=58363.18 p50_us=37.316 p95_us=276.561 p99_us=290.181 max_us=1095.735
+    latency_linux_test.go:71: zero_samples=0/8000
+    latency_linux_test.go:73: engine=SearchGO workers=4 round=3 requests=8000 qps=59823.32 p50_us=35.958 p95_us=266.074 p99_us=276.780 max_us=1010.850
+    latency_linux_test.go:71: zero_samples=0/8000
+    latency_linux_test.go:73: engine=Bleve workers=4 round=3 requests=8000 qps=5997.24 p50_us=283.873 p95_us=3571.460 p99_us=3732.922 max_us=7148.499
+    latency_linux_test.go:71: zero_samples=0/8000
+    latency_linux_test.go:73: engine=Bleve workers=4 round=4 requests=8000 qps=6024.27 p50_us=283.078 p95_us=3581.098 p99_us=3751.288 max_us=8348.666
+    latency_linux_test.go:71: zero_samples=0/8000
+    latency_linux_test.go:73: engine=SearchGO workers=4 round=4 requests=8000 qps=56863.95 p50_us=37.075 p95_us=275.179 p99_us=291.251 max_us=716.345
+    latency_linux_test.go:71: zero_samples=0/8000
+    latency_linux_test.go:73: engine=SearchGO workers=4 round=5 requests=8000 qps=60657.77 p50_us=35.913 p95_us=265.757 p99_us=273.808 max_us=433.487
+    latency_linux_test.go:71: zero_samples=0/8000
+    latency_linux_test.go:73: engine=Bleve workers=4 round=5 requests=8000 qps=6104.30 p50_us=276.044 p95_us=3572.382 p99_us=3732.740 max_us=8334.951
+    latency_linux_test.go:71: zero_samples=0/24000
+    latency_linux_test.go:73: engine=SearchGO workers=12 round=1 requests=24000 qps=88721.90 p50_us=58.668 p95_us=670.423 p99_us=726.475 max_us=2608.768
+    latency_linux_test.go:71: zero_samples=0/24000
+    latency_linux_test.go:73: engine=Bleve workers=12 round=1 requests=24000 qps=8101.09 p50_us=567.693 p95_us=8070.876 p99_us=8640.750 max_us=26894.113
+    latency_linux_test.go:71: zero_samples=0/24000
+    latency_linux_test.go:73: engine=Bleve workers=12 round=2 requests=24000 qps=8077.88 p50_us=559.004 p95_us=8055.822 p99_us=8717.467 max_us=27411.548
+    latency_linux_test.go:71: zero_samples=0/24000
+    latency_linux_test.go:73: engine=SearchGO workers=12 round=2 requests=24000 qps=76742.68 p50_us=68.477 p95_us=790.172 p99_us=821.151 max_us=1285.994
+    latency_linux_test.go:71: zero_samples=0/24000
+    latency_linux_test.go:73: engine=SearchGO workers=12 round=3 requests=24000 qps=76837.90 p50_us=67.359 p95_us=777.104 p99_us=821.108 max_us=2995.851
+    latency_linux_test.go:71: zero_samples=0/24000
+    latency_linux_test.go:73: engine=Bleve workers=12 round=3 requests=24000 qps=8125.07 p50_us=552.895 p95_us=8053.430 p99_us=8293.232 max_us=24019.397
+    latency_linux_test.go:71: zero_samples=0/24000
+    latency_linux_test.go:73: engine=Bleve workers=12 round=4 requests=24000 qps=8189.90 p50_us=565.157 p95_us=8052.344 p99_us=8304.953 max_us=17178.688
+    latency_linux_test.go:71: zero_samples=0/24000
+    latency_linux_test.go:73: engine=SearchGO workers=12 round=4 requests=24000 qps=76769.23 p50_us=67.992 p95_us=789.452 p99_us=820.601 max_us=1035.791
+    latency_linux_test.go:71: zero_samples=0/24000
+    latency_linux_test.go:73: engine=SearchGO workers=12 round=5 requests=24000 qps=77978.31 p50_us=67.241 p95_us=771.693 p99_us=821.023 max_us=4275.837
+    latency_linux_test.go:71: zero_samples=0/24000
+    latency_linux_test.go:73: engine=Bleve workers=12 round=5 requests=24000 qps=8252.08 p50_us=560.671 p95_us=8053.690 p99_us=8309.446 max_us=18135.492
+    latency_linux_test.go:71: zero_samples=0/48000
+    latency_linux_test.go:73: engine=SearchGO workers=24 round=1 requests=48000 qps=76221.69 p50_us=66.457 p95_us=781.590 p99_us=1415.852 max_us=62125.733
+    latency_linux_test.go:71: zero_samples=0/48000
+    latency_linux_test.go:73: engine=Bleve workers=24 round=1 requests=48000 qps=8080.85 p50_us=589.198 p95_us=20816.498 p99_us=41436.057 max_us=119401.648
+    latency_linux_test.go:71: zero_samples=0/48000
+    latency_linux_test.go:73: engine=Bleve workers=24 round=2 requests=48000 qps=8111.56 p50_us=585.266 p95_us=20481.338 p99_us=41688.784 max_us=113641.825
+    latency_linux_test.go:71: zero_samples=0/48000
+    latency_linux_test.go:73: engine=SearchGO workers=24 round=2 requests=48000 qps=79448.25 p50_us=64.984 p95_us=748.873 p99_us=820.154 max_us=41758.813
+    latency_linux_test.go:71: zero_samples=0/48000
+    latency_linux_test.go:73: engine=SearchGO workers=24 round=3 requests=48000 qps=78221.38 p50_us=65.134 p95_us=741.769 p99_us=820.893 max_us=60367.738
+    latency_linux_test.go:71: zero_samples=0/48000
+    latency_linux_test.go:73: engine=Bleve workers=24 round=3 requests=48000 qps=8068.04 p50_us=586.611 p95_us=20820.021 p99_us=41882.030 max_us=126520.493
+    latency_linux_test.go:71: zero_samples=0/48000
+    latency_linux_test.go:73: engine=Bleve workers=24 round=4 requests=48000 qps=8094.56 p50_us=588.437 p95_us=20776.488 p99_us=41636.313 max_us=156419.417
+    latency_linux_test.go:71: zero_samples=0/48000
+    latency_linux_test.go:73: engine=SearchGO workers=24 round=4 requests=48000 qps=78546.42 p50_us=66.343 p95_us=757.745 p99_us=822.727 max_us=61295.832
+    latency_linux_test.go:71: zero_samples=0/48000
+    latency_linux_test.go:73: engine=SearchGO workers=24 round=5 requests=48000 qps=76254.23 p50_us=65.517 p95_us=771.287 p99_us=1779.313 max_us=69515.265
+    latency_linux_test.go:71: zero_samples=0/48000
+    latency_linux_test.go:73: engine=Bleve workers=24 round=5 requests=48000 qps=8037.67 p50_us=589.813 p95_us=20897.610 p99_us=41741.458 max_us=121355.349
+    latency_linux_test.go:71: zero_samples=0/96000
+    latency_linux_test.go:73: engine=SearchGO workers=48 round=1 requests=96000 qps=79794.99 p50_us=66.873 p95_us=767.808 p99_us=824.418 max_us=144158.963
+    latency_linux_test.go:71: zero_samples=0/96000
+    latency_linux_test.go:73: engine=Bleve workers=48 round=1 requests=96000 qps=8048.55 p50_us=595.435 p95_us=48432.264 p99_us=91572.428 max_us=303044.915
+    latency_linux_test.go:71: zero_samples=0/96000
+    latency_linux_test.go:73: engine=Bleve workers=48 round=2 requests=96000 qps=8051.32 p50_us=593.610 p95_us=48456.595 p99_us=91291.020 max_us=367864.216
+    latency_linux_test.go:71: zero_samples=0/96000
+    latency_linux_test.go:73: engine=SearchGO workers=48 round=2 requests=96000 qps=79741.45 p50_us=66.968 p95_us=770.707 p99_us=847.620 max_us=121858.779
+    latency_linux_test.go:71: zero_samples=0/96000
+    latency_linux_test.go:73: engine=SearchGO workers=48 round=3 requests=96000 qps=79946.24 p50_us=66.962 p95_us=770.287 p99_us=840.160 max_us=104564.057
+    latency_linux_test.go:71: zero_samples=0/96000
+    latency_linux_test.go:73: engine=Bleve workers=48 round=3 requests=96000 qps=7846.82 p50_us=603.288 p95_us=48774.623 p99_us=93109.139 max_us=310229.956
+    latency_linux_test.go:71: zero_samples=0/96000
+    latency_linux_test.go:73: engine=Bleve workers=48 round=4 requests=96000 qps=7993.67 p50_us=597.350 p95_us=48539.792 p99_us=92378.304 max_us=246337.938
+    latency_linux_test.go:71: zero_samples=0/96000
+    latency_linux_test.go:73: engine=SearchGO workers=48 round=4 requests=96000 qps=79674.36 p50_us=66.988 p95_us=773.339 p99_us=850.808 max_us=144488.630
+    latency_linux_test.go:71: zero_samples=0/96000
+    latency_linux_test.go:73: engine=SearchGO workers=48 round=5 requests=96000 qps=81109.94 p50_us=66.458 p95_us=760.722 p99_us=825.013 max_us=114016.469
+    latency_linux_test.go:71: zero_samples=0/96000
+    latency_linux_test.go:73: engine=Bleve workers=48 round=5 requests=96000 qps=8027.16 p50_us=594.650 p95_us=48509.341 p99_us=92351.237 max_us=279404.255
+--- PASS: TestLinuxLatency (134.94s)
+PASS
+ok  	search-engine/benchmarks/comparison/bleve	134.954s

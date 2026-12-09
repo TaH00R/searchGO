@@ -1,0 +1,5 @@
+engine=Lucene docs=60000 build_ms=1012.810629 index_bytes=3702159
+engine=Lucene docs=60000 build_ms=900.842862 index_bytes=3702159
+engine=Lucene docs=60000 build_ms=889.755493 index_bytes=3702159
+engine=Lucene docs=60000 build_ms=902.104630 index_bytes=3702159
+engine=Lucene docs=60000 build_ms=914.165689 index_bytes=3702159

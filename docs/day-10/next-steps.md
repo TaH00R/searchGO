@@ -9,4 +9,11 @@
 
 ## Later: memory and scale
 
-Profile heap and resident memory first. Evaluate compact metadata and string arenas, packed ranking structures, memory mapping and lazy decoding, then bounded postings caches and compression. Compare against the frozen v1 baseline, including p99, RSS, startup, index size and relevance. Test 120k then million-document corpora as hardware permits. Incremental indexing and segment merging are future features, not current capabilities.
+Profile heap and resident memory first. Evaluate compact metadata and string arenas, packed ranking structures, memory mapping and lazy decoding, then bounded postings caches and compression. Compare against the frozen v1 baseline, including p99, RSS, startup, index size and relevance. Use the completed 60k–1M Wikipedia baseline for subsequent experiments. Incremental indexing and segment merging are future features, not current capabilities.
+
+
+## Linux extension and recovery
+
+Prioritize heap and CPU profiling on the 1M workload, then investigate saturation, compact metadata and postings access. Freeze a verified baseline before changing algorithms. Finish the differential test and clean release checks before tagging.
+
+See [Linux results](linux-benchmarks.md) and [scalability](scalability.md).

@@ -1,0 +1,15 @@
+workers=1 round=1 requests=2251 errors=0 seconds=3.007794 successful_qps=748.389 p50_ms=0.964988 p95_ms=3.985080 p99_ms=5.394380 p999_ms=7.748809 max_ms=8.847639 mean_response_bytes=1964.90
+workers=1 round=2 requests=2016 errors=0 seconds=3.000079 successful_qps=671.982 p50_ms=1.090775 p95_ms=4.124791 p99_ms=5.814814 p999_ms=9.147072 max_ms=9.833750 mean_response_bytes=1964.64
+workers=1 round=3 requests=2059 errors=0 seconds=3.002463 successful_qps=685.770 p50_ms=1.092633 p95_ms=4.115226 p99_ms=5.323428 p999_ms=7.446903 max_ms=9.408080 mean_response_bytes=1965.46
+workers=4 round=1 requests=5439 errors=0 seconds=3.002332 successful_qps=1811.592 p50_ms=1.583048 p95_ms=5.984998 p99_ms=9.026192 p999_ms=12.330609 max_ms=18.923412 mean_response_bytes=1966.36
+workers=4 round=2 requests=5174 errors=0 seconds=3.001338 successful_qps=1723.898 p50_ms=1.656145 p95_ms=6.256221 p99_ms=11.008839 p999_ms=12.604128 max_ms=14.346391 mean_response_bytes=1966.72
+workers=4 round=3 requests=5408 errors=0 seconds=3.005105 successful_qps=1799.605 p50_ms=1.562595 p95_ms=5.958939 p99_ms=9.271628 p999_ms=12.568504 max_ms=37.273173 mean_response_bytes=1966.08
+workers=12 round=1 requests=7621 errors=0 seconds=3.007382 successful_qps=2534.097 p50_ms=3.479526 p95_ms=13.623922 p99_ms=18.654606 p999_ms=26.395899 max_ms=32.768156 mean_response_bytes=1967.28
+workers=12 round=2 requests=8297 errors=0 seconds=3.006806 successful_qps=2759.407 p50_ms=3.199899 p95_ms=12.981469 p99_ms=17.296674 p999_ms=20.852510 max_ms=29.460905 mean_response_bytes=1967.26
+workers=12 round=3 requests=8465 errors=0 seconds=3.005319 successful_qps=2816.672 p50_ms=3.115366 p95_ms=12.793515 p99_ms=17.077459 p999_ms=19.865555 max_ms=24.569921 mean_response_bytes=1967.47
+workers=24 round=1 requests=8258 errors=0 seconds=3.013509 successful_qps=2740.327 p50_ms=6.469891 p95_ms=23.395254 p99_ms=32.775500 p999_ms=45.985734 max_ms=58.532136 mean_response_bytes=1968.08
+workers=24 round=2 requests=8536 errors=0 seconds=3.015677 successful_qps=2830.542 p50_ms=6.427436 p95_ms=21.849096 p99_ms=31.214073 p999_ms=44.384700 max_ms=51.820647 mean_response_bytes=1967.88
+workers=24 round=3 requests=8709 errors=0 seconds=3.012948 successful_qps=2890.525 p50_ms=6.211051 p95_ms=22.218156 p99_ms=31.288467 p999_ms=43.195724 max_ms=60.683841 mean_response_bytes=1967.61
+workers=48 round=1 requests=8738 errors=0 seconds=3.022914 successful_qps=2890.588 p50_ms=11.423376 p95_ms=48.280767 p99_ms=76.509944 p999_ms=118.768466 max_ms=174.164564 mean_response_bytes=1968.32
+workers=48 round=2 requests=8767 errors=0 seconds=3.024730 successful_qps=2898.440 p50_ms=12.010927 p95_ms=48.728536 p99_ms=72.554897 p999_ms=102.754383 max_ms=120.591721 mean_response_bytes=1967.64
+workers=48 round=3 requests=8639 errors=0 seconds=3.017225 successful_qps=2863.227 p50_ms=11.903615 p95_ms=48.972802 p99_ms=75.797802 p999_ms=99.017254 max_ms=129.623817 mean_response_bytes=1966.73
